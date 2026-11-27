@@ -1,5 +1,6 @@
 export interface LocaleHomeCopy {
   title: string;
+  h1LinkTitle: string;
   heroDescription: string;
   badge: string;
   headlineDark: string;
@@ -19,29 +20,34 @@ export interface LocaleHomeCopy {
       title: string;
       desc: string;
       cards: [string, string][];
+      link: [string, string];
     };
     superagent: {
       eyebrow: string;
       title: string;
       desc: string;
       cards: [string, string][];
+      link: [string, string];
     };
     mcpChat: {
       eyebrow: string;
       title: string;
       desc: string;
+      link: [string, string];
     };
     apps: {
       eyebrow: string;
       title: string;
       desc: string;
       tabs: [string, string, string];
+      link: [string, string];
     };
     governance: {
       eyebrow: string;
       title: string;
       desc: string;
       cards: [string, string][];
+      link: [string, string];
     };
   };
   comparison: {
@@ -50,6 +56,13 @@ export interface LocaleHomeCopy {
     subtitle: string;
     headers: [string, string, string];
     rows: [string, string, string, string][];
+    sourceNote: string;
+  };
+  hub: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    cards: [string, string, string, string][];
   };
   install: {
     eyebrow: string;
@@ -75,294 +88,412 @@ export interface LocaleHomeCopy {
 
 export const homeCopy: Record<'zh' | 'en', LocaleHomeCopy> = {
   zh: {
-    title: '1flowbase — 企业 AI 应用基座 | 支持多人共享的开源应用底座',
+    title: '企业 AI 应用底座 - 开源私有化网关、MCP 与 FDE 交付 | 1flowbase',
+    h1LinkTitle: '1flowbase 开源私有化企业 AI 应用底座',
     heroDescription:
-      '支持多人共享的开源企业 AI 应用基座，连接人与每一个 Super-agent。集成 AI Gateway 模型分发与聚合、PostgreSQL 动态建表与 React 应用底座，以及人与 Agent 共用的 GUI 与渐进式 MCP。',
-    badge: '开源自托管 · Rust + PostgreSQL · Apache-2.0',
+      '1flowbase 是基于 Rust 与 PostgreSQL 的开源企业 AI 应用底座，提供私有化 AI 网关、动态物理数据表、热发布工作流、原生 React TSX 自定义页面、渐进式 MCP 与接口级 RBAC 权限治理，服务企业 AI 落地与 FDE 现场交付。',
+    badge: '开源私有化 · Rust + PostgreSQL · Apache-2.0',
     headlineDark: '企业 AI ',
-    headlineAccent: '应用基座',
-    subtitle: '支持多人共享的开源应用底座，连接人与每一个 Super-agent',
-    leadBold: '我们相信，AI 时代的应用一定是从数据层面长出来的。',
+    headlineAccent: '应用底座',
+    subtitle: '专为企业 AI 生产落地与 FDE（前线部署工程师）打造的开源私有化企业 AI 应用底座。',
+    leadBold: '1flowbase 作为基于 Rust 与 PostgreSQL 的开源企业 AI 应用底座，一体化集成多模型 AI 网关、动态物理表、热发布工作流与原生 React 页面。',
     leadBody:
-      '日常的交互记录、文档资料与业务数据，共同构成了让 AI 理解全局的上下文。好的上下文能够降低 Agent 成本、提高 Agent 效率。',
+      '输入一行 Docker 部署命令或接入一个模型端点，即可获得全链路轨迹留存、4 元工具渐进式 MCP 与接口级 RBAC 护栏，解决企业 AI 原型难以在内网转化为生产系统的断层问题。',
     heroChips: [
-      ['AI Gateway', '模型聚合分发 · 聊天记录留存'],
-      ['业务应用底座', '记忆 Wiki · 动态建表 · React 区块'],
-      ['GUI 与渐进式 MCP', '人操作界面 · Agent 接管接口'],
+      ['AI Gateway', '多模型智能路由 · 全量轨迹留存'],
+      ['企业化转化底座', '动态物理表 · 热工作流 · React'],
+      ['GUI 与渐进式 MCP', '人机同源协同 · 接口级 RBAC'],
     ],
     primary: '本地安装',
-    secondary: 'Docker 部署',
-    versionNote: 'Apache-2.0 开源 · 支持 Windows、macOS、Linux 原生包与一键 Docker 部署',
-    agentStripTitle: '连接的 AGENT 与交互入口',
-    modelStripTitle: '支持的模型协议与供应商',
+    secondary: '私有化 Docker 部署',
+    versionNote: 'Apache-2.0 开源免费（$0 许可费） · 单体 Rust 编译 · 支持 Windows / macOS / Linux 与内网 Docker',
+    agentStripTitle: '无缝接入一线研发 AGENT 与企业交互渠道',
+    modelStripTitle: '兼容主流大模型协议与私有化推理端点',
     sections: {
       memory: {
-        eyebrow: '会话记忆与 AGENT-LOGS',
-        title: '网关对话与本地 Agent 轨迹，全量沉淀为长期记忆。',
-        desc: '经过网关的每一次调用自动按三级轨迹入库；不走网关的本地 Claude Code、Codex、DeepSeek Harness 与 OpenCode，也可安装轻量采集 CLI 无侵入集中归档。',
+        eyebrow: '全链路轨迹留存与真实评测闭环',
+        title: '企业 AI 应用底座自动留存三级会话与 Agent 轨迹',
+        desc: '经过网关的每次模型调用自动按三级轨迹写入 PostgreSQL；本地 Claude Code、Codex、DSH 与 OpenCode 也可通过轻量采集 CLI 无侵入归档，直接支撑 Badcase 复盘与 Langfuse 评测。',
         cards: [
-          ['三级轨迹全链路回放', '从会话摘要、消息流到底层请求载荷与输入/模型/工具耗时甘特条，清晰可查。'],
-          ['端侧 CLI 无侵入同步', '保留现有开发习惯与代理配置，一键把多台开发机的历史对话汇聚到团队底座。'],
-          ['记忆数据开放 API', '聊天记录天然具备查询接口，可随时交由定时工作流交叉核对并生成团队日报。'],
+          ['三级轨迹全链路回放', '从会话摘要、完整消息流到底层请求载荷与输入/模型/工具耗时甘特条，现场排障清晰可查。'],
+          ['端侧 CLI 无侵入归档', '无需改动现有开发机代理设置，一键把多终端研发 Agent 历史对话同步汇聚至私有数据库。'],
+          ['轨迹数据开放查询 API', '所有聊天记录表默认开放标准接口，可交由定时工作流进行 Token 成本归因与研发交付日报生成。'],
         ],
+        link: ['阅读 Agent Token 成本归因与轨迹复盘指南', '/docs/token-bom/'],
       },
       superagent: {
-        eyebrow: '工作流 · 事件中心 · 通讯渠道',
-        title: '不用重启后端、不用轮询盯屏，事件与微信指令即刻唤醒。',
-        desc: '如果说 React 区块是前端 GUI 扩展，那么工作流就是系统不重启时的后端动态扩展——支持自定义接口扩展、接口请求前/响应后事件钩子、定时任务与 JS/SQL 节点，并直连微信自定义斜杠指令。',
+        eyebrow: '热发布工作流 · 事件中心 · 业务集成',
+        title: '无需重启服务的热发布工作流与事件驱动后端',
+        desc: 'React TSX 区块负责前端界面扩展，工作流则在不重启后端的前提下动态发布同步或异步业务 API，支持请求前后事件钩子、JS/SQL 确定性节点与微信指令唤醒。',
         cards: [
-          ['请求前/响应后事件钩子', '数据入库或文件上传完成瞬间自动触发下游工作流，彻底告别定时轮询脚本。'],
-          ['热发布自定义业务接口', '无需重启服务，用工作流组合 SQL、JS 与分支判断，直接发布同步或异步 API。'],
-          ['微信私聊斜杠指令触发', '接入日常高频使用的通讯工具，手机发一条 /指令 即可驱动后台复杂工作流并返回结论。'],
+          ['请求前/响应后事件钩子', '业务记录入库或标书文件上传完成瞬间自动触发下游解析工作流，告别脆弱的定时轮询脚本。'],
+          ['热发布自定义业务 API', '无需停机重新编译，可视化串联 SQL、JS、条件分支与多模型节点，即时发布生产级 REST 接口。'],
+          ['微信斜杠指令直连工作流', '接入日常高频使用的企业通讯入口，发送一条自定义 /指令 即可驱动后台工作流并返回精简结论。'],
         ],
+        link: ['查看私有化 AI 网关与应用运行时完整功能', '/features/'],
       },
       mcpChat: {
-        eyebrow: '渐进式 MCP 引擎',
-        title: '上百个系统接口，仅靠 4 个元工具按需接管，绝不撑爆上下文。',
-        desc: '传统做法把上百个工具 Schema 一次性塞进系统提示词，既烧 Token 又稀释注意力。1flowbase 只注册 list / get / call / result 四个渐进式元工具，按目录发现、大结果分页提取。',
+        eyebrow: '渐进式 MCP 引擎 · 人机同源协同',
+        title: '4 元工具渐进式 MCP 接管数百个企业系统接口',
+        desc: '传统 MCP 将上百个接口 Schema 一次性塞入系统提示词，既消耗 Token 又降低推理准确率。1flowbase 仅注册 mcp_list、mcp_get、mcp_call、mcp_result 四个元工具，相比默认 287 个系统接口全量注入减少 98.6% 初始工具定义条目。',
+        link: ['学习大模型智能路由与工具挂载实操教程', '/docs/smart-routing/'],
       },
       apps: {
-        eyebrow: '真实构建案例',
-        title: '连上 MCP、给张参考图，在底座上长出真正的业务系统。',
-        desc: '物理表自动生成 CRUD 接口，工作流承载解析与调度，原生 React TSX 1:1 还原界面审美——从公开趋势榜、标书规则审校到研发复盘日报，皆可直接构建运行。',
-        tabs: ['GitHub 官方日榜（导出海报）', '标书规则检测与逐页解析', '每日报告 · Daily Reports'],
+        eyebrow: 'FDE 现场交付与自定义页面沉淀',
+        title: '在企业 AI 应用底座上快速长出生产级业务系统',
+        desc: '告别每次驻场都从零手搓胶水代码的外包陷阱：PostgreSQL 动态物理表自动开放 OpenAPI 3.1 接口，配合热工作流与原生 React TSX 自定义页面，在数天内完成可复用的企业业务交付。',
+        tabs: ['GitHub 官方日榜（导出海报）', '标书规则审校与逐页解析', '研发交付日报 · Daily Reports'],
+        link: ['查看 FDE 前线部署工程师企业现场交付架构', '/forward-deployed-engineering/'],
       },
       governance: {
-        eyebrow: '多人共享与企业治理',
-        title: '精细到每一个 API 接口的权限点，消费额度算得清清楚楚。',
-        desc: '从单人工作台平滑扩展至多部门协同：组织与角色权限精细到单个后端 API 开关，人与 MCP Agent 严格遵循同一套鉴权边界，并内置用户余额预留与扣费流水。',
+        eyebrow: '企业内网合规 · 多空间与接口级治理',
+        title: '精细到单个 API 的人机同源 RBAC 与额度账本',
+        desc: '满足政企与多部门内网安全验收：多工作空间严格隔离上下文，角色权限开关精确到每一个 GET/POST/PATCH/DELETE 接口，人类用户与 MCP Agent 共享同一套鉴权边界与实时扣费流水。',
         cards: [
-          ['接口级 RBAC 权限开关', '按动态路由、数据表与后台设置精细勾选每个 GET/POST/DELETE 接口权限。'],
-          ['人机同源安全边界', 'Agent 通过 MCP 调用任何模块均受角色权限约束，杜绝后台越权改表或删库。'],
-          ['余额预留与扣费审计', '内置运行中额度预留、自动扣费、手动调整与退款流水，内部分摊或商业交付开箱即用。'],
+          ['接口级 RBAC 权限开关', '按动态物理表、扩展路由与后台设置逐项勾选接口权限，最小权限原则开箱即用。'],
+          ['人机同源安全护栏', 'Agent 通过渐进式 MCP 执行任何操作均继承当前操作员角色边界，杜绝越权改表或删库。'],
+          ['实时额度预留与审计流水', '内置运行中配额冻结、按次自动结算、充值与退款账本，支撑部门成本分摊与商业化运营。'],
         ],
+        link: ['浏览从统一模型入口到业务系统的企业 AI 落地场景', '/use-cases/'],
       },
     },
     comparison: {
-      eyebrow: '生态定位',
-      title: '与常见生态产品的定位与区别',
-      subtitle: '明确各产品的核心优势与侧重点，便于按个人、团队或上游接入场景选型与配合。',
-      headers: ['产品', '核心优点与定位', '1flowbase 的区别与配合'],
+      eyebrow: '生态选型对照',
+      title: '企业 AI 应用底座与常见开源产品的事实对比',
+      subtitle: '明确界定各工具的核心能力边界，便于企业架构师与 FDE 团队独立选型或上下游组合接入。',
+      headers: ['产品名称', '核心定位与优势', '1flowbase 的差异化能力与协同方式'],
       rows: [
         [
-          'DSH (DeepSeek Harness)',
-          '个人可扩展 Agent 工作台',
-          '对个人使用非常友好，架构灵活，支持自由组合各类插件与模块来构建个人工作台。',
-          '拥有完善的多人用户体系与接口级权限底座，支持 Rust 原生编译，并可集中采集归档多端 DSH 会话。',
+          'Dify',
+          'LLM 工作流与 RAG 应用编排平台',
+          '可视化 Prompt 编排、知识库 RAG 管道与对话型应用模板成熟。',
+          '除多协议网关与工作流外，内置 PostgreSQL 动态物理业务表、原生 React TSX 自定义页面与渐进式 MCP，适合交付多人共用的完整企业业务系统。',
         ],
         [
           'NocoBase',
-          '数据表驱动低代码平台',
-          '低代码建模与传统业务应用系统构建成熟完备，适合快速搭建标准化表单与企业管理后台。',
-          'Rust 原生架构，核心优势在于内置事件中心、AI 网关多模式分发及 AI 应用构建，覆盖传统低代码之外的 AI 场景。',
-        ],
-        [
-          'Magpie',
-          'AI 自动路由与多账号反代',
-          '自动路由与多账号反代体验出色，专注 AI 网关层的模型调度与切换（不含低代码及集中式数据管理）。',
-          '非常适合作为 1flowbase 的上游模型供应商接入；1flowbase 进一步提供低代码/TSX 应用构建与集中式存储管理聊天记录，盘活聊天资产。',
-        ],
-        [
-          'Langfuse',
-          'LLM 可观测性与聊天记录管理',
-          '专注于 LLM 链路追踪（Tracing）、Prompt 管理与评测分析，聊天记录管理与指标可观测性非常成熟。',
-          '支持将 1flowbase 留存与采集的聊天记录直接导入 Langfuse 分析；同时可在 1flowbase 内基于聊天数据直接构建工作流与业务应用。',
+          '数据模型驱动的开源低代码平台',
+          '关系型数据建模与标准化企业表单、传统管理后台搭建完备。',
+          '采用单体 Rust 原生架构，内置多模式 AI Gateway、三级会话轨迹入库、事件中心与渐进式 MCP，打通 Agent 与业务数据协同。',
         ],
         [
           'LiteLLM',
-          '通用多模型 API 代理',
-          '上游模型协议适配广泛、Python 生态成熟，专注于多厂商模型 API 的统一代理与转发。',
-          'Rust 单体原生编译，在多模式 AI 网关之外，一体化融合 PostgreSQL 动态物理表、工作流与前端业务界面。',
+          '通用多模型 API 代理网关',
+          '上游模型协议适配广泛、Python 生态成熟，专注 API 统一转发与限流。',
+          '在多协议 AI 网关之上融合 PostgreSQL 物理业务表、热发布工作流与 React 界面，省去跨多套系统拼装鉴权的维护成本。',
         ],
         [
-          'Dots / Grok Bot',
-          '常驻智能助手与 Bot',
-          '官方一体化常驻体验顺滑、开箱即用；采用闭源形态，主要面向单人场景独立使用。',
-          'Apache-2.0 开源自托管，支持多人共享使用；面向多个专属 Bot（如多个 Grok Bot 实例）的统一管理与指挥能力完善中。',
+          'Langfuse',
+          'LLM 可观测性与评测分析平台',
+          '专注 LLM 链路追踪（Tracing）、Prompt 管理与评测指标分析。',
+          '支持将 1flowbase 留存的三级聊天轨迹一键导入 Langfuse 评测；同时可在 1flowbase 内基于会话与业务表直接构建运行应用。',
+        ],
+        [
+          'Magpie',
+          'AI 自动路由与多账号反代网关',
+          '模型网关层的自动路由与多账号反代体验轻快（不含数据库与前端页面层）。',
+          '可作为 1flowbase 的上游模型源接入；由 1flowbase 承接企业接口级 RBAC、聊天资产入库与自定义业务页面交付。',
+        ],
+        [
+          'DSH (DeepSeek Harness)',
+          '个人可扩展 Agent 工作台',
+          '面向个人开发者高度灵活，适合自由组合插件打造本地单人工作台。',
+          '提供多人组织架构、接口级权限与私有化企业 AI 应用底座，并可通过采集 CLI 集中归档团队多端 DSH 运行轨迹。',
+        ],
+      ],
+      sourceNote:
+        '数据来源：各项目公开 GitHub 仓库及官方文档功能核对（核对日期：2026-11-26）。价格说明：1flowbase 基于 Apache-2.0 协议开源免费（$0 软件许可费），私有化部署仅需自有服务器与上游模型调用费。',
+    },
+    hub: {
+      eyebrow: '平台导航与实战路径',
+      title: '按场景与功能深入探索企业 AI 应用底座',
+      subtitle: '从 FDE 现场交付方案、核心运行时规格到可一步步复现的工作流教程，快速定位你需要的技术文档。',
+      cards: [
+        [
+          '方案主落地页',
+          '进入 FDE 前线部署工程师平台专题页',
+          '了解前线部署工程师如何利用单二进制私有化底座跨越“AI 试点炼狱”，在客户内网快速交付可复用的生产系统。',
+          '/forward-deployed-engineering/',
+        ],
+        [
+          '核心模块规格',
+          '核对企业 AI 应用底座六大核心模块规格',
+          '查看三协议 AI Gateway、工作流虚拟模型、PostgreSQL 会话与业务表、渐进式 MCP 及 React TSX 区块的技术细节。',
+          '/features/',
+        ],
+        [
+          '场景匹配',
+          '对照四大企业 AI 落地场景与实施路径',
+          '按统一模型入口、多模型协作审查、真实轨迹评测闭环与人机同源业务应用梳理团队落地方案。',
+          '/use-cases/',
+        ],
+        [
+          '路由教程',
+          '配置单接口多模型的大模型智能路由工作流',
+          '让 Claude Code、Codex 与业务 SDK 只连一个模型端点，由后台自动按任务调用挂载的子模型工具并记录完整日志。',
+          '/docs/smart-routing/',
+        ],
+        [
+          '多模型编排',
+          '构建并行评审汇聚的 Fusion 多模型协同工作流',
+          '将多个推理与审查模型组合封装成单一虚拟模型接口对外发布，兼顾输出可靠性与全链路耗时可观测。',
+          '/docs/fusion-workflow/',
+        ],
+        [
+          '工程实践博客',
+          '阅读自托管网关评估与 Agent 应用工程博客',
+          '获取小团队网关选型清单、虚拟模型架构解析、运行日志转复盘应用及真实版本演进记录。',
+          '/blog/',
         ],
       ],
     },
     install: {
-      eyebrow: '快速部署',
-      title: '一行命令，私有化跑起来。',
-      text: '在你的服务器或本地运行官方 Docker 脚本即可启动，数据与密钥 100% 留在自有环境。',
-      note: '需安装 Docker 环境。Windows / macOS / Linux 原生独立安装包可在页面顶部直接下载。',
-      link: '查看完整部署文档',
-      reviewScript: '审阅部署脚本',
+      eyebrow: '私有化极速交付',
+      title: '一行命令私有化部署企业 AI 应用底座',
+      text: '输入下方单行 Docker 部署脚本，几分钟内在自有服务器或客户内网拉起完整服务；API 密钥、三级轨迹与业务物理表 100% 留在受控环境。',
+      note: '系统要求：Docker 与 Docker Compose（内置 PostgreSQL 18 容器），或直接下载顶部 Windows / macOS / Linux（x64、ARM64）原生包连接自有 PostgreSQL。',
+      link: '查阅完整安装与文档目录',
+      reviewScript: '审阅官方部署脚本源码',
       copy: '复制',
       copied: '已复制',
       copyError: '请手动选中复制',
     },
-    faqEyebrow: '常见问题',
-    faqTitle: '开始之前，你可能想了解。',
+    faqEyebrow: '常见问题解答',
+    faqTitle: '企业 AI 应用底座选型、规格与限制常见问题',
     faqs: [
       [
-        '1flowbase 适合个人还是企业使用？',
-        '两者兼顾。底层具备企业级多空间隔离、接口级权限点与用户余额管控，同时支持单机一行命令启动，个人可直接用内置的网关模板和 Wiki 模板管理日常模型与知识库。',
+        '什么是企业 AI 应用底座（常称大模型中台或 AI 应用平台）？',
+        '企业 AI 应用底座是连接上游大模型与企业真实业务系统的私有化软件基础设施。1flowbase 将多协议 AI 网关、PostgreSQL 动态数据表、热发布工作流、原生 React TSX 页面、渐进式 MCP 与接口级 RBAC 集成在单一 Rust 运行时中，避免团队零散拼装多套工具。',
       ],
       [
-        '怎么采集本地 Claude Code、Codex、DSH 的聊天记录做记忆？',
-        '既可以把客户端接入 1flowbase 网关自动记录，也可以不改现有网关，在后台安装对应平台的采集 CLI 分发包，端侧历史轨迹就会自动按三级日志同步至服务器。',
+        '1flowbase 开源免费吗？商用许可与运行环境要求是什么？',
+        '是的，1flowbase 采用 Apache-2.0 协议完全开源免费（软件许可费为 $0），允许个人与企业商业部署修改。系统支持 Linux、macOS 与 Windows（x64 / ARM64）原生安装包及一键 Docker 部署，持久化层使用 PostgreSQL 18（核对日期：2026-11-26）。',
       ],
       [
-        '工作流与原生 React TSX 区块是如何配合构建应用的？',
-        '在主数据源动态创建物理表后自动生成 CRUD API；复杂后端逻辑、定时抓取或事件后置处理用工作流扩展（无需重启服务），前端界面用 AI 最熟悉的原生 TSX 区块直连 API 渲染。',
+        '为什么 1flowbase 适合 FDE（前线部署工程师）做客户现场交付？',
+        '因为 FDE 需要在数天内深入客户隔离内网，基于真实业务表交付带界面与严苛权限的生产系统。1flowbase 单命令即可在内网启动，建物理表即出 CRUD API，不重启服务即可热发布工作流并用 TSX 渲染定制页面，大幅减少一次性胶水代码。',
       ],
       [
-        '为什么渐进式 MCP 不会撑爆模型上下文窗口？',
-        '系统不把上百个接口 Schema 一次性塞进提示词，只暴露 mcp_list、mcp_get、mcp_call、mcp_result 四个元工具，Agent 按目录树检索并在返回值过大时分页读取。',
+        '相比自行拼装 LiteLLM + 低代码平台 + 自研权限系统有什么优势？',
+        '自行拼装往往产生跨系统账号割裂、审计日志分散与高昂的升级维护成本。1flowbase 原生实现“人机同源 API”，人类操作的 React 界面与 Agent 调用的渐进式 MCP 严格共用同一套接口级 RBAC 开关与 PostgreSQL 事务底座。',
+      ],
+      [
+        '为什么渐进式 MCP 接入数百个企业接口也不会撑爆模型上下文？',
+        '1flowbase 不会把全部接口定义一次性塞进系统提示词，而是仅注册 mcp_list、mcp_get、mcp_call、mcp_result 四个元工具（相比默认 287 个系统接口全量注入减少 98.6% 初始定义条目），支持按目录发现与大返回值游标分页。',
+      ],
+      [
+        '1flowbase 当前有哪些已知适用边界与持续完善中的能力？',
+        '当前开箱应用模板库与完全脱离项目源码上下文构建超复杂前端页面的能力仍在持续迭代中（核对日期：2026-11-26）。现阶段交付复杂定制业务页面时，建议将 Claude Code 或 Codex 通过渐进式 MCP 连接至 1flowbase 实例协同开发。',
       ],
     ],
     closing: {
-      title: '沉淀私有上下文，筑牢企业 AI 应用基座。',
-      sub: 'Apache-2.0 开源 · Rust 构建 · 支持 macOS、Windows、Linux 与 Docker。',
-      ctaPrimary: '立即部署',
-      ctaSecondary: '在 GitHub 上查看',
+      title: '私有化掌控上下文，筑牢你的企业 AI 应用底座',
+      sub: 'Apache-2.0 开源免费（$0） · Rust + PostgreSQL 构建 · 支持内网 Docker 与 Windows / macOS / Linux 原生交付。',
+      ctaPrimary: '立即私有化部署',
+      ctaSecondary: '前往 GitHub 仓库',
     },
   },
   en: {
-    title: '1flowbase — Enterprise AI App Foundation | Open-Source Multi-User Runtime',
+    title: 'Enterprise AI Platform: Self-Hosted Gateway | 1flowbase',
+    h1LinkTitle: '1flowbase Self-Hosted Open-Source Enterprise AI Platform',
     heroDescription:
-      'An open-source multi-user Enterprise AI App Foundation connecting humans and every Super-agent—unifying AI Gateway routing & fusion, dynamic PostgreSQL + React app building, and shared GUI + Progressive MCP.',
+      '1flowbase is an open-source, self-hosted Enterprise AI Platform in Rust and PostgreSQL unifying AI Gateway routing, dynamic tables, hot workflows, React TSX UIs, Progressive MCP, and endpoint RBAC for enterprise teams and FDEs.',
     badge: 'Open Source · Rust + PostgreSQL · Apache-2.0',
     headlineDark: 'Enterprise AI',
-    headlineAccent: 'App Foundation',
-    subtitle: 'An open-source multi-user app foundation connecting humans and every Super-agent',
-    leadBold: 'We believe AI-era applications grow from the data layer up. ',
+    headlineAccent: 'Platform',
+    subtitle: '1flowbase is an open-source, self-hosted Enterprise AI Platform built for last-mile AI delivery and Forward-Deployed Engineers (FDEs).',
+    leadBold: 'This Enterprise AI Platform runs as one Rust and PostgreSQL runtime unifying an AI Gateway, live tables, hot workflows, and React TSX UIs. ',
     leadBody:
-      'Daily interaction logs, docs, and live business tables together form the context AI needs to understand the whole picture. Good context lowers Agent cost and boosts Agent efficiency.',
+      'Run one Docker command or connect one endpoint to get 3-tier traces, 4-tool Progressive MCP, and endpoint RBAC—closing the demo-to-production gap on your Enterprise AI Platform.',
     heroChips: [
-      ['AI Gateway', 'Model Routing & Fusion · Chat Logs'],
-      ['App Foundation', 'Memory Wiki · Dynamic Tables · React'],
-      ['GUI & Progressive MCP', 'UI for Humans · MCP APIs for Agents'],
+      ['AI Gateway', 'Smart Routing & Fusion · 3-Tier Traces'],
+      ['App Runtime', 'Dynamic Postgres · Hot Flows · React'],
+      ['GUI & Progressive MCP', 'Human-Agent Parity · Endpoint RBAC'],
     ],
     primary: 'Local install',
-    secondary: 'Docker deploy',
-    versionNote: 'Apache-2.0 Open Source · Native binaries for Windows, macOS, Linux & one-line Docker script',
-    agentStripTitle: 'WORKS WITH YOUR AGENTS & CHANNELS',
-    modelStripTitle: 'SUPPORTED PROTOCOLS & PROVIDERS',
+    secondary: 'Self-hosted Docker',
+    versionNote: 'Apache-2.0 Open Source ($0) · Single Rust Enterprise AI Platform · Linux, macOS, Windows & Docker',
+    agentStripTitle: 'WORKS WITH FIELD CODING AGENTS & ENTERPRISE CHANNELS',
+    modelStripTitle: 'SUPPORTED LLM PROTOCOLS & PRIVATE ENDPOINTS',
     sections: {
       memory: {
-        eyebrow: 'TRAJECTORY MEMORY & AGENT-LOGS',
-        title: 'Gateway traffic and local Agent sessions become shared memory.',
-        desc: 'Every gateway call is logged across 3 detail tiers automatically—and for local Claude Code, Codex, DeepSeek Harness, or OpenCode sessions, the lightweight collector CLI syncs trajectories without changing your proxy.',
+        eyebrow: '3-TIER TRAJECTORY MEMORY & PRODUCTION EVALS',
+        title: 'An Enterprise AI Platform with 3-Tier Trajectory Storage',
+        desc: 'Production delivery on an Enterprise AI Platform requires verifiable evidence. Every gateway call logs 3 detail tiers in PostgreSQL, while CLI collectors sync Claude Code, Codex, DSH, and OpenCode runs for Langfuse evals.',
         cards: [
-          ['3-tier trajectory replay', 'Inspect session summaries, full message streams, raw payloads, and Input/LLM/Tool Gantt bars.'],
-          ['Zero-proxy CLI collectors', 'Sync local coding agent histories across workstations straight into self-hosted PostgreSQL.'],
-          ['API-ready memory assets', 'Query conversation tables directly from scheduled workflows to generate auditable daily reports.'],
+          ['3-tier trajectory replay', 'Inspect session digests, message streams, payloads, and latency bars inside one Enterprise AI Platform console.'],
+          ['Zero-proxy CLI collectors', 'Sync local coding agent histories from workstations straight into your self-hosted Enterprise AI Platform database.'],
+          ['API-ready memory tables', 'Query conversation tables on the Enterprise AI Platform for Token BOM attribution and daily engineering digests.'],
         ],
+        link: ['Read the Agent Token BOM and trajectory review guide', '/docs/token-bom/'],
       },
       superagent: {
-        eyebrow: 'WORKFLOWS, EVENTS & IM CHANNELS',
-        title: 'Extend backends without restarts. Wake flows from events or WeChat.',
-        desc: 'React blocks extend the frontend UI; workflows extend the backend without restarting—supporting custom API endpoints, pre/post API event hooks, cron jobs, JS/SQL nodes, and WeChat slash commands.',
+        eyebrow: 'HOT WORKFLOWS · EVENT HOOKS · IM CHANNELS',
+        title: 'Hot-Published Backend Workflows on One Enterprise AI Platform',
+        desc: 'A production Enterprise AI Platform adapts to business logic without restarts. React TSX blocks extend the UI while workflows publish sync or async REST APIs, pre/post hooks, JS/SQL nodes, and WeChat commands.',
         cards: [
-          ['Pre/Post API event hooks', 'Trigger downstream pipelines the instant records land or uploads finish—zero polling scripts.'],
-          ['Hot-published API extensions', 'Compose SQL, JS, loops, and LLMs into custom sync/async REST endpoints with zero downtime.'],
-          ['WeChat slash commands', 'Connect everyday messaging so a single /command triggers complex backend workflows on the go.'],
+          ['Pre and post API event hooks', 'Trigger parsing or audit flows on the Enterprise AI Platform the instant records land in PostgreSQL.'],
+          ['Zero-downtime REST APIs', 'Compose SQL, JavaScript, loops, and multi-model branches into live endpoints on your Enterprise AI Platform.'],
+          ['Messaging slash commands', 'Invoke governed Enterprise AI Platform workflows from messaging channels and persist structured table outputs.'],
         ],
+        link: ['Inspect all Self-Hosted AI Gateway and Runtime capabilities', '/features/'],
       },
       mcpChat: {
-        eyebrow: 'PROGRESSIVE MCP ENGINE',
-        title: 'Hundreds of system APIs through 4 lean meta-tools. Zero context bloat.',
-        desc: 'Dumping 200+ tool schemas into prompts wastes tokens and degrades reasoning. 1flowbase exposes just mcp_list, mcp_get, mcp_call, and paginated mcp_result so Agents discover capabilities on demand.',
+        eyebrow: 'PROGRESSIVE MCP ENGINE · HUMAN-AGENT PARITY',
+        title: 'Progressive MCP Exposes Enterprise APIs Without Context Bloat',
+        desc: 'Dumping hundreds of schemas wastes tokens. Our Enterprise AI Platform registers just 4 Progressive MCP meta-tools—mcp_list, mcp_get, mcp_call, and paginated mcp_result—replacing 287 full schemas (-98.6% initial definitions, verified 2026-11-26) across the Enterprise AI Platform.',
+        link: ['Follow the Smart LLM Routing and tool mounting tutorial', '/docs/smart-routing/'],
       },
       apps: {
-        eyebrow: 'BUILT ON 1FLOWBASE',
-        title: 'Connect MCP, drop a reference screenshot, and grow real business apps.',
-        desc: 'Physical PostgreSQL tables generate CRUD APIs, workflows power document parsing & scheduling, and native React TSX delivers pixel-accurate UIs.',
-        tabs: ['GitHub Trending (Poster Export)', 'Bid Document Rule Audit', 'Daily Engineering Reports'],
+        eyebrow: 'FDE DELIVERY & CUSTOM REACT TSX PAGES',
+        title: 'Ship Real Business Systems on One Enterprise AI Platform',
+        desc: 'Skip consulting glue code: create PostgreSQL tables with instant OpenAPI 3.1 CRUD, wire compliance flows, and render custom React TSX pages on one unified Enterprise AI Platform.',
+        tabs: ['GitHub Trending (Poster Export)', 'Bid Document Compliance Audit', 'Automated Engineering Reports'],
+        link: ['Explore the Forward-Deployed Engineer (FDE) AI delivery architecture', '/forward-deployed-engineering/'],
       },
       governance: {
-        eyebrow: 'MULTI-USER GOVERNANCE & RBAC',
-        title: 'Endpoint-granular RBAC switches and transparent credit quotas.',
-        desc: 'Scale smoothly across teams: lock role permissions down to individual REST paths—enforced identically across human GUI users and MCP Agents—with built-in credit reservation and ledgers.',
+        eyebrow: 'ON-PREM SECURITY · MULTI-USER GOVERNANCE & RBAC',
+        title: 'Endpoint RBAC and Credit Quotas on Your Enterprise AI Platform',
+        desc: 'Operate a governed Enterprise AI Platform behind your firewall: workspace isolation, vaulted API keys, and per-endpoint REST switches apply equally to GUI users and MCP Agents.',
         cards: [
-          ['Per-endpoint RBAC toggles', 'Grant or revoke individual GET/POST/PATCH/DELETE operations across tables, routes, and settings.'],
-          ['Unified human & Agent guardrails', 'MCP Agents inherit exact role boundaries, preventing unauthorized schema or billing changes.'],
-          ['Credit reservation & ledger', 'Track live in-flight credit holds, deductions, top-ups, and refunds out of the box.'],
+          ['Per-endpoint RBAC toggles', 'Toggle GET, POST, PATCH, and DELETE access per table and route across the Enterprise AI Platform.'],
+          ['Unified human & Agent guardrails', 'MCP Agents inherit operator role bounds on the Enterprise AI Platform, blocking unauthorized mutations.'],
+          ['Credit reservation & audit ledger', 'Enforce in-flight holds, per-call deductions, and spend caps built into the Enterprise AI Platform.'],
         ],
+        link: ['Browse Enterprise AI Use Cases from unified ingress to governed apps', '/use-cases/'],
       },
     },
     comparison: {
-      eyebrow: 'ECOSYSTEM POSITIONING',
-      title: 'Positioning & distinctions across ecosystem tools',
-      subtitle: 'A clear look at each product’s core strengths and focus—whether choosing for solo workflows, team foundations, or upstream integration.',
-      headers: ['Product', 'Core Strengths & Focus', '1flowbase Distinction & Synergy'],
+      eyebrow: 'ECOSYSTEM COMPARISON',
+      title: 'How Our Enterprise AI Platform Compares Across Open-Source Tools',
+      subtitle: 'Factual boundaries so architects and FDEs can evaluate an end-to-end Enterprise AI Platform or pair upstream tools.',
+      headers: ['Product', 'Primary Focus & Strengths', '1flowbase Enterprise AI Platform Distinction & Synergy'],
       rows: [
         [
-          'DSH (DeepSeek Harness)',
-          'Personal extensible Agent workbench',
-          'Friendly for solo users with a flexible architecture to freely combine plugins and build a personal Agent workbench.',
-          'Complete multi-user & endpoint RBAC foundation, compiled natively in Rust—plus centralized multi-device DSH log collection.',
+          'Dify',
+          'LLM workflow & RAG studio',
+          'Visual prompt flows, RAG pipelines, and chat app templates.',
+          'Extends beyond chat flows into a full Enterprise AI Platform with PostgreSQL business tables, React TSX pages, and Progressive MCP.',
         ],
         [
           'NocoBase',
-          'Data-model-driven low-code platform',
-          'Mature low-code modeling and traditional business system builder for standardized forms and enterprise admin panels.',
-          'Rust-native architecture featuring an Event Center, multi-mode AI Gateway dispatch, and AI app building beyond traditional low-code.',
-        ],
-        [
-          'Magpie',
-          'AI auto-router & reverse proxy',
-          'Strong auto-routing and multi-account reverse proxy focused on the AI gateway layer (without low-code or centralized chat storage).',
-          'Fits directly as an upstream model provider for 1flowbase, which adds low-code/TSX apps and centralized chat storage to activate chat assets.',
-        ],
-        [
-          'Langfuse',
-          'LLM observability & chat log management',
-          'Mature LLM tracing, prompt management, and evaluation analytics dedicated to chat log management and observability.',
-          'Supports importing chat logs retained or collected in 1flowbase directly into Langfuse, while building workflows and business apps on top of chat data inside 1flowbase.',
+          'Data-model low-code builder',
+          'Relational modeling and standardized CRUD admin forms.',
+          'Compiled in Rust as an AI-native Enterprise AI Platform uniting AI Gateway routing, 3-tier Agent traces, Event hooks, and MCP.',
         ],
         [
           'LiteLLM',
-          'Universal multi-LLM API proxy',
-          'Broad upstream protocol support and mature Python ecosystem focused on unified multi-provider model API forwarding.',
-          'Single-binary Rust runtime uniting AI Gateway routing, dynamic PostgreSQL tables, workflows, and business UIs in one stack.',
+          'Multi-LLM API proxy',
+          'Broad upstream model protocol forwarding and Python budgets.',
+          'Pairs a multi-protocol AI Gateway with PostgreSQL tables, hot workflows, and React UIs in one Enterprise AI Platform binary.',
         ],
         [
-          'Dots / Grok Bot',
-          'Always-on assistant & Bot',
-          'Turnkey always-on assistant experience out of the box; closed-source and designed primarily for single-user use.',
-          'Apache-2.0 open-source & self-hosted with multi-user sharing; unified management & command for multiple dedicated Bots (e.g., Grok Bot instances) is in progress.',
+          'Langfuse',
+          'LLM observability & evals',
+          'Dedicated LLM tracing, prompt versions, and eval datasets.',
+          'Exports 3-tier traces to Langfuse while running live workflows and multi-user apps on the 1flowbase Enterprise AI Platform.',
+        ],
+        [
+          'Magpie',
+          'AI auto-router & proxy',
+          'Lightweight model auto-routing without database or UI layers.',
+          'Connects upstream while the 1flowbase Enterprise AI Platform governs endpoint RBAC, trace storage, and TSX app delivery.',
+        ],
+        [
+          'DSH (DeepSeek Harness)',
+          'Personal Agent workbench',
+          'Flexible local plugin workbench for solo developers.',
+          'Adds workspace governance, endpoint RBAC, and CLI collectors to centralize team runs on a shared Enterprise AI Platform.',
+        ],
+      ],
+      sourceNote:
+        'Source: Public GitHub repos and official docs verified 2026-11-26. Pricing: 1flowbase Enterprise AI Platform is free ($0) under Apache-2.0.',
+    },
+    hub: {
+      eyebrow: 'PLATFORM DIRECTORY & GUIDES',
+      title: 'Explore Enterprise AI Platform Modules, FDE Solutions, and Guides',
+      subtitle: 'Jump to architectural specs, FDE blueprints, and practical tutorials across the Enterprise AI Platform.',
+      cards: [
+        [
+          'Pillar Solution',
+          'Forward Deployed Engineer Platform for On-Premises AI Delivery',
+          'See how FDEs escape pilot purgatory and ship governed systems inside client VPCs on our Enterprise AI Platform.',
+          '/forward-deployed-engineering/',
+        ],
+        [
+          'Core Capabilities',
+          'Review Enterprise AI Platform Modules, Gateway & React TSX Blocks',
+          'Examine 3-protocol translation, virtual models, PostgreSQL tables, Progressive MCP, and runtime specs.',
+          '/features/',
+        ],
+        [
+          'Use Cases',
+          'Match Production Enterprise AI Use Cases to Your Team Workflow',
+          'Walk through shared ingress, Fusion verification, trajectory evals, and governed apps on the Enterprise AI Platform.',
+          '/use-cases/',
+        ],
+        [
+          'Routing Guide',
+          'Configure Smart LLM Routing Behind One Unified Model Endpoint',
+          'Point Claude Code and SDKs at one virtual model while routing sub-tasks on the Enterprise AI Platform.',
+          '/docs/smart-routing/',
+        ],
+        [
+          'Workflow Guide',
+          'Build Multi-Model Fusion Workflows as Observable Virtual Models',
+          'Fan out tasks across parallel models, synthesize answers, and inspect node traces on the Enterprise AI Platform.',
+          '/docs/fusion-workflow/',
+        ],
+        [
+          'Engineering Blog',
+          'Read Practical Guides on Self-Hosted AI Gateways and Agent Ops',
+          'Explore gateway checklists, virtual model patterns, and engineering lessons from building an Enterprise AI Platform.',
+          '/blog/',
         ],
       ],
     },
     install: {
-      eyebrow: 'SELF-HOSTED',
-      title: 'Up and running in one command.',
-      text: 'Run the official Docker deployment script on your server or workstation. Keys and data stay 100% yours.',
-      note: 'Requires Docker. Native installers for Windows, macOS, and Linux are available in the top download button.',
-      link: 'Read deployment docs',
-      reviewScript: 'Inspect install script',
+      eyebrow: 'SELF-HOSTED DEPLOYMENT',
+      title: 'Deploy the Enterprise AI Platform in One Command',
+      text: 'Run the official Docker script to launch the Enterprise AI Platform inside your server or VPC. Keys, 3-tier logs, and PostgreSQL tables stay 100% private.',
+      note: 'Specs: Docker Compose (with PostgreSQL 18) or native binaries for Windows, macOS, and Linux (x64 & ARM64). Free Apache-2.0 ($0) Enterprise AI Platform.',
+      link: 'Browse full documentation directory',
+      reviewScript: 'Inspect official install script',
       copy: 'Copy',
       copied: 'Copied',
       copyError: 'Select manually to copy',
     },
-    faqEyebrow: 'FAQ',
-    faqTitle: 'Common questions, direct answers.',
+    faqEyebrow: 'FREQUENTLY ASKED QUESTIONS',
+    faqTitle: 'Enterprise AI Platform Specs, Pricing, and Architecture FAQ',
     faqs: [
       [
-        'Is 1flowbase built for individuals or enterprises?',
-        'Both. It ships enterprise workspaces, endpoint-granular RBAC, and user credit quotas out of the box, while remaining a single-command install for solo builders using built-in Gateway and Wiki templates.',
+        'What is an Enterprise AI Platform (AI middleware or LLM app foundation)?',
+        'An Enterprise AI Platform is self-hosted software infrastructure connecting models to corporate data, workflows, UIs, and RBAC. 1flowbase unifies AI Gateway routing, PostgreSQL tables, hot workflows, React TSX pages, and Progressive MCP in Rust.',
       ],
       [
-        'How do I collect local Claude Code, Codex, or DSH logs into shared memory?',
-        'Either route clients through 1flowbase’s AI Gateway, or install the platform collector CLI from the agent-logs app to sync full 3-tier trajectories without changing your existing proxy.',
+        'Is the 1flowbase Enterprise AI Platform free for commercial and on-premises use?',
+        'Yes, the 1flowbase Enterprise AI Platform is 100% free under Apache-2.0 ($0 software fee, verified 2026-11-26) for commercial and internal deployments across Docker, Linux, macOS, and Windows with PostgreSQL 18.',
       ],
       [
-        'How do workflows and native React TSX blocks work together?',
-        'Dynamic physical tables expose instant CRUD APIs; workflows add custom backend endpoints, cron jobs, and pre/post event hooks without restarts; native TSX blocks render custom UIs directly against those APIs.',
+        'Why do Forward-Deployed Engineers (FDEs) use this Enterprise AI Platform?',
+        'FDEs use this Enterprise AI Platform to eliminate custom glue code inside private client VPCs, gaining instant OpenAPI CRUD, zero-restart workflows, React TSX UIs, and auditable RBAC in one binary.',
       ],
       [
-        'How does Progressive MCP prevent context window bloat?',
-        'Instead of dumping 200+ endpoint schemas into prompts, 1flowbase exposes just mcp_list, mcp_get, mcp_call, and paginated mcp_result so Agents fetch schemas and large outputs on demand.',
+        'How does one Enterprise AI Platform beat stitching LiteLLM, low-code, and custom auth?',
+        'A unified Enterprise AI Platform prevents auth drift and split logs because human React UIs and MCP Agents share identical OpenAPI contracts and per-endpoint RBAC switches.',
+      ],
+      [
+        'How does Progressive MCP avoid context overflow on the Enterprise AI Platform?',
+        'On our Enterprise AI Platform, Progressive MCP registers only 4 meta-tools—mcp_list, mcp_get, mcp_call, and paginated mcp_result—replacing 287 full schemas (-98.6% initial definitions, verified 2026-11-26).',
+      ],
+      [
+        'What are the current limitations of the 1flowbase Enterprise AI Platform?',
+        'Turnkey industry templates and zero-source-context generation for complex apps remain in progress (verified 2026-11-26); pair Claude Code or Codex with the Enterprise AI Platform via Progressive MCP for complex builds.',
       ],
     ],
     closing: {
-      title: 'Own your context. Build on an Enterprise AI App Foundation.',
-      sub: 'Apache-2.0 Open Source · Built in Rust · macOS, Windows, Linux & Docker.',
-      ctaPrimary: 'Deploy now',
+      title: 'Own Your Context on a Self-Hosted Enterprise AI Platform',
+      sub: 'Apache-2.0 Open Source ($0) · Rust + PostgreSQL 18 · Docker, Linux, macOS & Windows.',
+      ctaPrimary: 'Deploy self-hosted',
       ctaSecondary: 'View on GitHub',
     },
   },

@@ -29,7 +29,11 @@ const {
   structuredData,
 } = Astro.props;
 
-const pageTitle = title ? `${SITE.name} · ${title}` : `${SITE.name} · Self-hosted AI Gateway & application runtime`;
+const pageTitle = title
+  ? title.includes(SITE.name)
+    ? title
+    : `${title} | ${SITE.name}`
+  : `Enterprise AI Platform: Self-Hosted Gateway | ${SITE.name}`;
 const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
 const canonical = new URL(Astro.url.pathname, site);
 const englishPath = Astro.url.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
@@ -59,6 +63,7 @@ const imageUrl = new URL(image, site);
     <link rel="alternate" hreflang="x-default" href={hasTranslation ? new URL(englishPath, site) : canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="1flowbase Blog" href={new URL('/rss.xml', site)} />
+    <link rel="alternate" type="text/plain" title="1flowbase LLMs.txt" href={new URL('/llms.txt', site)} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={SITE.name} />

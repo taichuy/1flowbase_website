@@ -6,17 +6,46 @@ import { homeCopy } from '../../data/home';
 
 const copy = homeCopy.zh;
 const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
+const zhUrl = new URL('/zh/', site);
 const structuredData = [
   {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebSite',
+    name: SITE.homeAnchor.zh,
+    url: zhUrl,
+    description: copy.heroDescription,
+    inLanguage: 'zh-CN',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
     name: '1flowbase',
-    applicationCategory: 'DeveloperApplication',
+    url: zhUrl,
+    sameAs: [SITE.repository, SITE.wiki],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: SITE.homeAnchor.zh,
+    applicationCategory: ['DeveloperApplication', 'BusinessApplication'],
     operatingSystem: 'Linux, macOS, Windows, Docker',
     description: copy.heroDescription,
-    url: new URL('/zh/', site),
+    url: zhUrl,
     codeRepository: SITE.repository,
     license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    audience: {
+      '@type': 'Audience',
+      audienceType: '企业 AI 架构师、前线部署工程师 (FDE)、AI 平台交付团队',
+    },
+    featureList: [
+      '多协议兼容 AI Gateway（智能路由、Fusion 并行汇聚、重试轮询）',
+      'PostgreSQL 三级 Agent 轨迹全量留存与 Langfuse 评测互通',
+      '动态创建 PostgreSQL 物理业务表并自动开放 OpenAPI 3.1 接口',
+      '无需重启的热发布工作流与 API 请求前后事件钩子',
+      '原生 React TSX 自定义业务页面',
+      '4 元工具渐进式 MCP 引擎（按需发现与大结果游标分页）',
+      '多工作空间隔离、接口级 RBAC 权限开关与实时额度账本',
+    ],
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
   {

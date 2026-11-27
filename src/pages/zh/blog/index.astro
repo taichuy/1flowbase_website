@@ -2,9 +2,32 @@
 import { getCollection } from 'astro:content';
 import BlogIndex from '../../../components/BlogIndex.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE } from '../../../config';
 
+const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
+const homeUrl = new URL('/zh/', site);
+const pageUrl = new URL('/zh/blog/', site);
 const posts = (await getCollection('blog', ({ data }) => data.lang === 'zh' && !data.draft)).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const description = '1flowbase 企业 AI 工程博客面向企业 AI 应用底座与 FDE 团队，分享自托管网关评估、虚拟模型工作流编排与真实轨迹复盘指南。';
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '企业 AI 工程博客：网关、工作流与 Agent 实践',
+    description,
+    url: pageUrl,
+    inLanguage: 'zh-CN',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.homeAnchor.zh, item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: '博客', item: pageUrl },
+    ],
+  },
+];
 ---
-<BaseLayout lang="zh" title="博客" description="面向 AI 应用团队的实践指南：评估自托管网关、组合模型工作流，并排查 AI 运行。">
+<BaseLayout lang="zh" title="企业 AI 工程博客 - 自托管网关与 Agent 实践 | 1flowbase" description={description} structuredData={structuredData}>
   <BlogIndex lang="zh" posts={posts} />
 </BaseLayout>

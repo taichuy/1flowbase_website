@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -5,11 +7,87 @@ import { defineConfig } from 'astro/config';
 
 const site = process.env.SITE_URL ?? 'https://1flowbase.taichuy.com';
 
+function readLocalImageSize(publicRelPath: string): { width: number; height: number } | null {
+  try {
+    const fullPath = path.join(process.cwd(), 'public', publicRelPath.replace(/^\/+/, ''));
+    if (!fs.existsSync(fullPath)) return null;
+    const buf = fs.readFileSync(fullPath);
+    // PNG header
+    if (buf.length >= 24 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+      return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+    }
+    // JPEG SOF markers
+    if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+      let i = 2;
+      while (i + 9 < buf.length) {
+        if (buf[i] !== 0xff) {
+          i += 1;
+          continue;
+        }
+        const marker = buf[i + 1];
+        if (marker === 0xff) {
+          i += 1;
+          continue;
+        }
+        if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+          return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+        }
+        if (marker === 0xd8 || marker === 0xd9) {
+          i += 2;
+          continue;
+        }
+        const segLen = buf.readUInt16BE(i + 2);
+        if (segLen < 2) break;
+        i += 2 + segLen;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function rehypeMarkdownImageDimensions() {
+  return function transformer(tree: any) {
+    const walk = (node: any) => {
+      if (!node || typeof node !== 'object') return;
+      if (node.type === 'element' && node.tagName === 'img') {
+        node.properties ||= {};
+        const src = String(node.properties.src ?? '');
+        if (!node.properties.alt || !String(node.properties.alt).trim()) {
+          node.properties.alt = '1flowbase workflow and console interface screenshot';
+        }
+        if (!node.properties.width || !node.properties.height) {
+          const localSize = src.startsWith('/') ? readLocalImageSize(src) : null;
+          node.properties.width = localSize?.width ?? 1280;
+          node.properties.height = localSize?.height ?? 720;
+        }
+        if (!node.properties.loading) node.properties.loading = 'lazy';
+        if (!node.properties.decoding) node.properties.decoding = 'async';
+      }
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) walk(child);
+      }
+    };
+    walk(tree);
+  };
+}
+
 export default defineConfig({
   site,
   output: 'static',
   trailingSlash: 'always',
-  integrations: [mdx(), sitemap()],
+  markdown: {
+    rehypePlugins: [rehypeMarkdownImageDimensions],
+  },
+  integrations: [
+    mdx({
+      rehypePlugins: [rehypeMarkdownImageDimensions],
+    }),
+    sitemap({
+      filter: (page) => !page.endsWith('/404/'),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

@@ -48,7 +48,9 @@ const chipIcons = ['route', 'database', 'layout'];
     <div class="site-container hero-split">
       <div class="hero-copy">
         <h1>
-          <span class="hero-h1-dark">{c.headlineDark}</span>{lang === 'en' ? ' ' : ''}<span class="hero-h1-accent">{c.headlineAccent}</span>
+          <a class="hero-h1-link" href={localePath(lang)} title={c.h1LinkTitle}>
+            <span class="hero-h1-dark">{c.headlineDark}</span>{lang === 'en' ? ' ' : ''}<span class="hero-h1-accent">{c.headlineAccent}</span>
+          </a>
         </h1>
 
         <p class="hero-subtitle">{c.subtitle}</p>
@@ -166,6 +168,29 @@ const chipIcons = ['route', 'database', 'layout'];
           </tbody>
         </table>
       </div>
+      <p class="compare-source-note">{c.comparison.sourceNote}</p>
+    </div>
+  </section>
+
+  <!-- 4B. INNER PAGE DIRECTORY & DUAL-ANCHOR HUB -->
+  <section class="home-section hub-section" id="explore">
+    <div class="site-container">
+      <div class="section-intro">
+        <span class="micro-label">{c.hub.eyebrow}</span>
+        <h2>{c.hub.title}</h2>
+        <p>{c.hub.subtitle}</p>
+      </div>
+
+      <div class="hub-grid">
+        {c.hub.cards.map(([tag, title, desc, href]) => (
+          <a class="hub-card" href={localePath(lang, href)}>
+            <span class="hub-tag">{tag}</span>
+            <h3>{title}</h3>
+            <p>{desc}</p>
+            <span class="hub-go">{lang === 'zh' ? '进入页面' : 'Open page'} →</span>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -223,7 +248,7 @@ const chipIcons = ['route', 'database', 'layout'];
   </section>
 
   <!-- 6. CONCISE FAQ -->
-  <section class="home-section faq-section" id="faq">
+  <section class="home-section faq-section" id="faq" data-faq-section="true">
     <div class="site-container faq-container">
       <div class="section-intro centered">
         <span class="micro-label">{c.faqEyebrow}</span>
@@ -234,7 +259,7 @@ const chipIcons = ['route', 'database', 'layout'];
         {c.faqs.map(([q, a], idx) => (
           <details class="faq-item" open={idx === 0}>
             <summary>
-              <span>{q}</span>
+              <h3 class="faq-q-h3">{q}</h3>
               <span class="faq-toggle" aria-hidden="true"></span>
             </summary>
             <div class="faq-answer">
@@ -249,7 +274,7 @@ const chipIcons = ['route', 'database', 'layout'];
   <!-- 7. MAGPIE-STYLE CLEAN CLOSING + PLATFORM CARDS -->
   <section class="closing-banner">
     <div class="site-container closing-inner">
-      <img src="/favicon.svg" alt="" width="52" height="52" class="closing-mark" />
+      <img src="/favicon.svg" alt="" aria-hidden="true" width="52" height="52" class="closing-mark" />
       <h2>{c.closing.title}</h2>
       <p>{c.closing.sub}</p>
 

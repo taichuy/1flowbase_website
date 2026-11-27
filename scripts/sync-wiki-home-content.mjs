@@ -261,10 +261,21 @@ try {
   const docsAssets = path.join(temporaryMainWiki, 'assets');
   if (await exists(docsAssets)) await cp(docsAssets, path.join(temporaryAssets, 'docs', 'assets'), { recursive: true });
 
-  await rm(cachedWiki, { recursive: true, force: true });
-  await rename(temporaryWebsiteWiki, cachedWiki);
-  await rm(generatedAssets, { recursive: true, force: true });
-  await rename(temporaryAssets, generatedAssets);
+  const replaceDir = async (source, destination) => {
+    await rm(destination, { recursive: true, force: true });
+    try {
+      await rename(source, destination);
+    } catch (err) {
+      if (err && (err.code === 'EPERM' || err.code === 'EBUSY' || err.code === 'EXDEV')) {
+        await cp(source, destination, { recursive: true, force: true });
+        return;
+      }
+      throw err;
+    }
+  };
+
+  await replaceDir(temporaryWebsiteWiki, cachedWiki);
+  await replaceDir(temporaryAssets, generatedAssets);
 
   const websiteLabel = websiteSource === remoteWebsiteWiki ? remoteWebsiteWiki : path.relative(repositoryRoot, websiteSource);
   const mainLabel = mainSource === remoteMainWiki ? remoteMainWiki : path.relative(repositoryRoot, mainSource);

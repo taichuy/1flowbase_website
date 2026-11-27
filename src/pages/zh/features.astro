@@ -1,8 +1,41 @@
 ---
 import FeaturesPage from '../../components/FeaturesPage.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { pageCopy } from '../../data/copy';
+import { SITE } from '../../config';
+import { featuresCopy, pageCopy } from '../../data/copy';
+
+const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
+const homeUrl = new URL('/zh/', site);
+const pageUrl = new URL('/zh/features/', site);
+const info = pageCopy.zh.features;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: info.title,
+    description: info.description,
+    url: pageUrl,
+    inLanguage: 'zh-CN',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.homeAnchor.zh, item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: info.title, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: featuresCopy.zh.faqs.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+];
 ---
-<BaseLayout lang="zh" title="应用模板" description={pageCopy.zh.features.description}>
+<BaseLayout lang="zh" title={info.metaTitle} description={info.description} structuredData={structuredData}>
   <FeaturesPage lang="zh" />
 </BaseLayout>

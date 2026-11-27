@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
 const pages = (await getCollection('wikiPages', ({ data }) => data.kind === 'guide' && data.lang === lang))
   .sort((a, b) => a.data.categoryOrder - b.data.categoryOrder || a.data.order - b.data.order);
 const categories = Array.from(Map.groupBy(pages, (page) => page.data.category));
@@ -16,28 +17,57 @@ const categoryAnchors: Record<string, string> = {
   'Evaluation checklists': 'evaluation-checklists', '场景评估清单': 'evaluation-checklists',
   'Engineering': 'engineering', '工程手册': 'engineering',
 };
+const homeAnchor = SITE.homeAnchor[lang];
 const copy = lang === 'zh'
   ? {
-      title: '文档',
-      description: '从具体场景开始，搭建、发布并观测你的第一个 1flowbase 工作流。教程正文与产品 Wiki 保持同步。',
-      eyebrow: '1flowbase 指南',
+      metaTitle: 'AI 网关开发文档 - 多模型工作流与 MCP 教程 | 1flowbase',
+      title: 'AI 网关开发文档与多模型工作流教程',
+      description: '查阅 1flowbase AI 网关开发文档，按真实工程场景搭建私有化网关、大模型智能路由、Fusion 并行工作流与渐进式 MCP 应用。',
+      eyebrow: '1flowbase 实操文档目录',
       read: '阅读教程',
       source: '查看文档目录源',
     }
   : {
-      title: 'Documentation',
-      description: 'Start with a concrete use case, then build, publish, and observe your first 1flowbase workflow. Guides stay in sync with the product Wiki.',
-      eyebrow: '1flowbase guides',
+      metaTitle: 'AI Gateway Documentation: Workflows & MCP | 1flowbase',
+      title: 'AI Gateway Documentation and Workflow Guides',
+      description: 'Browse 1flowbase AI Gateway Documentation for step-by-step guides on self-hosted deployment, Smart LLM Routing, Fusion workflows, and Token BOM audits.',
+      eyebrow: '1flowbase Documentation',
       read: 'Read guide',
       source: 'View directory source',
     };
+
+const pageUrl = new URL(localePath(lang, '/docs/'), site);
+const homeUrl = new URL(localePath(lang), site);
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: copy.title,
+    description: copy.description,
+    url: pageUrl,
+    inLanguage: lang === 'zh' ? 'zh-CN' : 'en',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: homeAnchor, item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: copy.title, item: pageUrl },
+    ],
+  },
+];
 ---
 
-<BaseLayout lang={lang} title={copy.title} description={copy.description}>
+<BaseLayout lang={lang} title={copy.metaTitle} description={copy.description} structuredData={structuredData}>
   <section class="border-b border-line bg-white">
     <div class="site-container py-16 sm:py-24">
+      <nav aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'} class="mb-5 flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
+        <a class="text-emerald hover:underline" href={localePath(lang)} title={homeAnchor}>{homeAnchor}</a>
+        <span aria-hidden="true">/</span>
+        <span>{copy.title}</span>
+      </nav>
       <span class="eyebrow">{copy.eyebrow}</span>
-      <h1 class="mt-5 max-w-4xl text-[clamp(3rem,7vw,6rem)] font-[760] leading-[0.95] tracking-[-0.065em] text-ink">{copy.title}</h1>
+      <h1 class="mt-3 max-w-4xl text-[clamp(1.95rem,3.4vw,2.75rem)] font-[760] leading-[1.22] tracking-[-0.02em] text-ink">{copy.title}</h1>
       <p class="section-copy">{copy.description}</p>
       <a class="mt-7 inline-flex items-center gap-2 text-sm font-black text-emerald hover:text-forest" href={SITE.docsSourceDirectory} target="_blank" rel="noreferrer">{copy.source} ↗</a>
     </div>

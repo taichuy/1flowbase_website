@@ -7,6 +7,6 @@ const { inverse = false } = Astro.props;
 ---
 
 <span class:list={['inline-flex items-center gap-2.5 font-bold tracking-[-0.045em]', inverse ? 'text-white' : 'text-ink']}>
-  <img src="/favicon.svg" alt="" class="size-8" />
+  <img src="/favicon.svg" alt="" aria-hidden="true" width="32" height="32" class="size-8" />
   <span class="text-[1.18rem]">1flowbase</span>
 </span>

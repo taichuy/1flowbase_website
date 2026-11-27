@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
-import { type Locale, localePath } from '../config';
+import { SITE, type Locale, localePath } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 interface Heading {
@@ -15,36 +15,105 @@ interface Props {
   headings: Heading[];
 }
 
+function extractSummary(markdown: string | undefined, fallback: string): string {
+  if (!markdown) return fallback;
+  const cleaned = markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(
+      (line) =>
+        line.length > 24 &&
+        !line.startsWith('#') &&
+        !line.startsWith('|') &&
+        !line.startsWith('>') &&
+        !/^\[(English version|中文版)\]/i.test(line)
+    )
+    .join(' ')
+    .replace(/[*_`~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return fallback;
+  return cleaned.length > 155 ? `${cleaned.slice(0, 152).trim()}...` : cleaned;
+}
+
 const { entry, headings } = Astro.props;
 const lang = entry.data.lang as Locale;
 const isGuide = entry.data.kind === 'guide';
+const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
 const guides = isGuide
   ? (await getCollection('wikiPages', ({ data }) => data.kind === 'guide' && data.lang === lang))
       .sort((a, b) => a.data.categoryOrder - b.data.categoryOrder || a.data.order - b.data.order)
   : [];
 const categories = Array.from(Map.groupBy(guides, (guide) => guide.data.category));
 const alternatePath = entry.data.alternatePath ?? (lang === 'zh' ? '/docs/' : '/zh/docs/');
+const homeAnchor = SITE.homeAnchor[lang];
 const copy = lang === 'zh'
-  ? { docs: '文档', license: '许可协议', source: '查看原文', sourceLabel: '内容来源', sourceName: '1flowbase 主项目 Wiki', sourceHint: '构建时自动同步最新教程正文', contents: '本文目录', all: '全部文档', collapse: '收起文档目录', expand: '展开文档目录' }
-  : { docs: 'Documentation', license: 'License', source: 'View source', sourceLabel: 'Content source', sourceName: '1flowbase project Wiki', sourceHint: 'The latest guide is synced at build time', contents: 'On this page', all: 'All documentation', collapse: 'Collapse documentation', expand: 'Expand documentation' };
+  ? { docs: '开发文档', license: 'Apache-2.0 许可协议', source: '查看原文', sourceLabel: '内容来源', sourceName: '1flowbase 主项目 Wiki', sourceHint: '构建时自动同步最新教程正文', contents: '本文目录', all: '全部文档', collapse: '收起文档目录', expand: '展开文档目录' }
+  : { docs: 'Documentation', license: 'Apache-2.0 License', source: 'View source', sourceLabel: 'Content source', sourceName: '1flowbase project Wiki', sourceHint: 'The latest guide is synced at build time', contents: 'On this page', all: 'All documentation', collapse: 'Collapse documentation', expand: 'Expand documentation' };
+
 const title = isGuide ? entry.data.title : copy.license;
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': isGuide ? 'TechArticle' : 'WebPage',
-  headline: entry.data.title,
-  inLanguage: lang === 'zh' ? 'zh-CN' : 'en',
-  isBasedOn: entry.data.sourceUrl,
-};
+const summary = extractSummary(
+  entry.body,
+  lang === 'zh'
+    ? `${entry.data.title} — 1flowbase 企业 AI 应用底座官方技术文档。`
+    : `${entry.data.title} — Official technical documentation for the 1flowbase Enterprise AI Platform.`
+);
+const pageUrl = new URL(Astro.url.pathname, site);
+const homeUrl = new URL(localePath(lang), site);
+const docsUrl = new URL(localePath(lang, '/docs/'), site);
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': isGuide ? 'TechArticle' : 'WebPage',
+    headline: title,
+    name: title,
+    description: summary,
+    url: pageUrl,
+    inLanguage: lang === 'zh' ? 'zh-CN' : 'en',
+    author: { '@type': 'Organization', name: '1flowbase', url: site },
+    publisher: { '@type': 'Organization', name: '1flowbase', url: site },
+    mainEntityOfPage: pageUrl,
+    isBasedOn: entry.data.sourceUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: isGuide
+      ? [
+          { '@type': 'ListItem', position: 1, name: homeAnchor, item: homeUrl },
+          { '@type': 'ListItem', position: 2, name: copy.docs, item: docsUrl },
+          { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
+        ]
+      : [
+          { '@type': 'ListItem', position: 1, name: homeAnchor, item: homeUrl },
+          { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
+        ],
+  },
+];
 ---
 
-<BaseLayout lang={lang} title={title} description={entry.data.title} type={isGuide ? 'article' : 'website'} alternatePath={alternatePath} hasTranslation={Boolean(entry.data.alternatePath)} structuredData={structuredData}>
+<BaseLayout lang={lang} title={title} description={summary} type={isGuide ? 'article' : 'website'} alternatePath={alternatePath} hasTranslation={Boolean(entry.data.alternatePath)} structuredData={structuredData}>
   <section class="border-b border-line bg-white">
     <div class:list={[isGuide ? 'docs-reader-width' : 'site-container', 'py-10 sm:py-14']}>
-      <a class="text-sm font-black text-emerald hover:text-forest" href={isGuide ? localePath(lang, '/docs/') : localePath(lang, '/')}>← {isGuide ? copy.docs : '1flowbase'}</a>
+      <nav aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'} class="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
+        <a class="text-emerald hover:underline" href={localePath(lang)} title={homeAnchor}>{homeAnchor}</a>
+        <span aria-hidden="true">/</span>
+        {isGuide && (
+          <>
+            <a class="text-emerald hover:underline" href={localePath(lang, '/docs/')}>{copy.docs}</a>
+            <span aria-hidden="true">/</span>
+          </>
+        )}
+        <span>{title}</span>
+      </nav>
       <div class:list={['mt-8', isGuide && 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-end lg:gap-12']}>
         <div class="min-w-0">
           <p class="font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">{isGuide ? entry.data.category : copy.license}</p>
-          <h1 class:list={['docs-page-title mt-4 text-ink', isGuide ? 'text-[clamp(2.5rem,4vw,4rem)]' : 'max-w-5xl text-[clamp(2.35rem,5.5vw,4.8rem)]']}>{entry.data.title}</h1>
+          <h1 class:list={['docs-page-title mt-4 text-ink', isGuide ? 'text-[clamp(2.5rem,4vw,4rem)]' : 'max-w-5xl text-[clamp(2.35rem,5.5vw,4.8rem)]']}>{title}</h1>
         </div>
         {isGuide ? (
           <aside class="border-l border-line py-1 pl-5">

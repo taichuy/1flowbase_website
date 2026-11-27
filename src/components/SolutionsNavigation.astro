@@ -1,0 +1,61 @@
+---
+import { type Locale, localePath } from '../config';
+
+const { lang } = Astro.props as { lang: Locale };
+
+const groups =
+  lang === 'zh'
+    ? [
+        {
+          title: '解决方案与场景',
+          links: [
+            ['企业 AI 落地场景总览', '从统一网关入口到受控业务应用的五大路径', '/use-cases/'],
+            ['FDE 前线部署交付方案', '深入客户隔离内网极速交付可复用生产系统', '/forward-deployed-engineering/'],
+          ],
+        },
+        {
+          title: '典型架构实践',
+          links: [
+            ['单接口多模型智能路由', '主节点按任务自动路由子模型工具循环', '/docs/smart-routing/'],
+            ['Fusion 多模型交叉核验', '多分支并行评审封装为单一虚拟模型', '/docs/fusion-workflow/'],
+            ['三级轨迹与成本复盘', '汇聚网关与端侧 CLI 会话持续评测优化', '/docs/token-bom/'],
+          ],
+        },
+      ]
+    : [
+        {
+          title: 'Solutions & Scenarios',
+          links: [
+            ['Enterprise AI Use Cases', 'Five production paths from shared ingress to governed apps', '/use-cases/'],
+            ['FDE Field Delivery', 'Ship reusable AI systems inside private client VPCs in days', '/forward-deployed-engineering/'],
+          ],
+        },
+        {
+          title: 'Architecture Playbooks',
+          links: [
+            ['Smart LLM Routing', 'Route specialized tasks to tool-loop branch models behind one API', '/docs/smart-routing/'],
+            ['Multi-Model Fusion', 'Run parallel model verification behind one virtual model', '/docs/fusion-workflow/'],
+            ['Trajectory & Token BOM', 'Audit 3-tier PostgreSQL logs and optimize Agent spend', '/docs/token-bom/'],
+          ],
+        },
+      ];
+---
+
+<div class="docs-navigation">
+  {groups.map((group) => (
+    <div class="docs-navigation-group">
+      <p class="docs-navigation-heading">{group.title}</p>
+      {group.links.map(([title, description, href]) => (
+        <a class="docs-navigation-link" href={localePath(lang, href)}>
+          <span>
+            {title}
+            <svg aria-hidden="true" viewBox="0 0 16 16" class="navigation-arrow">
+              <path d="M4 12 12 4M4 4h8v8" />
+            </svg>
+          </span>
+          <small>{description}</small>
+        </a>
+      ))}
+    </div>
+  ))}
+</div>

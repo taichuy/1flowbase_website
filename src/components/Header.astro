@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import DocsNavigation from './DocsNavigation.astro';
+import SolutionsNavigation from './SolutionsNavigation.astro';
 import TemplateNavigation from './TemplateNavigation.astro';
 import '../styles/navigation.css';
 import { SITE, type Locale, localePath } from '../config';
@@ -18,19 +19,29 @@ const switchHref = alternatePath ?? (path.startsWith('/404')
     ? path.replace(/^\/zh/, '') || '/'
     : `/zh${path === '/' ? '/' : path}`);
 
+const isSolutionsActive =
+  path.startsWith(localePath(lang, '/use-cases/')) ||
+  path.startsWith(localePath(lang, '/forward-deployed-engineering/'));
+
 const labels = lang === 'zh'
-  ? { templates: '应用模板', nav: [['使用场景', '/use-cases/'], ['博客', '/blog/']], docs: '文档', language: 'EN', menu: '打开导航', close: '关闭导航', navigation: '主导航', home: '1flowbase 首页', switchLanguage: 'Switch to English' }
-  : { templates: 'App templates', nav: [['Use cases', '/use-cases/'], ['Blog', '/blog/']], docs: 'Docs', language: '中文', menu: 'Open navigation', close: 'Close navigation', navigation: 'Main navigation', home: '1flowbase home', switchLanguage: '切换到中文' };
+  ? { templates: '应用模板', solutions: '解决方案', nav: [['博客', '/blog/']], docs: '文档', language: 'EN', menu: '打开导航', close: '关闭导航', navigation: '主导航', home: SITE.homeAnchor.zh, switchLanguage: 'Switch to English' }
+  : { templates: 'Features', solutions: 'Solutions', nav: [['Blog', '/blog/']], docs: 'Docs', language: '中文', menu: 'Open navigation', close: 'Close navigation', navigation: 'Main navigation', home: SITE.homeAnchor.en, switchLanguage: '切换到中文' };
 ---
 <header class="site-header" data-site-header>
   <div class="site-container header-row">
-    <a href={localePath(lang)} aria-label={labels.home}><Logo /></a>
+    <a href={localePath(lang)} aria-label={labels.home} title={labels.home}><Logo /><span class="sr-only">{labels.home}</span></a>
     <nav class="desktop-navigation" aria-label={labels.navigation}>
       <div class="desktop-docs" data-disclosure>
         <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="desktop-templates-panel" data-disclosure-toggle>
           {labels.templates}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
         </button>
         <div id="desktop-templates-panel" class="desktop-docs-panel template-panel" hidden><TemplateNavigation lang={lang} /></div>
+      </div>
+      <div class="desktop-docs" data-disclosure>
+        <button type="button" class:list={['navigation-toggle', isSolutionsActive && 'is-active-section']} aria-expanded="false" aria-controls="desktop-solutions-panel" data-disclosure-toggle>
+          {labels.solutions}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
+        </button>
+        <div id="desktop-solutions-panel" class="desktop-docs-panel solutions-panel" hidden><SolutionsNavigation lang={lang} /></div>
       </div>
       {labels.nav.map(([label, href]) => <a href={localePath(lang, href)} aria-current={path.startsWith(localePath(lang, href)) ? 'page' : undefined}>{label}</a>)}
       <div class="desktop-docs" data-disclosure>
@@ -57,6 +68,10 @@ const labels = lang === 'zh'
         <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="mobile-templates-panel" data-disclosure-toggle>{labels.templates}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg></button>
         <div id="mobile-templates-panel" hidden><TemplateNavigation lang={lang} /></div>
       </div>
+      <div class="mobile-docs" data-disclosure>
+        <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="mobile-solutions-panel" data-disclosure-toggle>{labels.solutions}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg></button>
+        <div id="mobile-solutions-panel" hidden><SolutionsNavigation lang={lang} /></div>
+      </div>
       {labels.nav.map(([label, href]) => <a class="mobile-primary-link" href={localePath(lang, href)} aria-current={path.startsWith(localePath(lang, href)) ? 'page' : undefined}>{label}</a>)}
       <div class="mobile-docs" data-disclosure>
         <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="mobile-docs-panel" data-disclosure-toggle>{labels.docs}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg></button>
@@ -67,6 +82,7 @@ const labels = lang === 'zh'
   </div>
     <nav class="navigation-fallback site-container flex flex-wrap gap-4 py-4 text-sm font-semibold" aria-label={labels.navigation}>
       <details><summary>{labels.templates}</summary><TemplateNavigation lang={lang} /></details>
+      <details><summary>{labels.solutions}</summary><SolutionsNavigation lang={lang} /></details>
       {labels.nav.map(([label, href]) => <a href={localePath(lang, href)}>{label}</a>)}
       <a href={localePath(lang, '/docs/')}>{labels.docs}</a>
       <a href={SITE.repository}>GitHub</a>

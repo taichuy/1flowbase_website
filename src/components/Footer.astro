@@ -9,42 +9,58 @@ interface Props {
 const { lang } = Astro.props;
 const copy = lang === 'zh'
   ? {
-      intro: '支持多人共享的开源企业 AI 应用基座，连接人与每一个 Super-agent。',
-      product: '产品',
-      resources: '资源',
-      features: '应用模板',
-      useCases: '使用场景',
-      blog: '博客',
-      docs: '文档',
-      license: '许可协议',
-      issues: 'Issues',
-      source: '官网源码',
-      rights: '开源、可自托管。',
+      homeAnchor: SITE.homeAnchor.zh,
+      intro: '1flowbase 是基于 Rust 与 PostgreSQL 的开源企业 AI 应用底座，提供私有化 AI 网关、动态业务表、原生 React TSX 页面、渐进式 MCP 与接口级 RBAC 治理。',
+      product: '平台与方案',
+      resources: '文档与开源资源',
+      homeLink: '企业 AI 应用底座首页',
+      fde: 'FDE 前线部署工程师平台',
+      features: '私有化 AI 网关与应用运行时',
+      useCases: '企业 AI 落地场景',
+      smartRouting: '大模型智能路由教程',
+      blog: '工程实践博客',
+      docs: '产品开发文档',
+      license: 'Apache-2.0 许可协议',
+      issues: 'GitHub Issues 反馈',
+      source: '官网仓库源码',
+      rights: 'Apache-2.0 开源免费，支持私有化自托管。',
     }
   : {
-      intro: 'The open-source multi-user Enterprise Bot and AI app foundation connecting humans and Super-agents.',
-      product: 'Product',
-      resources: 'Resources',
-      features: 'Features',
-      useCases: 'Use cases',
-      blog: 'Blog',
-      docs: 'Documentation',
-      license: 'License',
-      issues: 'Issues',
-      source: 'Website source',
-      rights: 'Open source and self-hostable.',
+      homeAnchor: SITE.homeAnchor.en,
+      intro: '1flowbase is an open-source, self-hosted Enterprise AI Platform built in Rust and PostgreSQL—unifying AI Gateway routing, dynamic tables, React TSX UIs, Progressive MCP, and RBAC.',
+      product: 'Platform & Solutions',
+      resources: 'Docs & Open Source',
+      homeLink: 'Enterprise AI Platform Home',
+      fde: 'Forward Deployed Engineer Platform',
+      features: 'Self-Hosted AI Gateway & Runtime',
+      useCases: 'Enterprise AI Use Cases',
+      smartRouting: 'Smart LLM Routing Guide',
+      blog: 'Engineering Blog',
+      docs: 'Documentation Directory',
+      license: 'Apache-2.0 License',
+      issues: 'GitHub Issues',
+      source: 'Website Source',
+      rights: 'Free & open-source under Apache-2.0. Self-hostable.',
     };
 ---
 
 <footer class="relative overflow-hidden border-t border-line bg-white">
-  <div class="site-container relative z-10 grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.8fr_1fr_1fr]">
+  <div class="site-container relative z-10 grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.7fr_1.15fr_1fr]">
     <div>
-      <a href={localePath(lang)}><Logo /></a>
+      <a href={localePath(lang)} title={copy.homeAnchor} aria-label={copy.homeAnchor}>
+        <Logo />
+        <span class="sr-only">{copy.homeAnchor}</span>
+      </a>
       <p class="mt-4 max-w-sm text-sm leading-7 text-muted">{copy.intro}</p>
+      <p class="mt-3 text-xs font-bold text-emerald">
+        <a class="hover:underline" href={localePath(lang)} title={copy.homeAnchor}>{copy.homeAnchor} →</a>
+      </p>
     </div>
     <div>
       <h2 class="text-sm font-black text-ink">{copy.product}</h2>
       <ul class="mt-4 grid gap-3 text-sm text-muted">
+        <li><a class="hover:text-emerald" href={localePath(lang)} title={copy.homeAnchor}>{copy.homeLink}</a></li>
+        <li><a class="hover:text-emerald" href={localePath(lang, '/forward-deployed-engineering/')}>{copy.fde}</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/features/')}>{copy.features}</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/use-cases/')}>{copy.useCases}</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/blog/')}>{copy.blog}</a></li>
@@ -54,6 +70,7 @@ const copy = lang === 'zh'
       <h2 class="text-sm font-black text-ink">{copy.resources}</h2>
       <ul class="mt-4 grid gap-3 text-sm text-muted">
         <li><a class="hover:text-emerald" href={localePath(lang, '/docs/')}>{copy.docs}</a></li>
+        <li><a class="hover:text-emerald" href={localePath(lang, '/docs/smart-routing/')}>{copy.smartRouting}</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/license/')}>{copy.license}</a></li>
         <li><a class="hover:text-emerald" href={SITE.issues}>{copy.issues}</a></li>
         <li><a class="hover:text-emerald" href={SITE.websiteRepository}>{copy.source}</a></li>
@@ -67,8 +84,8 @@ const copy = lang === 'zh'
   </div>
   <div class="relative z-10 border-t border-line bg-white/90">
     <div class="site-container flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-      <p>© {new Date().getFullYear()} 1flowbase. {copy.rights}</p>
-      <p>{SITE.license} · Built with Astro</p>
+      <p>© {new Date().getFullYear()} <a class="font-semibold hover:text-emerald" href={localePath(lang)} title={copy.homeAnchor}>{copy.homeAnchor}</a>. {copy.rights}</p>
+      <p>{SITE.license} | Verified {SITE.verifiedDate}</p>
     </div>
   </div>
 </footer>

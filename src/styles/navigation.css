@@ -31,7 +31,7 @@
 .docs-navigation-link > span { display: flex; justify-content: space-between; gap: 1rem; font-size: .9rem; font-weight: 700; color: var(--color-ink); }
 .docs-navigation-link > span > span { color: var(--color-emerald); }
 .docs-navigation-link small { display: block; margin-top: .25rem; font-size: .78rem; line-height: 1.5; font-weight: 400; color: var(--color-muted); }
-.site-header a[aria-current="page"] { color: var(--color-emerald); }
+.site-header a[aria-current="page"], .navigation-toggle.is-active-section { color: var(--color-emerald); }
 @media (min-width: 960px) {
   .mobile-menu-toggle, .mobile-navigation { display: none; }
   .desktop-navigation { display: flex; align-items: center; gap: 1.75rem; color: var(--color-muted); font-size: .875rem; font-weight: 650; }
@@ -56,4 +56,5 @@
 .template-link-pending:hover { background: transparent; }
 @media (min-width: 960px) {
   .desktop-docs-panel.template-panel { width: 15rem; }
+  .desktop-docs-panel.solutions-panel { width: 39rem; }
 }

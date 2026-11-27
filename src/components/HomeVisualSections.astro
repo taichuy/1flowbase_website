@@ -1,5 +1,5 @@
 ---
-import type { Locale } from '../config';
+import { localePath, type Locale } from '../config';
 import { homeCopy } from '../data/home';
 
 interface Props {
@@ -86,7 +86,7 @@ const mcpSteps = zh
       {
         tab: '01 mcp_list · 渐进发现',
         folder: 'build_api',
-        badge: '节省 >94% 初始上下文',
+        badge: '4 元工具替代 287 接口 Schema (-98.6%)',
         req: 'mcp_list({ path: "/" })',
         res: `// 仅返回顶层模块目录摘要，不一次性塞入 287 个工具 Schema
 [
@@ -148,7 +148,7 @@ const mcpSteps = zh
       {
         tab: '01 mcp_list · Discover',
         folder: 'build_api',
-        badge: 'Saves >94% prompt tokens',
+        badge: '4 meta-tools vs 287 schemas (-98.6%)',
         req: 'mcp_list({ path: "/" })',
         res: `// Returns lightweight directory groups instead of dumping 287 schemas
 [
@@ -209,7 +209,7 @@ const mcpSteps = zh
 ---
 
 <!-- 0. ECOSYSTEM COMPATIBILITY ICON STRIP -->
-<section class="brand-strip-section">
+<section class="brand-strip-section" data-ui-mock="true">
   <div class="site-container">
     <p class="strip-label">{c.agentStripTitle}</p>
     <div class="brand-chip-row">
@@ -245,7 +245,7 @@ const mcpSteps = zh
     </div>
 
     <!-- Top: Authentic 采集 CLI 4-Card Strip (from c241d90e...-9.png) -->
-    <div class="collector-strip-card">
+    <div class="collector-strip-card" data-ui-mock="true">
       <div class="cs-head">
         <div>
           <strong>⌘ {zh ? '采集 CLI · 端侧无侵入同步包' : 'Collector CLI · Local Agent Sync Packages'}</strong>
@@ -275,7 +275,7 @@ const mcpSteps = zh
     </div>
 
     <!-- Main: Pixel Replica of AI chat history · 总轨迹 (ddef19b6d...jpeg) -->
-    <div class="ui-replica trace-replica">
+    <div class="ui-replica trace-replica" data-ui-mock="true">
       <div class="trace-head">
         <div class="trace-title-row">
           <strong>{zh ? '总轨迹 · AI chat history' : 'Execution Trajectory · AI chat history'}</strong>
@@ -342,6 +342,7 @@ const mcpSteps = zh
         </div>
       ))}
     </div>
+    <p class="vis-context-link"><a href={localePath(lang, s.memory.link[1])}>{s.memory.link[0]} →</a></p>
   </div>
 </section>
 
@@ -357,7 +358,7 @@ const mcpSteps = zh
       <p>{s.superagent.desc}</p>
     </div>
 
-    <div class="event-router-pair">
+    <div class="event-router-pair" data-ui-mock="true">
       <!-- Left: Switchable Event Center & Workflow API Extension Replica -->
       <div class="ui-replica backend-ext-card" data-tabs>
         <div class="replica-bar">
@@ -490,6 +491,7 @@ const mcpSteps = zh
         </div>
       ))}
     </div>
+    <p class="vis-context-link"><a href={localePath(lang, s.superagent.link[1])}>{s.superagent.link[0]} →</a></p>
   </div>
 </section>
 
@@ -504,7 +506,7 @@ const mcpSteps = zh
       <p>{s.mcpChat.desc}</p>
     </div>
 
-    <div class="mcp-engine-stage" data-tabs>
+    <div class="mcp-engine-stage" data-tabs data-ui-mock="true">
       <div class="app-stage-tabs" role="tablist" aria-label={s.mcpChat.title}>
         {mcpSteps.map((st, idx) => (
           <button
@@ -581,6 +583,7 @@ const mcpSteps = zh
         </div>
       ))}
     </div>
+    <p class="vis-context-link"><a href={localePath(lang, s.mcpChat.link[1])}>{s.mcpChat.link[0]} →</a></p>
   </div>
 </section>
 
@@ -598,7 +601,7 @@ const mcpSteps = zh
       <p>{s.apps.desc}</p>
     </div>
 
-    <div class="app-stage" data-tabs>
+    <div class="app-stage" data-tabs data-ui-mock="true">
       <div class="app-stage-tabs" role="tablist" aria-label={s.apps.title}>
         {s.apps.tabs.map((label, idx) => (
           <button
@@ -630,7 +633,7 @@ const mcpSteps = zh
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.63 0c2.15-1.46 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.27-5.15 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" /></svg>
               </div>
               <div>
-                <h3>GitHub <span>{zh ? '官方日榜' : 'Daily Trending'}</span></h3>
+                <strong class="gh-mock-h">GitHub <span>{zh ? '官方日榜' : 'Daily Trending'}</span></strong>
                 <p>GitHub Trending Daily · Top 5 · {zh ? '给参考图连上 MCP，由原生 React TSX + 定时表 1:1 构建' : 'Built 1:1 with Native React TSX Block + Scheduled Table'}</p>
               </div>
             </div>
@@ -700,7 +703,7 @@ const mcpSteps = zh
           <div class="bid-main">
             <div class="bm-toolbar">
               <div>
-                <h4>{zh ? '标书规则自动检测报告' : 'Automated Compliance & Risk Findings'}</h4>
+                <strong class="bm-mock-h">{zh ? '标书规则自动检测报告' : 'Automated Compliance & Risk Findings'}</strong>
                 <small>{zh ? '读取逐页物理表与启用规则库，工作流调用评审模型逐条核对原文页码' : 'Cross-checks page-indexed text against active disqualification & scoring rules'}</small>
               </div>
               <span class="gh-btn primary">{zh ? '导出审校清单' : 'Export Audit'}</span>
@@ -777,11 +780,11 @@ const mcpSteps = zh
 
           <div class="dr-detail-pane">
             <div class="dr-title-row">
-              <h4>
+              <strong class="dr-mock-h">
                 {zh
                   ? '2026-10-13 工作日报｜文件表与 SSH/MCP 双向传输、通知中心、扩展体验'
                   : '2026-10-13 Engineering Report｜File Tables, SSH/MCP & Extensions'}
-              </h4>
+              </strong>
               <span>{zh ? '报告日期: 2026-10-13' : 'Date: 2026-10-13'}</span>
             </div>
 
@@ -812,6 +815,7 @@ const mcpSteps = zh
         </div>
       </div>
     </div>
+    <p class="vis-context-link"><a href={localePath(lang, s.apps.link[1])}>{s.apps.link[0]} →</a></p>
   </div>
 </section>
 
@@ -827,7 +831,7 @@ const mcpSteps = zh
       <p>{s.governance.desc}</p>
     </div>
 
-    <div class="gov-stage" data-tabs>
+    <div class="gov-stage" data-tabs data-ui-mock="true">
       <div class="app-stage-tabs" role="tablist" aria-label={s.governance.title}>
         <button type="button" id="gov-tab-0" role="tab" aria-selected="true" aria-controls="gov-panel-0" tabindex="0" data-tab="0">
           {zh ? '角色与接口级 RBAC 权限点' : 'Role & Per-Endpoint RBAC'}
@@ -978,6 +982,7 @@ const mcpSteps = zh
         </div>
       ))}
     </div>
+    <p class="vis-context-link"><a href={localePath(lang, s.governance.link[1])}>{s.governance.link[0]} →</a></p>
   </div>
 </section>
 
@@ -1918,14 +1923,30 @@ const mcpSteps = zh
     color: #0f172a;
   }
 
-  .gh-banner h3 {
+  .vis-context-link {
+    margin: 22px 0 0;
+    font-size: 14px;
+    font-weight: 720;
+  }
+
+  .vis-context-link a {
+    color: #047857;
+    text-decoration: none;
+  }
+
+  .vis-context-link a:hover {
+    text-decoration: underline;
+  }
+
+  .gh-banner .gh-mock-h {
+    display: block;
     margin: 0 0 3px;
     font-size: 20px;
     font-weight: 800;
     color: #0f172a;
   }
 
-  .gh-banner h3 span { color: #2563eb; }
+  .gh-banner .gh-mock-h span { color: #2563eb; }
   .gh-banner p { margin: 0; font-size: 12px; color: #64748b; }
 
   .gh-actions { display: flex; gap: 8px; }
@@ -2084,9 +2105,11 @@ const mcpSteps = zh
     flex-wrap: wrap;
   }
 
-  .bm-toolbar h4 {
+  .bm-toolbar .bm-mock-h {
+    display: block;
     margin: 0 0 3px;
     font-size: 16px;
+    font-weight: 760;
     color: #08231c;
   }
 
@@ -2222,7 +2245,8 @@ const mcpSteps = zh
     gap: 14px;
   }
 
-  .dr-title-row h4 {
+  .dr-title-row .dr-mock-h {
+    display: block;
     margin: 0;
     font-size: 17px;
     line-height: 1.35;

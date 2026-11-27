@@ -1,0 +1,202 @@
+---
+import { SITE, localePath, type Locale } from '../config';
+import { fdeCopy } from '../data/fde';
+import FdeStoryVisuals from './FdeStoryVisuals.astro';
+import '../styles/fde-story.css';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const c = fdeCopy[lang];
+const homeAnchor = SITE.homeAnchor[lang];
+---
+
+<div class="fde-story-page">
+  <!-- 1. HERO: THESIS HEADLINE + CONTRASTIVE INTRO + 3-LAYER COMPOSITE LIVE SCENE -->
+  <section class="fde-story-hero">
+    <div class="fde-container">
+      <nav aria-label={zh ? '面包屑导航' : 'Breadcrumb'} class="fde-story-crumb">
+        <a href={localePath(lang)} title={homeAnchor}>{homeAnchor}</a>
+        <span aria-hidden="true">/</span>
+        <a href={localePath(lang, '/use-cases/')}>{zh ? '解决方案' : 'Solutions'}</a>
+        <span aria-hidden="true">/</span>
+        <span>{c.breadcrumbCurrent}</span>
+      </nav>
+
+      <h1>
+        <span>{c.h1Top}</span>
+        <span class="fde-h1-subline">
+          {c.h1BeforeAccent}<span class="fde-accent">{c.h1Accent}</span>{c.h1AfterAccent}
+        </span>
+      </h1>
+
+      <p class="fde-story-lead">{c.lead}</p>
+
+      <div class="fde-outline-actions">
+        <a class="fde-btn-outline" href="#story-start">
+          <span>{c.primaryCta}</span>
+          <span aria-hidden="true">&gt;</span>
+        </a>
+        <a class="fde-btn-outline" href={`${localePath(lang)}#get-started`}>
+          <span>{c.secondaryCta}</span>
+          <span aria-hidden="true">&gt;</span>
+        </a>
+      </div>
+
+      <FdeStoryVisuals lang={lang} scene="hero" />
+
+      <p class="fde-hero-caption">{c.heroCaption}</p>
+    </div>
+  </section>
+
+  <!-- 2. PROBLEM DIAGNOSIS & NARRATIVE PIVOT (Soft Gray-Mint Band, Borderless Editorial Flow) -->
+  <section class="fde-who-band" id="story-start">
+    <div class="fde-container">
+      <h2 class="fde-section-h2">{c.whoTitle}</h2>
+
+      <p class="fde-who-sub">
+        {c.stage1Lead}<b>{c.stage1LeadHighlight}</b>
+      </p>
+
+      <div class="fde-challenge-strip">
+        {c.stage1Items.map(([line1, line2]) => (
+          <div class="fde-chal-item">
+            <span class="fde-sad-circle" aria-hidden="true">☹</span>
+            <div>
+              <strong>{line1}</strong>
+              <span>{line2}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <p class="fde-who-sub">
+        {c.stage2Lead}<b>{c.stage2LeadHighlight}</b>
+      </p>
+
+      <div class="fde-pitfall-list">
+        {c.stage2Pains.map(([title, desc]) => (
+          <div class="fde-pitfall-item">
+            <span class="fde-sad-inline" aria-hidden="true">☹</span>
+            <div>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="fde-pivot-box">
+        <span>{c.pivotEyebrow}</span>
+        <p>
+          {c.pivotBefore}<b>{c.pivotHighlight}</b>{c.pivotAfter}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. THREE CHRONOLOGICAL STORY CHAPTERS (Collaborate -> Automate -> Reliable) -->
+  {c.chapters.map((chapter) => (
+    <section class="fde-chapter">
+      <div class="fde-container">
+        <h2 class="fde-section-h2">{chapter.title}</h2>
+        <p class="fde-chapter-intro">{chapter.intro}</p>
+
+        <div class="fde-story-rows">
+          {chapter.rows.map((row) => (
+            <div class="fde-story-row">
+              <div class="fde-row-text">
+                <h3>
+                  <span class="fde-accent">{row.accent}</span>{row.rest}
+                </h3>
+                <p>{row.desc}</p>
+                <ul class="fde-happy-bullets">
+                  {row.bullets.map((b) => (
+                    <li>
+                      <span class="fde-happy-ico" aria-hidden="true">☺</span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+                {row.linkLabel && row.linkHref && (
+                  <a class="fde-row-link" href={localePath(lang, row.linkHref)}>
+                    <span>{row.linkLabel}</span>
+                    <span aria-hidden="true">&gt;</span>
+                  </a>
+                )}
+              </div>
+
+              <div class="fde-row-visual">
+                <FdeStoryVisuals lang={lang} scene={row.scene} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <!-- 4. "AND MORE" PRAGMATIC GUARANTEES (Borderless 2-Column) -->
+  <section class="fde-more-sec">
+    <div class="fde-container">
+      <h2 class="fde-section-h2">{c.moreTitle}</h2>
+
+      <div class="fde-more-grid">
+        {c.moreCols.map((col) => (
+          <div class="fde-more-col">
+            <h3>
+              <span class="fde-accent">{col.accent}</span>{col.rest}
+            </h3>
+            <ul class="fde-happy-bullets">
+              {col.bullets.map((b) => (
+                <li>
+                  <span class="fde-happy-ico" aria-hidden="true">☺</span>
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CONCISE FAQ BAND -->
+  <section class="fde-faq-band" id="faq" data-faq-section="true">
+    <div class="fde-container">
+      <h2 class="fde-section-h2">{c.faqTitle}</h2>
+      <div class="fde-faq-wrap">
+        {c.faqs.map(([q, a], idx) => (
+          <details class="fde-faq-item" open={idx === 0}>
+            <summary>
+              <h3>{q}</h3>
+              <span class="fde-faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CLEAN BOTTOM CONVERSION CTA -->
+  <section class="fde-bottom-cta">
+    <div class="fde-container">
+      <h2 class="fde-section-h2">{c.closingTitle}</h2>
+      <p>{c.closingBody}</p>
+      <div class="fde-outline-actions">
+        <a class="fde-btn-solid" href={`${localePath(lang)}#get-started`}>
+          <span>{c.closingPrimary}</span>
+          <span aria-hidden="true">-&gt;</span>
+        </a>
+        <a class="fde-btn-outline" href={localePath(lang)} title={homeAnchor}>
+          <span>{c.closingSecondary}</span>
+          <span aria-hidden="true">&gt;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

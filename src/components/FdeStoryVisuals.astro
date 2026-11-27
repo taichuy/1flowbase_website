@@ -1,0 +1,338 @@
+---
+import type { Locale } from '../config';
+import type { StorySceneId } from '../data/fde';
+
+interface Props {
+  lang: Locale;
+  scene: 'hero' | StorySceneId;
+}
+
+const { lang, scene } = Astro.props;
+const zh = lang === 'zh';
+---
+
+{scene === 'hero' && (
+  <div class="fv-hero-composite" data-ui-mock="true" data-fv-hero>
+    <!-- Base Layer: Clean 1flowbase Business Workspace Table (like NocoBase CRM base layer) -->
+    <div class="fv-base-app">
+      <div class="fv-app-topbar">
+        <div class="fv-app-brand">
+          <img src="/favicon.svg" alt="" aria-hidden="true" width="16" height="16" />
+          <strong>1flowbase</strong>
+          <span class="fv-nav-item is-on">{zh ? '标书与合同审校台' : 'Contract & Bid Audit'}</span>
+          <span class="fv-nav-item">{zh ? '客户项目台账' : 'Client Deals'}</span>
+          <span class="fv-nav-item">{zh ? '每日研发复盘' : 'Daily Digest'}</span>
+        </div>
+        <div class="fv-app-modes">
+          <span class="m-pill">UI</span>
+          <span class="m-pill on">AI · MCP</span>
+        </div>
+      </div>
+
+      <div class="fv-app-body">
+        <aside class="fv-app-sidebar">
+          <span class="is-on">📊 {zh ? '业务数据总览' : 'Overview'}</span>
+          <span>📄 {zh ? '标书逐页核验' : 'Bid Rules'}</span>
+          <span>⚡ {zh ? '异步事件流' : 'Event Flows'}</span>
+          <span>🕒 {zh ? '09:00 定时日报' : 'Cron Reports'}</span>
+          <span>🛡 {zh ? '角色接口权限' : 'API RBAC'}</span>
+        </aside>
+
+        <div class="fv-app-main">
+          <div class="fv-filter-row">
+            <span class="f-tag on">{zh ? '全部记录 64' : 'All 64'}</span>
+            <span class="f-tag">{zh ? '解析完成 58' : 'Parsed 58'}</span>
+            <span class="f-tag">{zh ? '风险拦截 6' : 'Flagged 6'}</span>
+            <span class="f-btn">+ {zh ? '新建记录' : 'Add Record'}</span>
+          </div>
+
+          <div class="fv-data-rows">
+            <div class="fv-drow head">
+              <span>{zh ? '项目 / 文档名称' : 'Project / Document'}</span>
+              <span>{zh ? '业务状态' : 'Status'}</span>
+              <span>{zh ? 'AI 核验结论' : 'AI Verification'}</span>
+              <span>{zh ? '耗时轨迹' : 'Trace'}</span>
+            </div>
+            <div class="fv-drow">
+              <b>政务云二期采购标书_v3.pdf</b>
+              <span><i class="st-ok">{zh ? '响应后已解析' : 'Parsed'}</i></span>
+              <span>{zh ? '通过 42 条红线核对' : '42 rules passed'}</span>
+              <code>620ms</code>
+            </div>
+            <div class="fv-drow">
+              <b>华南制造 ERP 改造合同.docx</b>
+              <span><i class="st-warn">{zh ? '发现条款偏差' : '2 Clauses Flagged'}</i></span>
+              <span>{zh ? 'Fusion 双模型交叉标记' : 'Fusion flagged'}</span>
+              <code>840ms</code>
+            </div>
+            <div class="fv-drow">
+              <b>Q4 驻场交付自动汇总周报</b>
+              <span><i class="st-ok">{zh ? 'Schedule 已生成' : 'Cron Generated'}</i></span>
+              <span>{zh ? '聚合 184 条会话轨迹' : '184 traces merged'}</span>
+              <code>410ms</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Left Floating Dark Agent Terminal Overlay (WorkBuddy / Claude Code / Codex / ChatGPT / OpenCode) -->
+    <div class="fv-overlay-term">
+      <div class="fv-term-bar">
+        <span class="t-dots"><i></i><i></i><i></i></span>
+        <b data-fv-agent-name>Claude Code · MCP</b>
+        <em>-98.6% Context</em>
+      </div>
+      <div class="fv-term-lines">
+        <div class="tl-dim">$ mcp_list(path="/build_api")</div>
+        <div class="tl-code" data-fv-agent-cmd>mcp_call("data_model.create_table", "bid_audits")</div>
+        <div class="tl-ok" data-fv-agent-res>
+          {zh ? '✓ 已同步物理表并挂载 React TSX 审校区块' : '✓ Synced Postgres table & mounted React TSX UI'}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Floating Live Event & Gateway Pulse Popover -->
+    <div class="fv-overlay-event">
+      <div class="fv-ev-top">
+        <span class="pulse-dot"></span>
+        <strong>{zh ? '后台事件与网关实时运转' : 'Live Event & Gateway Runtime'}</strong>
+      </div>
+      <p>{zh ? '⚡ 文件上传响应后自动唤醒解析工作流（零轮询）' : '⚡ Post-upload event woke parsing flow (zero polling)'}</p>
+      <div class="fv-mini-gantt">
+        <span>AI Gateway</span>
+        <div><i style="width:26%"></i><b style="width:44%"></b><em style="width:22%"></em></div>
+      </div>
+    </div>
+  </div>
+)}
+
+{scene === 'mcp-agents' && (
+  <div class="fv-card-stage" data-ui-mock="true" data-fv-mcp>
+    <div class="fv-client-pills">
+      {['WorkBuddy', 'ChatGPT (OAuth)', 'Codex', 'Claude Code', 'OpenCode'].map((c, idx) => (
+        <span class:list={['fv-cpill', idx === 0 && 'is-on']} data-fv-cpill={idx}>{c}</span>
+      ))}
+    </div>
+    <div class="fv-overlap-pair">
+      <div class="fv-dark-win">
+        <div class="fv-term-bar">
+          <span class="t-dots"><i></i><i></i><i></i></span>
+          <b>Progressive MCP · 4 Meta-Tools</b>
+        </div>
+        <div class="fv-term-lines">
+          <div><code>1. mcp_list</code> <span>{zh ? '按目录发现工具' : 'Directory discovery'}</span></div>
+          <div><code>2. mcp_get</code> <span>{zh ? '读取单接口参数契约' : 'Single schema fetch'}</span></div>
+          <div class="tl-ok"><code>3. mcp_call</code> <span>{zh ? '执行建表、配流与写页面' : 'Create table, flow & UI'}</span></div>
+          <div><code>4. mcp_result</code> <span>{zh ? '大结果自动游标分页' : 'Cursor-paged output'}</span></div>
+        </div>
+      </div>
+      <div class="fv-oauth-float">
+        <strong>✓ {zh ? 'OAuth 动态注册 / API Key 授权就绪' : 'OAuth DCR & API Key Ready'}</strong>
+        <span>{zh ? '无需手填客户端密钥，替代 287 个全量定义' : 'Zero-env consent, -98.6% prompt tokens'}</span>
+      </div>
+    </div>
+  </div>
+)}
+
+{scene === 'lowcode-tables' && (
+  <div class="fv-card-stage" data-ui-mock="true">
+    <div class="fv-schema-ui-split">
+      <div class="fv-schema-box">
+        <div class="fv-mini-hd">{zh ? 'PostgreSQL 动态物理表' : 'Dynamic Postgres Tables'}</div>
+        <div class="fv-s-item"><b>普通表</b><span>CRUD OpenAPI 3.1</span></div>
+        <div class="fv-s-item"><b>树状表</b><span>{zh ? '层级目录与父子结构' : 'Ordered hierarchy'}</span></div>
+        <div class="fv-s-item is-hi"><b>文件关联表</b><span>{zh ? '直连上传文档与附件' : 'Linked uploaded files'}</span></div>
+      </div>
+      <div class="fv-arrow-mid" aria-hidden="true">⇄</div>
+      <div class="fv-ui-box">
+        <div class="fv-mini-hd blue"><b>UI</b> {zh ? '原生 React TSX 区块' : 'Native React TSX Block'}</div>
+        <div class="fv-code-chip">&lt;AuditWorkspace table="bid_files" /&gt;</div>
+        <div class="fv-ui-preview-rows">
+          <span>{zh ? '✓ 可视化添加菜单与多级页面树' : '✓ Visual menu & page-tree builder'}</span>
+          <span>{zh ? '✓ 人工随时在线改源码实时编译' : '✓ Live in-browser TSX editing'}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
+{scene === 'legacy-api' && (
+  <div class="fv-card-stage" data-ui-mock="true" data-fv-legacy>
+    <div class="fv-legacy-wrap">
+      <div class="fv-leg-sources">
+        {[
+          zh ? 'ERP 订单与库存旧接口' : 'Legacy ERP Orders',
+          zh ? 'OA 合同审批服务' : 'Internal OA Approval',
+          zh ? 'CRM 客户主数据' : 'Legacy CRM Records',
+        ].map((label, idx) => (
+          <span class:list={['fv-cpill', idx === 0 && 'is-on']} data-fv-leg-pill={idx}>{label}</span>
+        ))}
+      </div>
+
+      <div class="fv-leg-raw">
+        <span class="leg-badge raw">{zh ? '外部异构 API' : 'External API'}</span>
+        <code data-fv-leg-src>POST http://10.20.4.18:8080/erp/soap/queryStockXml</code>
+      </div>
+
+      <div class="fv-leg-pipe">
+        <div class="fv-leg-pipe-hd">
+          <strong>⚡ {zh ? '工作流 · 接口扩展二次封装' : 'Workflow · API Re-Encapsulation'}</strong>
+          <span>{zh ? '零停机热发布' : 'Zero-Restart'}</span>
+        </div>
+        <div class="fv-node-strip">
+          <span>{zh ? '入参校验' : 'Schema In'}</span>
+          <i>→</i>
+          <span>{zh ? 'HTTP 鉴权代理' : 'HTTP Auth'}</span>
+          <i>→</i>
+          <span>{zh ? 'JS / SQL 清洗' : 'JS / SQL'}</span>
+          <i>→</i>
+          <span class="on">{zh ? '标准响应' : 'Clean Out'}</span>
+        </div>
+      </div>
+
+      <div class="fv-leg-governed">
+        <div class="fv-leg-out-bar">
+          <span class="leg-badge gov">{zh ? '1flowbase 纳管接口' : 'Governed Endpoint'}</span>
+          <code data-fv-leg-out>POST /api/ex/erp_stock_sync</code>
+        </div>
+        <div class="fv-leg-gov-grid">
+          <span>✓ {zh ? '接口级 RBAC 权限管控' : 'Endpoint RBAC Guard'}</span>
+          <span>✓ {zh ? '自动注册渐进式 MCP' : 'Progressive MCP Ready'}</span>
+          <span>✓ {zh ? '事件中心前后置拦截' : 'Pre/Post Event Hooks'}</span>
+          <span>✓ {zh ? '统一调用留痕与配额' : 'Unified Audit & Quota'}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
+{scene === 'events-cron' && (
+  <div class="fv-card-stage" data-ui-mock="true">
+    <div class="fv-ev-flow-stack">
+      <div class="fv-ev-card is-pulse">
+        <div>
+          <span class="b-tag mint">{zh ? '响应后事件 · After API' : 'After API Hook'}</span>
+          <strong>{zh ? '标书文件上传完成 → 瞬间唤醒逐页解析流' : 'File Upload Complete → Wakes Parsing Flow'}</strong>
+        </div>
+        <em>⚡ {zh ? '零轮询' : 'Instant'}</em>
+      </div>
+      <div class="fv-ev-card">
+        <div>
+          <span class="b-tag amber">{zh ? '定时任务 · Schedule' : 'Schedule · Cron'}</span>
+          <strong>{zh ? '每天 09:00 自动汇总昨日轨迹生成业务日报' : 'Daily 09:00 Automated Operations Digest'}</strong>
+        </div>
+        <em>🕒 09:00</em>
+      </div>
+      <div class="fv-node-strip">
+        <span>If {zh ? '判断' : ''}</span><i>→</i><span>Loop {zh ? '循环' : ''}</span><i>→</i><span>SQL</span><i>→</i><span>JS</span><i>→</i><span class="on">LLM</span>
+      </div>
+    </div>
+  </div>
+)}
+
+{scene === 'gateway-trace' && (
+  <div class="fv-card-stage" data-ui-mock="true">
+    <div class="fv-gw-analytics">
+      <div class="fv-gw-top">
+        <strong>⚡ AI Gateway · AI chat history</strong>
+        <span>{zh ? '三协议互转 · 智能路由 · 重试轮询' : 'Smart Route · Fusion · Retry'}</span>
+      </div>
+      <div class="fv-gantt-card">
+        <div class="g-row"><span>{zh ? '输入' : 'Input'}</span><div><i class="c-gray" style="left:3%;width:12%"></i></div><em>45ms</em></div>
+        <div class="g-row"><span>{zh ? '模型' : 'Model'}</span><div><i class="c-purp anim-glow" style="left:16%;width:34%"></i><i class="c-purp" style="left:74%;width:16%"></i></div><em>580ms</em></div>
+        <div class="g-row"><span>{zh ? '工具' : 'Tools'}</span><div><i class="c-amb anim-glow" style="left:51%;width:22%"></i></div><em>240ms</em></div>
+      </div>
+      <div class="fv-gw-foot">
+        <span>✓ {zh ? '支持开发机采集 CLI 上传会话' : 'Local CLI agent collector sync'}</span>
+        <b>Langfuse Ready</b>
+      </div>
+    </div>
+  </div>
+)}
+
+{scene === 'rbac-guard' && (
+  <div class="fv-card-stage" data-ui-mock="true">
+    <div class="fv-rbac-card">
+      <div class="fv-mini-hd">{zh ? '角色接口级权限矩阵（人类 UI 与 MCP 同源生效）' : 'Per-Endpoint RBAC Matrix (Shared by UI & MCP)'}</div>
+      <div class="fv-perm-row"><code>GET /api/contracts</code><span class="p-ok">✓ {zh ? '允许读取' : 'Allowed'}</span></div>
+      <div class="fv-perm-row"><code>POST /api/ex/audit_check</code><span class="p-ok">✓ {zh ? '冻结配额后执行' : 'Quota Checked'}</span></div>
+      <div class="fv-perm-row"><code>DELETE /api/contracts/:id</code><span class="p-no">✕ {zh ? '已拦截越权删除' : 'Blocked'}</span></div>
+    </div>
+  </div>
+)}
+
+{scene === 'plugins-im' && (
+  <div class="fv-card-stage" data-ui-mock="true">
+    <div class="fv-plug-grid">
+      {[
+        ['DeepSeek / OpenAI', 'Provider', true],
+        ['Anthropic / 百炼', 'Provider', true],
+        [zh ? '微信通讯 (/指令)' : 'WeChat (/slash)', 'Channel', true],
+        [zh ? 'SSH 远程操作' : 'SSH Operations', 'MCP Tool', true],
+        [zh ? '浏览器自动化' : 'Browser Agent', 'Extension', true],
+        [zh ? 'Clash 网络中心' : 'Network Proxy', 'Extension', true],
+      ].map(([name, cat]) => (
+        <div class="fv-plug-tile">
+          <div>
+            <strong>{name}</strong>
+            <small>{cat}</small>
+          </div>
+          <span class="fv-sw" aria-hidden="true"><i></i></span>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
+
+<script>
+  const agents = [
+    ['WorkBuddy · MCP', 'mcp_call("data_model.create_table", "crm_orders")'],
+    ['ChatGPT · OAuth', 'mcp_list(path="/frontstage_ui", depth=2)'],
+    ['Claude Code · MCP', 'mcp_call("frontstage_ui.save_tsx", "audit_board")'],
+    ['Codex · MCP', 'mcp_call("workflow.publish_api", "/api/ex/erp_stock_sync")'],
+    ['OpenCode · MCP', 'mcp_result(call_id="9f2a8", page=1, size=20)'],
+  ];
+
+  const legacyPairs = [
+    ['POST http://10.20.4.18:8080/erp/soap/queryStockXml', 'POST /api/ex/erp_stock_sync'],
+    ['GET http://oa.corp.local/wf/v1/getContractSign?tk=***', 'POST /api/ex/oa_contract_approval'],
+    ['POST http://172.16.8.9:9002/crm/legacy/cust_detail', 'GET /api/ex/crm_customer_profile'],
+  ];
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) {
+    document.querySelectorAll<HTMLElement>('[data-fv-hero]').forEach((root) => {
+      const nameEl = root.querySelector<HTMLElement>('[data-fv-agent-name]');
+      const cmdEl = root.querySelector<HTMLElement>('[data-fv-agent-cmd]');
+      let idx = 0;
+      setInterval(() => {
+        idx = (idx + 1) % agents.length;
+        if (nameEl) nameEl.textContent = agents[idx][0];
+        if (cmdEl) cmdEl.textContent = agents[idx][1];
+      }, 2400);
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-fv-mcp]').forEach((box) => {
+      const pills = Array.from(box.querySelectorAll<HTMLElement>('[data-fv-cpill]'));
+      let pIdx = 0;
+      setInterval(() => {
+        pIdx = (pIdx + 1) % pills.length;
+        pills.forEach((p, i) => p.classList.toggle('is-on', i === pIdx));
+      }, 1600);
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-fv-legacy]').forEach((box) => {
+      const pills = Array.from(box.querySelectorAll<HTMLElement>('[data-fv-leg-pill]'));
+      const srcEl = box.querySelector<HTMLElement>('[data-fv-leg-src]');
+      const outEl = box.querySelector<HTMLElement>('[data-fv-leg-out]');
+      let lIdx = 0;
+      setInterval(() => {
+        lIdx = (lIdx + 1) % legacyPairs.length;
+        pills.forEach((p, i) => p.classList.toggle('is-on', i === lIdx));
+        if (srcEl) srcEl.textContent = legacyPairs[lIdx][0];
+        if (outEl) outEl.textContent = legacyPairs[lIdx][1];
+      }, 2200);
+    });
+  }
+</script>

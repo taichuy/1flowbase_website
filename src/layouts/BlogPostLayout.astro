@@ -2,7 +2,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
-import { localePath, type Locale } from '../config';
+import { SITE, localePath, type Locale } from '../config';
 import { blogTopics } from '../data/blog';
 import { formatPostDate, readingMinutes } from '../lib/blog';
 import Icon from '../components/RuntimeIcon.astro';
@@ -22,6 +22,7 @@ const toc = headings.filter(heading => heading.depth === 2);
 const copy = lang === 'zh'
   ? { blog: '博客', published: '发布于', updated: '更新于', minutes: '分钟阅读', toc: '本文目录', next: '把这篇文章用于你的项目', nextBody: '从指南里的一个检查项开始，记录你使用的版本和实际结果。', install: '查看安装方式', related: '继续阅读', back: '返回博客', feed: '通过 RSS 订阅' }
   : { blog: 'Blog', published: 'Published', updated: 'Updated', minutes: 'min read', toc: 'In this article', next: 'Put this guide to work.', nextBody: 'Start with one check from the guide. Record the version you use and the result you actually observe.', install: 'See installation options', related: 'Keep reading', back: 'Back to blog', feed: 'Subscribe via RSS' };
+const homeAnchor = SITE.homeAnchor[lang];
 const structuredData = [{
   '@context': 'https://schema.org', '@type': 'TechArticle', headline: post.data.title,
   description: post.data.description, datePublished: post.data.publishedAt.toISOString(),
@@ -32,7 +33,7 @@ const structuredData = [{
 }, {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: '1flowbase', item: new URL(localePath(lang), site) },
+    { '@type': 'ListItem', position: 1, name: homeAnchor, item: new URL(localePath(lang), site) },
     { '@type': 'ListItem', position: 2, name: copy.blog, item: new URL(base, site) },
     { '@type': 'ListItem', position: 3, name: post.data.title, item: new URL(`${base}${post.data.slug}/`, site) },
   ],
@@ -42,7 +43,7 @@ const structuredData = [{
   <article>
     <header class="dark-panel blog-post-header">
       <div class="site-container relative z-10 max-w-4xl">
-        <nav aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'} class="blog-breadcrumb"><a href={base}>{copy.blog}</a><span aria-hidden="true">/</span><a href={`${base}#${post.data.topic}`}>{topic.title}</a></nav>
+        <nav aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'} class="blog-breadcrumb"><a href={localePath(lang)} title={homeAnchor}>{homeAnchor}</a><span aria-hidden="true">/</span><a href={base}>{copy.blog}</a><span aria-hidden="true">/</span><a href={`${base}#${post.data.topic}`}>{topic.title}</a></nav>
         <div class="blog-tags">{post.data.tags.map(tag => <span>{tag}</span>)}</div>
         <h1>{post.data.title}</h1>
         <p class="blog-post-description">{post.data.description}</p>

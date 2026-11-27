@@ -25,31 +25,31 @@ interface View {
 
 const heading = zh
   ? {
-      eyebrow: 'ARCHITECTURE',
-      title: '分层看清 1flowbase：业务怎么长出来，底层怎么撑得住',
-      subtitle: '同一套自托管底座，向上连接人与 Super-agent 业务应用，向下沉淀数据、事件与权限治理。',
+      eyebrow: 'ENTERPRISE & FDE ARCHITECTURE',
+      title: '分层看清转化底座：前端业务怎么极速交付，底层治理怎么稳稳托底',
+      subtitle: '同一套私有化自托管底座，向上支撑 FDE 与企业团队极速构建人机协同应用，向下沉淀真实数据、事件流与接口级权限护栏。',
       tabs: '切换架构视图',
     }
   : {
-      eyebrow: 'ARCHITECTURE',
-      title: 'Two layered views: how apps grow on top, and how the Rust core runs underneath',
-      subtitle: 'One self-hosted foundation connecting humans and Super-agents above while governing context, events, and permissions below.',
+      eyebrow: 'ENTERPRISE & FDE ARCHITECTURE',
+      title: 'Two layered views: rapid field app delivery on top, governed Rust core underneath',
+      subtitle: 'One self-hosted foundation empowering FDEs and enterprise teams to ship AI business apps above while governing data, events, and RBAC below.',
       tabs: 'Switch architecture view',
     };
 
 const views: View[] = zh
   ? [
       {
-        tab: '业务架构',
+        tab: '业务交付架构',
         layers: [
           {
-            name: '使用者',
-            role: '谁在协同',
+            name: '协同角色',
+            role: '谁在构建与使用',
             items: [
-              ['业务成员', '在授权空间内使用系统与看板'],
-              ['管理员', '配置组织、角色权限、额度与模型'],
-              ['Super-agent / 本地 Agent', '经 MCP 与事件流自动分工执行'],
-              ['外部应用 / SDK', '将 1flowbase 作为统一模型入口'],
+              ['FDE / 应用工程师', '驻场或内网极速建模、编排工作流与交付 TSX 界面'],
+              ['企业业务成员', '在受控角色边界内日常操作业务系统与看板'],
+              ['安全与平台管理员', '管控组织架构、接口级 RBAC 权限点、配额与模型源'],
+              ['MCP Agent / 外部 SDK', '经渐进式 MCP 与统一模型网关协同自动执行'],
             ],
           },
           {
@@ -196,16 +196,16 @@ const views: View[] = zh
     ]
   : [
       {
-        tab: 'Business View',
+        tab: 'Business Delivery View',
         layers: [
           {
             name: 'Actors',
-            role: 'Who collaborates',
+            role: 'Who builds & operates',
             items: [
-              ['Team members', 'Operate business apps & boards within role bounds'],
-              ['Administrators', 'Configure orgs, permissions, quotas & providers'],
-              ['Super-agent & Local Agents', 'Coordinate via MCP and background event flows'],
-              ['External Apps / SDKs', 'Call 1flowbase as a unified model endpoint'],
+              ['FDEs & App Builders', 'Model live tables, hot-publish flows & ship TSX UIs'],
+              ['Enterprise Operators', 'Run daily business apps & boards within role bounds'],
+              ['Platform Admins', 'Govern orgs, endpoint RBAC, spend quotas & keys'],
+              ['MCP Agents & SDKs', 'Execute governed tasks via Progressive MCP & Gateway'],
             ],
           },
           {
@@ -385,6 +385,7 @@ const views: View[] = zh
       tabindex="0"
       hidden={i !== 0}
       data-panel={i}
+      data-ui-mock="true"
     >
       <div class="arch-grid" style={`--layers:${view.layers.length}`}>
         <ol class="arch-layers">

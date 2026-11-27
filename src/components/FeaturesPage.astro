@@ -4,59 +4,227 @@ import apiPublish from '../assets/product/api-publish.jpeg';
 import executionLogs from '../assets/product/execution-logs.jpeg';
 import tokenDashboard from '../assets/product/token-dashboard.jpeg';
 import workflowEditor from '../assets/product/workflow-editor.png';
-import { SITE, type Locale } from '../config';
+import { SITE, localePath, type Locale } from '../config';
 import { featuresCopy, pageCopy } from '../data/copy';
+import '../styles/solution.css';
 
-interface Props { lang: Locale }
+interface Props {
+  lang: Locale;
+}
+
 const { lang } = Astro.props;
+const zh = lang === 'zh';
 const intro = pageCopy[lang].features;
 const content = featuresCopy[lang];
+const homeAnchor = SITE.homeAnchor[lang];
 
 const gallery = [workflowEditor, apiPublish, executionLogs, tokenDashboard];
+
+const heroModules = zh
+  ? [
+      ['01', '三协议 AI Gateway', 'OpenAI Chat / Responses 与 Anthropic 互转', 'Smart Route'],
+      ['02', '热工作流与虚拟模型', '多模型并行 Fusion 与 JS/SQL 节点零停机发布', 'Hot API'],
+      ['03', 'PostgreSQL 18 双擎存储', '三级完整会话轨迹库 + 动态物理表自动 CRUD', 'OpenAPI 3.1'],
+      ['04', '原生 TSX 与渐进式 MCP', 'React 19 自定义页面 + 4 元工具按需调用 (-98.6%)', '接口级 RBAC'],
+    ]
+  : [
+      ['01', '3-Protocol AI Gateway', 'OpenAI Chat / Responses & Anthropic translation', 'Smart Route'],
+      ['02', 'Hot Workflows & Virtual Models', 'Zero-restart REST endpoints, Fusion & JS/SQL nodes', 'Hot API'],
+      ['03', 'PostgreSQL 18 Dual Store', '3-tier trajectory traces + live OpenAPI 3.1 tables', 'OpenAPI 3.1'],
+      ['04', 'React TSX & Progressive MCP', 'Editable React 19 UI + 4 meta-tools (-98.6% schemas)', 'Endpoint RBAC'],
+    ];
 ---
 
-<section class="dark-panel">
-  <div class="site-container relative z-10 py-20 sm:py-28">
-    <span class="eyebrow !text-emerald">{intro.eyebrow}</span>
-    <h1 class="mt-5 max-w-5xl text-[clamp(3rem,7vw,6rem)] font-[760] leading-[0.95] tracking-[-0.068em] text-white">{intro.title}</h1>
-    <p class="mt-7 max-w-2xl text-lg leading-8 text-white/62">{intro.description}</p>
-  </div>
-</section>
+<div class="sol-page">
+  <section class="sol-hero">
+    <div class="sol-hero-glow-mint" aria-hidden="true"></div>
+    <div class="sol-hero-glow-sky" aria-hidden="true"></div>
 
-<section class="section-shell">
-  <div class="site-container grid gap-5 lg:grid-cols-3">
-    {content.sections.map(([title, body, bullets], index) => (
-      <article class="glass-card p-7 sm:p-9">
-        <span class="font-mono text-xs font-black text-emerald">0{index + 1}</span>
-        <h2 class="mt-12 text-3xl font-[750] tracking-[-0.045em] text-ink">{title}</h2>
-        <p class="mt-5 leading-7 text-muted">{body}</p>
-        <ul class="mt-8 grid gap-3 border-t border-line pt-6 text-sm font-bold text-ink">
-          {bullets.map((bullet) => <li class="flex gap-3"><span class="text-emerald">✓</span>{bullet}</li>)}
-        </ul>
-      </article>
-    ))}
-  </div>
-</section>
+    <div class="sol-hero-split">
+      <div class="sol-copy">
+        <nav aria-label={zh ? '面包屑导航' : 'Breadcrumb'} class="sol-breadcrumb">
+          <a href={localePath(lang)} title={homeAnchor}>{homeAnchor}</a>
+          <span aria-hidden="true">/</span>
+          <span>{intro.title}</span>
+        </nav>
 
-<section class="section-shell bg-white">
-  <div class="site-container">
-    <h2 class="section-title">{content.galleryTitle}</h2>
-    <p class="section-copy">{content.galleryDescription}</p>
-    <div class="mt-12 grid gap-5 md:grid-cols-2">
-      {gallery.map((image, index) => (
-        <figure class="overflow-hidden rounded-[1.5rem] border border-line bg-paper p-3 shadow-[0_20px_65px_rgba(4,61,49,0.08)]">
-          <div class="flex items-center gap-2 px-2 pb-3"><span class="size-2 rounded-full bg-[#ff8c7e]"></span><span class="size-2 rounded-full bg-[#ffd476]"></span><span class="size-2 rounded-full bg-mint"></span><figcaption class="ml-2 font-mono text-[0.65rem] text-muted">{content.images[index]}</figcaption></div>
-          <Image src={image} alt={content.images[index]} widths={[520, 780, 1080]} sizes="(max-width: 768px) 100vw, 50vw" class="aspect-[16/8.5] w-full rounded-xl border border-line bg-white object-cover object-top" loading="lazy" />
-        </figure>
-      ))}
+        <span class="sol-eyebrow">{intro.eyebrow}</span>
+        <h1>{intro.title}</h1>
+        <p class="sol-lead-primary">{intro.description}</p>
+        <p class="sol-lead-secondary">{content.leadBody}</p>
+
+        <div class="sol-actions">
+          <a class="sol-btn-primary" href={`${localePath(lang)}#get-started`}>
+            <span>{zh ? '一键私有化部署' : 'Deploy self-hosted'}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="sol-btn-secondary" href={localePath(lang, '/use-cases/')}>
+            <span>{zh ? '查看解决方案与场景' : 'Explore Use Cases'}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="sol-arch-card" data-ui-mock="true">
+        <div class="sol-arch-topbar">
+          <span class="sol-arch-brand">
+            <img src="/favicon.svg" alt="" aria-hidden="true" width="18" height="18" />
+            <span>{zh ? '1flowbase · 单体运行时能力栈' : '1flowbase · Single-Binary Runtime'}</span>
+          </span>
+          <span class="sol-arch-badge">Rust + PostgreSQL 18</span>
+        </div>
+
+        <div class="sol-arch-body">
+          {heroModules.map(([num, title, desc, tag], i) => (
+            <div class:list={['sol-layer-row', i === 3 && 'is-highlight']}>
+              <span class="sol-layer-num">{num}</span>
+              <div class="sol-layer-main">
+                <strong>{title}</strong>
+                <span>{desc}</span>
+              </div>
+              <span class="sol-layer-tag">{tag}</span>
+            </div>
+          ))}
+        </div>
+
+        <div class="sol-arch-footer">
+          <span>Apache-2.0 ($0)</span>
+          <b>Linux · macOS · Windows · Docker</b>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section-shell">
-  <div class="site-container rounded-[2rem] border border-line bg-gradient-to-br from-white via-[#f4fff9] to-[#eff9ff] px-6 py-14 text-center text-ink shadow-[0_30px_90px_rgba(4,61,49,0.1)] sm:px-12 sm:py-20">
-    <h2 class="mx-auto max-w-4xl text-4xl font-[760] leading-tight tracking-[-0.055em] sm:text-6xl">{content.ctaTitle}</h2>
-    <p class="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted">{content.ctaBody}</p>
-    <a class="mt-8 inline-flex rounded-full bg-night px-6 py-3.5 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-forest" href={SITE.repository}>{content.cta} ↗</a>
-  </div>
-</section>
+  <section class="sol-section">
+    <div class="site-container">
+      <div class="sol-intro">
+        <span class="sol-eyebrow">{zh ? '六大核心模块' : 'CORE RUNTIME MODULES'}</span>
+        <h2>{zh ? '私有化 AI 网关与运行时六大核心原语' : 'Six Core Primitives of the Self-Hosted AI Gateway & Runtime'}</h2>
+      </div>
+
+      <div class="sol-grid-3">
+        {content.sections.map(([title, body, bullets, linkLabel, linkHref], index) => (
+          <article class="sol-card">
+            <div>
+              <span class="sol-card-idx">0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+              <ul class="mt-4 grid gap-2 border-t border-line pt-4 text-[13px] font-semibold text-ink">
+                {bullets.map((bullet) => (
+                  <li class="flex items-center gap-2.5">
+                    <span class="text-emerald font-bold" aria-hidden="true">✓</span>
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <a class="sol-card-link" href={localePath(lang, linkHref)}>
+              <span>{linkLabel}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sol-section alt-bg">
+    <div class="site-container">
+      <div class="sol-intro">
+        <span class="sol-eyebrow">{zh ? '架构参数明细' : 'TECHNICAL SPECIFICATIONS'}</span>
+        <h2>{content.specsTitle}</h2>
+        <p>{content.specsIntro}</p>
+      </div>
+
+      <div class="sol-table-wrap">
+        <table class="sol-table">
+          <thead>
+            <tr>
+              <th scope="col">{content.specsHeaders[0]}</th>
+              <th scope="col">{content.specsHeaders[1]}</th>
+              <th scope="col" class="is-accent">{content.specsHeaders[2]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {content.specsRows.map(([sub, spec, val]) => (
+              <tr>
+                <td class="col-key">{sub}</td>
+                <td>{spec}</td>
+                <td class="col-accent">{val}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="sol-table-note">{content.specsSource}</p>
+    </div>
+  </section>
+
+  <section class="sol-section">
+    <div class="site-container">
+      <div class="sol-intro">
+        <span class="sol-eyebrow">{zh ? '真实控制台界面' : 'CONSOLE SCREENSHOTS'}</span>
+        <h2>{content.galleryTitle}</h2>
+        <p>{content.galleryDescription}</p>
+      </div>
+
+      <div class="sol-grid-2">
+        {gallery.map((image, index) => (
+          <figure class="overflow-hidden rounded-2xl border border-line bg-paper p-3 shadow-[0_12px_36px_rgba(4,61,49,0.05)]">
+            <div class="flex items-center gap-1.5 px-1.5 pb-2.5">
+              <span class="sol-dot" style="background:#ff8c7e"></span>
+              <span class="sol-dot" style="background:#ffd476"></span>
+              <span class="sol-dot" style="background:#64e3b1"></span>
+              <figcaption class="ml-2 font-mono text-[11px] text-muted">{content.images[index]}</figcaption>
+            </div>
+            <Image
+              src={image}
+              alt={content.imageAlts[index]}
+              widths={[520, 780, 1080]}
+              sizes="(max-width: 768px) 100vw, 50vw"
+              class="aspect-[16/8.8] w-full rounded-xl border border-line bg-white object-cover object-top"
+              loading="lazy"
+            />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sol-section alt-bg" id="faq" data-faq-section="true">
+    <div class="site-container sol-faq-box">
+      <div class="sol-intro centered">
+        <span class="sol-eyebrow">{zh ? '常见问题解答' : 'FREQUENTLY ASKED QUESTIONS'}</span>
+        <h2>{content.faqTitle}</h2>
+      </div>
+      <div class="sol-faq-list">
+        {content.faqs.map(([q, a], idx) => (
+          <details class="sol-faq-item" open={idx === 0}>
+            <summary>
+              <h3>{q}</h3>
+              <span class="sol-faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <p class="sol-faq-answer">{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sol-closing">
+    <div class="site-container">
+      <img src="/favicon.svg" alt="" aria-hidden="true" width="44" height="44" class="mx-auto mb-4" />
+      <h2>{content.ctaTitle}</h2>
+      <p>{content.ctaBody}</p>
+      <div class="sol-closing-actions">
+        <a class="sol-btn-primary" href={SITE.repository} target="_blank" rel="noreferrer">
+          <span>{content.cta}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="sol-btn-secondary" href={localePath(lang, '/forward-deployed-engineering/')}>
+          <span>{content.secondaryCta}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

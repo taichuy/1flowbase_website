@@ -18,20 +18,20 @@ const gwSubTabs = zh
 
 const gwDescs = zh
   ? [
-      '主模型理解用户意图，按需调用底部挂载的专长分支模型（工具模式：智能路由），兼顾效果与成本。',
+      '对外暴露单一模型接口；当主节点判断命中某类任务时，内部作为工具调用路由至对应子 LLM，由子 LLM 执行工具循环并回调一次输出结果到客户端。',
       '主模型一次触发多路分支模型并行推理，经汇总节点合并为单一 Tool Result 返回（源自 Fusion 画布）。',
       '内置 AI 网关工作流模板：按客户端请求的 model 条件分发至对应模型分支，自动互转三大协议。',
       '模型供应商「主实例 · 聚合视图」：多账号密钥注入同一模型，支持按分组顺序轮询与 429 自动顺延重试。',
     ]
   : [
-      'A primary LLM挂载 specialized branch LLMs in Smart Routing tool mode, dispatching sub-tasks by intent.',
+      'Upstream clients see one model; internally the main LLM invokes a tool to route to a sub-LLM, which runs its tool loop and callbacks once to output to the client.',
       'One tool trigger fans out to parallel branch LLMs and merges through a synthesizer node into one Tool Result.',
       'Built-in gateway workflow template: branches by requested model ID with automatic 3-protocol translation.',
       'Provider Main Instance Aggregation View: pool multiple keys under one model with round-robin & auto-retry.',
     ];
 ---
 
-<div class="wb-shell" data-wb-replica data-active-scene="0" data-gw-descs={JSON.stringify(gwDescs)}>
+<div class="wb-shell" data-ui-mock="true" data-wb-replica data-active-scene="0" data-gw-descs={JSON.stringify(gwDescs)}>
   <!-- Real 1flowbase top bar with clickable synchronized tabs & authentic UI / AI mode chips -->
   <div class="wb-topbar">
     <div class="wb-brand">
@@ -55,7 +55,7 @@ const gwDescs = zh
 
     <div class="wb-actions" aria-hidden="true">
       <span class="wb-mode-chip" data-wb-badge="0">▷ {zh ? '预览' : 'Preview'} · {zh ? '发布' : 'publish'}</span>
-      <span class="wb-mode-chip ui-mode" data-wb-badge="1" hidden>+ {zh ? '添加菜单' : 'Menu'} · <b>UI</b></span>
+      <span class="wb-mode-chip ui-mode" data-wb-badge="1" hidden>{zh ? '自定义页面' : 'Custom Page'} · <b>TSX</b></span>
       <span class="wb-mode-chip dual-mode" data-wb-badge="2" hidden>
         <b class="b-ui">UI</b>
         <i>·</i>
@@ -91,78 +91,142 @@ const gwDescs = zh
         <p class="gw-mode-desc" data-gw-desc>{gwDescs[0]}</p>
       </div>
 
-      <!-- MODE 0: 智能路由 (Authentic 1flowbase Agent Flow: Start -> Main LLM -> Answer + Mounted Smart-Routing Tool Branches) -->
-      <div class="gw-subpanel dot-canvas" data-gw-panel="0" data-canvas-gw="0">
+      <!-- MODE 0: 智能路由 (1:1 Authentic 1flowbase Canvas: Start -> LLM -> Answer + 4 Stacked [Branch -> Tool Result] Sequential Calls) -->
+      <div class="gw-subpanel dot-canvas sr-canvas" data-gw-panel="0" data-canvas-gw="0">
         <canvas class="wb-wire-canvas" data-gw-canvas="0" aria-hidden="true"></canvas>
 
-        <div class="af-top-chain">
-          <div class="af-node">
+        <!-- Authentic Top Chain: Start -> LLM -> Answer -->
+        <div class="sr-top-chain">
+          <div class="af-node compact sr-stage-node" data-sr-stage="start">
             <div class="af-hd"><span class="af-ico start">▷</span><strong>Start</strong></div>
             <div class="af-bd muted">{zh ? '工作流入口。' : 'Workflow entry.'}</div>
             <i class="af-port p-r" data-port="m0-start-r"></i>
           </div>
 
-          <div class="af-node af-active">
+          <div class="af-node compact af-active sr-main-llm" data-sr-stage="main">
             <i class="af-port p-l" data-port="m0-main-l"></i>
             <div class="af-hd">
               <span class="af-ico llm">⚡</span>
               <strong>LLM</strong>
-              <em class="af-chip">{zh ? '挂载 LLM' : 'Mount LLM'}</em>
+              <em class="af-chip" data-sr-main-badge>{zh ? '智能路由' : 'Smart Routing'}</em>
             </div>
             <div class="af-bd model-row">
               <span class="v-dot claude">AI</span>
               <div><small>Anthropic</small><b>claude-opus-4-6</b></div>
             </div>
             <i class="af-port p-r" data-port="m0-main-r"></i>
-            <div class="af-b-ports">
-              <i class="af-port" data-port="m0-main-b1"></i>
+            <!-- Concentric non-crossing bottom tool handles (rightmost -> Row 0, leftmost -> Row 3, matching workflow-editor.png) -->
+            <div class="sr-bottom-ports">
+              <i class="af-port" data-port="m0-main-b3"></i>
               <i class="af-port" data-port="m0-main-b2"></i>
+              <i class="af-port" data-port="m0-main-b1"></i>
+              <i class="af-port" data-port="m0-main-b0"></i>
             </div>
           </div>
 
-          <div class="af-node">
+          <div class="af-node compact sr-stage-node" data-sr-stage="ans">
             <i class="af-port p-l" data-port="m0-ans-l"></i>
             <div class="af-hd"><span class="af-ico ans">💬</span><strong>Answer</strong></div>
-            <div class="af-bd muted">{zh ? '向用户返回最终文本结果。' : 'Return final response.'}</div>
+            <div class="af-bd muted">{zh ? '输出结果至上游客户端。' : 'Output result to client.'}</div>
+            <i class="af-port p-r"></i>
           </div>
         </div>
 
-        <!-- Bottom mounted Smart-Routing tool branches -->
-        <div class="sr-branches">
-          <div class="sr-branch-row hit">
-            <span class="sr-mode-tag">{zh ? '工具模式：智能路由 · 已命中' : 'Tool Mode: Smart Routing · Hit'}</span>
-            <div class="af-node af-active">
-              <i class="af-port p-l" data-port="m0-b1-l"></i>
-              <div class="af-hd"><span class="af-ico llm">⚡</span><strong>backend_dev</strong></div>
+        <!-- Authentic Stacked Tool Branches: Each route invokes ONE [Sub-LLM (Tool Loop) -> Tool Result] and callbacks to client -->
+        <div class="sr-tool-stack">
+          <!-- Tool Branch 0: 搜索知识库 -> Tool Result1 -->
+          <div class="sr-tool-row" data-sr-row="0">
+            <div class="af-node compact sr-branch-llm" data-sr-llm="0">
+              <i class="af-port p-l" data-port="m0-b0-l"></i>
+              <div class="af-hd">
+                <span class="af-ico llm">⚡</span>
+                <strong>{zh ? '搜索知识库' : 'kb_search'}</strong>
+                <em class="sr-loop-chip">{zh ? '↻ 工具循环' : '↻ Tool Loop'}</em>
+              </div>
               <div class="af-bd model-row">
-                <span class="v-dot deepseek">D</span>
-                <div><small>DeepSeek · {zh ? '后端开发' : 'Backend'}</small><b>deepseek-v4.1-flash</b></div>
+                <span class="v-dot qwen">Q</span>
+                <div><small>Qwen</small><b>qwen3-32b-fast</b></div>
+              </div>
+              <i class="af-port p-r" data-port="m0-b0-r"></i>
+            </div>
+
+            <div class="af-node compact sr-branch-tr" data-sr-tr="0">
+              <i class="af-port p-l" data-port="m0-tr0-l"></i>
+              <div class="af-hd"><span class="af-ico ans">💬</span><strong>Tool Result1</strong></div>
+              <div class="af-bd muted">{zh ? '回调返回子模型执行结果。' : 'Callback sub-LLM output.'}</div>
+              <i class="af-port p-r"></i>
+            </div>
+          </div>
+
+          <!-- Tool Branch 1: 搜集资料 -> Tool Result2 -->
+          <div class="sr-tool-row" data-sr-row="1">
+            <div class="af-node compact sr-branch-llm" data-sr-llm="1">
+              <i class="af-port p-l" data-port="m0-b1-l"></i>
+              <div class="af-hd">
+                <span class="af-ico llm">⚡</span>
+                <strong>{zh ? '搜集资料' : 'web_research'}</strong>
+                <em class="sr-loop-chip">{zh ? '↻ 工具循环' : '↻ Tool Loop'}</em>
+              </div>
+              <div class="af-bd model-row">
+                <span class="v-dot gemini">✦</span>
+                <div><small>Gemini</small><b>gemini-3-flash</b></div>
               </div>
               <i class="af-port p-r" data-port="m0-b1-r"></i>
             </div>
 
-            <div class="af-node af-active">
+            <div class="af-node compact sr-branch-tr" data-sr-tr="1">
               <i class="af-port p-l" data-port="m0-tr1-l"></i>
-              <div class="af-hd"><span class="af-ico ans">💬</span><strong>Tool Result</strong></div>
-              <div class="af-bd muted">{zh ? '定义工具调用返回内容。' : 'Return branch tool output.'}</div>
+              <div class="af-hd"><span class="af-ico ans">💬</span><strong>Tool Result2</strong></div>
+              <div class="af-bd muted">{zh ? '回调返回子模型执行结果。' : 'Callback sub-LLM output.'}</div>
+              <i class="af-port p-r"></i>
             </div>
           </div>
 
-          <div class="sr-branch-row">
-            <div class="af-node">
+          <!-- Tool Branch 2: 前端任务 -> Tool Result3 -->
+          <div class="sr-tool-row" data-sr-row="2">
+            <div class="af-node compact sr-branch-llm" data-sr-llm="2">
               <i class="af-port p-l" data-port="m0-b2-l"></i>
-              <div class="af-hd"><span class="af-ico llm">⚡</span><strong>image_llm</strong></div>
+              <div class="af-hd">
+                <span class="af-ico llm">⚡</span>
+                <strong>{zh ? '前端任务' : 'frontend_task'}</strong>
+                <em class="sr-loop-chip">{zh ? '↻ 工具循环' : '↻ Tool Loop'}</em>
+              </div>
               <div class="af-bd model-row">
-                <span class="v-dot gemini">✦</span>
-                <div><small>GLM / Gemini · {zh ? '视觉识图' : 'Vision'}</small><b>glm-4.6v-flash</b></div>
+                <span class="v-dot claude">AI</span>
+                <div><small>Anthropic</small><b>claude-sonnet-4-6</b></div>
               </div>
               <i class="af-port p-r" data-port="m0-b2-r"></i>
             </div>
 
-            <div class="af-node">
+            <div class="af-node compact sr-branch-tr" data-sr-tr="2">
               <i class="af-port p-l" data-port="m0-tr2-l"></i>
-              <div class="af-hd"><span class="af-ico ans">💬</span><strong>Tool Result2</strong></div>
-              <div class="af-bd muted">{zh ? '按需挂载视觉分支返回。' : 'Return vision output.'}</div>
+              <div class="af-hd"><span class="af-ico ans">💬</span><strong>Tool Result3</strong></div>
+              <div class="af-bd muted">{zh ? '回调返回子模型执行结果。' : 'Callback sub-LLM output.'}</div>
+              <i class="af-port p-r"></i>
+            </div>
+          </div>
+
+          <!-- Tool Branch 3: 后端开发 -> Tool Result4 -->
+          <div class="sr-tool-row" data-sr-row="3">
+            <div class="af-node compact sr-branch-llm" data-sr-llm="3">
+              <i class="af-port p-l" data-port="m0-b3-l"></i>
+              <div class="af-hd">
+                <span class="af-ico llm">⚡</span>
+                <strong>{zh ? '后端开发' : 'backend_dev'}</strong>
+                <em class="sr-loop-chip">{zh ? '↻ 工具循环' : '↻ Tool Loop'}</em>
+              </div>
+              <div class="af-bd model-row">
+                <span class="v-dot deepseek">D</span>
+                <div><small>DeepSeek</small><b>deepseek-v4.1-flash</b></div>
+              </div>
+              <i class="af-port p-r" data-port="m0-b3-r"></i>
+            </div>
+
+            <div class="af-node compact sr-branch-tr" data-sr-tr="3">
+              <i class="af-port p-l" data-port="m0-tr3-l"></i>
+              <div class="af-hd"><span class="af-ico ans">💬</span><strong>Tool Result4</strong></div>
+              <div class="af-bd muted">{zh ? '回调返回子模型执行结果。' : 'Callback sub-LLM output.'}</div>
+              <i class="af-port p-r"></i>
             </div>
           </div>
         </div>
@@ -404,192 +468,246 @@ const gwDescs = zh
   </div>
 
   <!-- =====================================================================
-       SCENE 1 (3): 业务应用底座 -> 三幕真实操作动画（不拥挤，全宽逐幕演示）
-       Act 0: 主数据源动态建物理表 (image-20261115095705519.png)
-       Act 1: TSX 编辑器编写并点击 [运行] (5155c1d0445f71f6d088c33937a57da50e7af1fb.png)
-       Act 2: 渲染交付完整企业 Wiki 业务系统 (6bc0a78473668d4ef7bc88a51865dfe7a33ff310.jpeg)
+       SCENE 1: 企业化转化底座 & 自定义页面 -> 连贯 4 步真实操作动画（实底零叠影、节奏紧凑）
+       Act 0: 主数据源物理表 + 热发布工作流 API (095705519.png + 104505119.png)
+       Act 1: 开启 UI 设计模式 -> + 添加菜单(新增页面) -> + 创建区块 (TopbarNavigationDesigner.tsx)
+       Act 2: TSX 编辑器流式编写 React + Antd 源码并点击 [运行] (5155c1d0...png)
+       Act 3: 实时编译渲染完整自定义业务页面 (014973...jpeg / 6bc0a7...jpeg)
        ===================================================================== -->
   <div class="wb-scene" data-wb-panel="1" hidden>
     <div class="s1-demo-shell">
-      <div class="s1-stage" data-s1-stage>
-        <!-- Animated Pointer + Click Ripple Overlay -->
-        <div class="s1-cursor" data-s1-cursor aria-hidden="true">
-          <span class="s1-ripple" data-s1-ripple></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M5.5 3.5L19 10.8L12.2 12.9L9.8 19.8L5.5 3.5Z"
-              fill="#0f172a"
-              stroke="#ffffff"
-              stroke-width="1.8"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </div>
-
-        <!-- ACT 0: Full-width replica of 主数据源 · 动态物理表 (095705519.png) -->
-        <div class="s1-act is-active" data-s1-act="0">
-          <div class="ds-screen">
-            <div class="ds-crumb">⌂ {zh ? '数据源管理' : 'Data Sources'} / <b>{zh ? '主数据源' : 'Primary DB'}</b></div>
-
-            <div class="ds-toolbar">
-              <div class="ds-title-row">
-                <span class="ds-back">←</span>
-                <strong>🗄 {zh ? '主数据源' : 'Primary PostgreSQL'}</strong>
-                <b class="ds-ready">{zh ? '就绪' : 'Ready'}</b>
-              </div>
-              <div class="ds-actions-row">
-                <span class="ds-new-btn">+ {zh ? '新建数据表' : 'New Table'}</span>
-                <span class="ds-open-toggle">{zh ? '开放' : 'Open'} <i></i></span>
-              </div>
-            </div>
-
-            <div class="ds-table">
-              <div class="ds-thead">
-                <span></span>
-                <span>Data Model</span>
-                <span>{zh ? '表类型' : 'Type'}</span>
-                <span>API {zh ? '状态' : 'Status'}</span>
-                <span>{zh ? '字段数' : 'Cols'}</span>
-                <span>{zh ? '操作' : 'Action'}</span>
-              </div>
-
-              <div class="ds-trow selected">
-                <span class="ds-radio on"></span>
-                <div class="ds-model-cell">
-                  <strong>Enterprise Wiki Documents</strong>
-                  <code>wiki_documents</code>
-                </div>
-                <span class="ds-type">{zh ? '树状表' : 'Tree'}</span>
-                <span class="ds-api-pill" data-s1-target="0">✓ {zh ? '开放 API' : 'Open API'}</span>
-                <b class="ds-cnt">16</b>
-                <span class="ds-edit">✎ {zh ? '编辑' : 'Edit'}</span>
-              </div>
-
-              <div class="ds-trow">
-                <span class="ds-radio"></span>
-                <div class="ds-model-cell">
-                  <strong>Application conversations</strong>
-                  <code>application_conversations</code>
-                </div>
-                <span class="ds-type">{zh ? '普通表' : 'Standard'}</span>
-                <span class="ds-api-pill">✓ {zh ? '开放 API' : 'Open API'}</span>
-                <b class="ds-cnt">14</b>
-                <span class="ds-edit">✎ {zh ? '编辑' : 'Edit'}</span>
-              </div>
-
-              <div class="ds-trow">
-                <span class="ds-radio"></span>
-                <div class="ds-model-cell">
-                  <strong>CRM &amp; GitHub Trending</strong>
-                  <code>business_records</code>
-                </div>
-                <span class="ds-type">{zh ? '文件/业务表' : 'File/CRUD'}</span>
-                <span class="ds-api-pill">✓ {zh ? '开放 API' : 'Open API'}</span>
-                <b class="ds-cnt">22</b>
-                <span class="ds-edit">✎ {zh ? '编辑' : 'Edit'}</span>
-              </div>
-            </div>
+      <div class="s1-stage" data-s1-stage data-active-act="0">
+        <!-- Persistent Inner 1flowbase Frontstage App Bar (authentic UI mode & + 添加菜单 experience) -->
+        <div class="s1-appbar">
+          <div class="s1-app-nav">
+            <span>route</span>
+            <span>wiki</span>
+            <span class="s1-new-menu-tab" data-s1-menutab>📋 {zh ? '交付看板' : 'Delivery Ops'}</span>
+          </div>
+          <div class="s1-app-right">
+            <span class="s1-add-menu-btn" data-s1-addmenu>+ {zh ? '添加菜单' : 'Add Menu'}</span>
+            <span class="s1-ui-toggle" data-s1-uitoggle>UI</span>
+            <span class="s1-ai-pill">AI</span>
           </div>
         </div>
 
-        <!-- ACT 1: Full-width replica of TSX 编辑器 + UI 模式画布 (5155c1d0...png) -->
-        <div class="s1-act" data-s1-act="1">
-          <div class="ui-mode-backdrop">
-            <span class="ui-block-handle" aria-hidden="true">+ ❐ ≣</span>
+        <!-- Opaque Stage Viewport (strict single-panel display -> ZERO crossfade text ghosting!) -->
+        <div class="s1-viewport">
+          <!-- Animated Pointer + Click Ripple Overlay -->
+          <div class="s1-cursor" data-s1-cursor aria-hidden="true">
+            <span class="s1-ripple" data-s1-ripple></span>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5.5 3.5L19 10.8L12.2 12.9L9.8 19.8L5.5 3.5Z"
+                fill="#0f172a"
+                stroke="#ffffff"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
 
-            <div class="tsx-modal-replica">
-              <div class="tm-header">
-                <div class="tm-title">
-                  <strong>TSX {zh ? '编辑器' : 'Editor'}</strong>
-                  <span>{zh ? '已同步' : 'Synced'}</span>
+          <!-- ACT 0: 物理表自动开放 API + 工作流热接口 -->
+          <div class="s1-act is-active" data-s1-act="0">
+            <div class="ds-screen">
+              <div class="ds-toolbar">
+                <div class="ds-title-row">
+                  <span class="ds-crumb-inline">⌂ {zh ? '主数据源 · PostgreSQL' : 'Primary PostgreSQL'}</span>
+                  <b class="ds-ready">{zh ? '就绪' : 'Ready'}</b>
                 </div>
-                <div class="tm-btns">
-                  <span>{zh ? '上下文' : 'Context'}</span>
-                  <span class="muted">{zh ? '重置' : 'Reset'}</span>
-                  <span class="muted">{zh ? '保存' : 'Save'}</span>
-                  <b class="tm-run-btn" data-s1-target="1">{zh ? '运行' : 'Run'}</b>
+                <div class="ds-actions-row">
+                  <span class="ds-new-btn">+ {zh ? '新建数据表' : 'New Table'}</span>
+                  <span class="ds-open-toggle">{zh ? '开放' : 'Open'} <i></i></span>
                 </div>
               </div>
 
-              <div class="tm-file-bar">
-                <span>{zh ? '企业知识库与记忆 Wiki.tsx' : 'EnterpriseWiki.tsx'}</span>
+              <div class="ds-table">
+                <div class="ds-thead">
+                  <span></span>
+                  <span>Data Model</span>
+                  <span>{zh ? '表类型' : 'Type'}</span>
+                  <span>API {zh ? '状态' : 'Status'}</span>
+                  <span>{zh ? '字段' : 'Cols'}</span>
+                </div>
+
+                <div class="ds-trow selected">
+                  <span class="ds-radio on"></span>
+                  <div class="ds-model-cell">
+                    <strong>Enterprise Delivery Projects</strong>
+                    <code>delivery_projects</code>
+                  </div>
+                  <span class="ds-type">{zh ? '普通业务表' : 'Standard'}</span>
+                  <span class="ds-api-pill" data-s1-target="0">✓ {zh ? '开放 API' : 'Open API'}</span>
+                  <b class="ds-cnt">18</b>
+                </div>
+
+                <div class="ds-trow">
+                  <span class="ds-radio"></span>
+                  <div class="ds-model-cell">
+                    <strong>Enterprise Wiki Documents</strong>
+                    <code>wiki_documents</code>
+                  </div>
+                  <span class="ds-type">{zh ? '树状表' : 'Ordered Tree'}</span>
+                  <span class="ds-api-pill">✓ {zh ? '开放 API' : 'Open API'}</span>
+                  <b class="ds-cnt">16</b>
+                </div>
+
+                <div class="ds-trow">
+                  <span class="ds-radio"></span>
+                  <div class="ds-model-cell">
+                    <strong>Bid &amp; Contract Attachments</strong>
+                    <code>bid_audit_files</code>
+                  </div>
+                  <span class="ds-type">{zh ? '文件关联表' : 'File Table'}</span>
+                  <span class="ds-api-pill">✓ {zh ? '开放 API' : 'Open API'}</span>
+                  <b class="ds-cnt">12</b>
+                </div>
               </div>
 
-              <div class="tm-body">
-                <div class="tm-lines" aria-hidden="true">
-                  <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
-                </div>
-                <pre class="tm-code"><code><span class="kw">import</span> React <span class="kw">from</span> <span class="str">'react'</span>;
-<span class="kw">import</span> &#123; Tree, Tag, Card &#125; <span class="kw">from</span> <span class="str">'antd'</span>;
+              <div class="ds-hot-api-bar">
+                <span class="method-tag">POST</span>
+                <code>/api/ex/delivery/audit</code>
+                <span>{zh ? '热发布工作流扩展接口 · 无需重启已生效' : 'Hot-published workflow API · active with zero restart'}</span>
+              </div>
+            </div>
+          </div>
 
-<span class="cm">// {zh ? '直连主数据源开放的物理表与聊天记忆接口' : 'Bind live physical table & chat memory APIs'}</span>
-<span class="kw">export default function</span> <span class="fn">EnterpriseWiki</span>() &#123;
-  <span class="kw">const</span> docs = useTree(<span class="str">'/api/wiki_documents'</span>);
-  <span class="kw">const</span> logs = useTable(<span class="str">'/api/application_conversations'</span>);
-  <span class="kw">return</span> &lt;<span class="fn">WikiWorkspace</span> tree=&#123;docs&#125; memories=&#123;logs&#125; /&gt;;
-&#125;</code></pre>
-                <div class="tm-gutter" aria-hidden="true">
-                  <span class="on">&gt;_</span>
-                  <span>📄</span>
-                  <span>⚙</span>
-                  <span>▷</span>
+          <!-- ACT 1: 开启 UI 模式 -> + 添加菜单 (新增自定义页面) -> + 创建区块 -->
+          <div class="s1-act" data-s1-act="1">
+            <div class="s1-design-canvas">
+              <!-- Authentic + 添加菜单 dropdown popover -->
+              <div class="s1-menu-pop">
+                <div class="smp-item">📁 {zh ? '新增菜单分组' : 'New Menu Group'}</div>
+                <div class="smp-item active">📄 {zh ? '新增自定义页面 · 交付看板' : 'New Custom Page · Delivery Ops'} <b>✓</b></div>
+              </div>
+
+              <div class="s1-design-split">
+                <aside class="s1-page-tree">
+                  <div class="spt-hd">{zh ? '页面导航树' : 'Page Tree'} <span>+</span></div>
+                  <div class="spt-item active">📊 {zh ? '项目交付总览' : 'Project Overview'} <em>拖拽 · ≣</em></div>
+                  <div class="spt-item">📄 {zh ? '标书合规审校' : 'Bid Rule Audit'}</div>
+                  <div class="spt-item">🧠 {zh ? '现场知识沉淀' : 'Field Wiki'}</div>
+                  <div class="spt-add">+ {zh ? '添加子页面' : 'Add Subpage'}</div>
+                </aside>
+
+                <div class="s1-empty-block-zone">
+                  <span class="ui-block-handle" aria-hidden="true">+ ❐ ≣</span>
+                  <div class="sebz-inner">
+                    <span class="sebz-badge">UI {zh ? '设计模式已开启' : 'Design Mode Active'}</span>
+                    <strong>{zh ? '空白自定义页面画布 · 支持自由组合多个原生 TSX 区块' : 'Custom Page Canvas · Compose Native React TSX Blocks'}</strong>
+                    <p>{zh ? '既可人工可视化排版，也可通过 MCP 交由 Agent 自动生成页面区块' : 'Design visually or let Agents create & wire blocks via Progressive MCP'}</p>
+                    <b class="s1-create-block-cta" data-s1-target="1">+ {zh ? '创建区块 (React TSX)' : 'Create Block (React TSX)'}</b>
+                  </div>
                 </div>
               </div>
             </div>
-
-            <div class="ui-create-block-btn" aria-hidden="true">+ {zh ? '创建区块' : 'Create Block'}</div>
           </div>
-        </div>
 
-        <!-- ACT 2: Full-width replica of rendered 企业 Wiki 知识库 (6bc0a7...jpeg) -->
-        <div class="s1-act" data-s1-act="2">
-          <div class="wiki-full-replica">
-            <div class="wf-top-tag">{zh ? '企业 Wiki 知识库' : 'Enterprise Wiki'}</div>
+          <!-- ACT 2: TSX 编辑器流式编写 React + Antd 代码并点击 [运行] -->
+          <div class="s1-act" data-s1-act="2">
+            <div class="ui-mode-backdrop">
+              <span class="ui-block-handle" aria-hidden="true">+ ❐ ≣</span>
 
-            <div class="wf-split">
-              <aside class="wf-tree-pane">
-                <div class="wf-search-row">
-                  <span class="wf-search">🔍 {zh ? '搜索文档...' : 'Search...'}</span>
-                  <b class="wf-new">+ {zh ? '新建' : 'New'}</b>
-                </div>
-
-                <div class="wf-group">▾ 📁 {zh ? '提示词与规范' : 'Prompts & SOPs'}</div>
-                <div class="wf-doc active" data-s1-target="2">📄 {zh ? 'web: 开发 AI gateway' : 'AI Gateway SOP'}</div>
-                <div class="wf-doc">📄 {zh ? 'github 日榜采集关键词' : 'GitHub Trending'}</div>
-                <div class="wf-doc">📄 {zh ? 'agent-logs 提示词模板' : 'Agent-Logs Digest'}</div>
-
-                <div class="wf-group">▾ 📁 {zh ? '业务与记忆沉淀' : 'Business & Memory'}</div>
-                <div class="wf-doc">📄 {zh ? 'React 区块开发规范' : 'React TSX Guide'}</div>
-                <div class="wf-doc">📄 {zh ? '客户跟进与 CRM 台账' : 'CRM Delivery Ledger'}</div>
-              </aside>
-
-              <div class="wf-reader-pane">
-                <div class="wf-reader-top">
-                  <small>{zh ? '提示词与规范 / web: 开发 AI gateway' : 'SOPs / AI Gateway SOP'}</small>
-                  <div class="wf-reader-btns">
-                    <span class="btn-edit">✎ {zh ? '编辑' : 'Edit'}</span>
-                    <span class="btn-del">{zh ? '删除' : 'Delete'}</span>
+              <div class="tsx-modal-replica">
+                <div class="tm-header">
+                  <div class="tm-title">
+                    <strong>TSX {zh ? '编辑器' : 'Editor'}</strong>
+                    <span>{zh ? '已同步 · 实时编译' : 'Synced · Live Compile'}</span>
+                  </div>
+                  <div class="tm-btns">
+                    <span>{zh ? '上下文' : 'Context'}</span>
+                    <span class="muted">{zh ? '重置' : 'Reset'}</span>
+                    <span>{zh ? '保存' : 'Save'}</span>
+                    <b class="tm-run-btn" data-s1-target="2">▷ {zh ? '运行' : 'Run'}</b>
                   </div>
                 </div>
 
-                <h4>{zh ? 'web: 开发 AI gateway' : 'AI Gateway & Context Spec'}</h4>
-
-                <div class="wf-chips">
-                  <span>AI gateway</span>
-                  <span>MCP</span>
-                  <span>PostgreSQL</span>
-                  <span>{zh ? '共享记忆' : 'Shared Memory'}</span>
+                <div class="tm-file-bar">
+                  <span>📄 {zh ? '交付看板 / 项目交付总览.tsx' : 'DeliveryOverviewBlock.tsx'}</span>
+                  <code>antd + /api/delivery_projects</code>
                 </div>
 
-                <div class="wf-quote">
-                  {zh
-                    ? '基于树状物理表与聊天记录表长出的原生应用，人与 Agent 实时读写同一份企业知识库。'
-                    : 'Grown directly on tree tables & chat logs—humans and Agents co-maintain the same Wiki.'}
+                <div class="tm-body">
+                  <div class="tm-lines" aria-hidden="true">
+                    <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+                  </div>
+                  <div class="tm-code" data-s1-code>
+                    <div class="tm-cline"><span class="kw">import</span> React <span class="kw">from</span> <span class="str">'react'</span>;</div>
+                    <div class="tm-cline"><span class="kw">import</span> &#123; Card, Table, Tag, Button &#125; <span class="kw">from</span> <span class="str">'antd'</span>;</div>
+                    <div class="tm-cline"><span class="cm">// {zh ? '直连动态物理表 CRUD 与热发布工作流接口' : 'Bind physical PostgreSQL table & hot workflow API'}</span></div>
+                    <div class="tm-cline"><span class="kw">export default function</span> <span class="fn">DeliveryBoard</span>() &#123;</div>
+                    <div class="tm-cline">  <span class="kw">const</span> &#123; rows &#125; = useTable(<span class="str">'/api/delivery_projects'</span>);</div>
+                    <div class="tm-cline">  <span class="kw">const</span> runAudit = useAction(<span class="str">'/api/ex/delivery/audit'</span>);</div>
+                    <div class="tm-cline">  <span class="kw">return</span> &lt;<span class="fn">EnterpriseDashboard</span> data=&#123;rows&#125; onAudit=&#123;runAudit&#125; /&gt;;</div>
+                    <div class="tm-cline">&#125;</div>
+                  </div>
+                  <div class="tm-gutter" aria-hidden="true">
+                    <span class="on">&gt;_</span>
+                    <span>📄</span>
+                    <span>⚙</span>
+                    <span>▷</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACT 3: 退出编辑框，1:1 实时渲染交付完整企业自定义业务页面 -->
+          <div class="s1-act" data-s1-act="3">
+            <div class="s1-live-app">
+              <aside class="sla-sidebar">
+                <div class="sla-nav active">📊 {zh ? '项目交付总览' : 'Overview'}</div>
+                <div class="sla-nav">📄 {zh ? '标书合规审校' : 'Bid Audit'}</div>
+                <div class="sla-nav">🧠 {zh ? '现场知识沉淀' : 'Field Wiki'}</div>
+                <div class="sla-nav">📈 {zh ? 'Token 成本分摊' : 'Token Ledger'}</div>
+              </aside>
+
+              <div class="sla-main">
+                <div class="sla-top">
+                  <div>
+                    <strong class="sla-hd-title">{zh ? '企业 AI 现场交付看板' : 'Enterprise AI Delivery Workspace'}</strong>
+                    <small>{zh ? '数据源: delivery_projects · 已启用接口级 RBAC 鉴权' : 'Bound to delivery_projects · Endpoint RBAC enforced'}</small>
+                  </div>
+                  <div class="sla-btns">
+                    <span class="sla-btn-ghost">+ {zh ? '新建项目' : 'New'}</span>
+                    <b class="sla-btn-primary" data-s1-target="3">⚡ {zh ? '一键合规审校' : 'Run Audit'}</b>
+                  </div>
                 </div>
 
-                <div class="wf-env-box">
-                  <code>base_url: http://127.0.0.1:7800/v1</code>
-                  <code>table: wiki_documents (16 cols · OpenAPI) · linked: 18 chat_logs</code>
+                <div class="sla-kpis">
+                  <div class="sla-kpi">
+                    <small>{zh ? '在途私有化交付' : 'Active Deployments'}</small>
+                    <strong>12</strong>
+                    <em>+3 {zh ? '本周新增' : 'this week'}</em>
+                  </div>
+                  <div class="sla-kpi">
+                    <small>{zh ? '规则自动核验通过' : 'Compliance Pass'}</small>
+                    <strong>98.6%</strong>
+                    <em>POST /api/ex/audit</em>
+                  </div>
+                  <div class="sla-kpi">
+                    <small>{zh ? '沉淀可复用模板' : 'Reusable Templates'}</small>
+                    <strong>8 {zh ? '套' : 'apps'}</strong>
+                    <em>React TSX + MCP</em>
+                  </div>
+                </div>
+
+                <div class="sla-rows">
+                  <div class="sla-row">
+                    <strong>{zh ? '智慧园区算力底座招标审校系统' : 'Smart Campus RFP Compliance App'}</strong>
+                    <code>MinerU + TSX</code>
+                    <span class="sla-tag ok">{zh ? '生产运行中' : 'Production'}</span>
+                  </div>
+                  <div class="sla-row">
+                    <strong>{zh ? '金融内网多模型网关与知识库 Wiki' : 'Intranet AI Gateway & Shared Wiki'}</strong>
+                    <code>RBAC + Tree DB</code>
+                    <span class="sla-tag ok">{zh ? '已验收交付' : 'Delivered'}</span>
+                  </div>
+                  <div class="sla-row">
+                    <strong>{zh ? '研发团队多端 Agent 轨迹日报台账' : 'Engineering Agent Trajectory Digest'}</strong>
+                    <code>CLI + Cron Flow</code>
+                    <span class="sla-tag blue">{zh ? '自动流转中' : 'Scheduled'}</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -597,12 +715,13 @@ const gwDescs = zh
         </div>
       </div>
 
-      <!-- Bottom 3-Act Stepper Bar -->
-      <div class="s1-stepper-bar" role="group" aria-label={zh ? '切换应用底座构建步骤' : 'Switch app building step'}>
+      <!-- Bottom 4-Act Stepper Bar -->
+      <div class="s1-stepper-bar" role="group" aria-label={zh ? '切换自定义页面构建步骤' : 'Switch custom page building step'}>
         {[
-          [zh ? '01 动态建物理表' : '01 Create DB Tables', zh ? '主数据源自动开放 API' : 'PostgreSQL · Open API'],
-          [zh ? '02 编写 TSX 区块' : '02 Native TSX Editor', zh ? '直连数据接口并点击运行' : 'Bind APIs & click Run'],
-          [zh ? '03 生成业务系统' : '03 Live Business App', zh ? '企业 Wiki · 记忆库 · 日榜' : 'Wiki · Memory · CRM'],
+          [zh ? '01 物理表与接口' : '01 Tables & Hot API', zh ? 'PostgreSQL 自动 CRUD' : 'PostgreSQL · Open API'],
+          [zh ? '02 UI 新建页面' : '02 UI Mode & Menu', zh ? '+ 添加菜单 · 创建区块' : '+ Add Menu · New Block'],
+          [zh ? '03 编写 TSX 源码' : '03 Native TSX Code', zh ? '流式编码并点击运行' : 'Write TSX & click Run'],
+          [zh ? '04 交付自定义页' : '04 Live Custom Page', zh ? '实时渲染完整业务系统' : 'Live enterprise app'],
         ].map(([title, sub], idx) => (
           <button type="button" class:list={['s2-step-btn', idx === 0 && 'active']} data-s1-step={idx}>
             <strong>{title}</strong>
@@ -762,19 +881,24 @@ const gwDescs = zh
 </div>
 
 <script>
-  type WireTuple = [string, string, 'h' | 'down' | 'rev', boolean];
+  type WireTuple = [string, string, 'h' | 'down', boolean];
+
+  // Authentic Smart Routing per-request cycle (NO multi-branch summary! Each request routes to ONE sub-LLM,
+  // runs sub-LLM tool loop, callbacks ONCE via Tool Result, and immediately outputs to client via Answer!):
+  // 0.00..0.15 (210ms): Upstream single-model request enters Start -> Main LLM
+  // 0.15..0.34 (270ms): Main LLM judges task & invokes internal tool -> routes to ONE Sub-LLM
+  // 0.34..0.64 (430ms): Sub-LLM runs fast external tool loop & emits into Tool Result
+  // 0.64..0.82 (260ms): Single Tool Result callback returns to Main LLM
+  // 0.82..1.00 (260ms): Immediately outputs result to upstream client (Main LLM -> Answer)
+  const SR_REQ_MS = 1430;
+  const SR_ROUTE_ORDER = [2, 0, 1, 3]; // 前端任务 -> 搜索知识库 -> 搜集资料 -> 后端开发
+  const SR_NODE_NAMES_ZH = ['搜索知识库', '搜集资料', '前端任务', '后端开发'];
+  const SR_NODE_NAMES_EN = ['kb_search', 'web_research', 'frontend_task', 'backend_dev'];
 
   // Authentic 1flowbase workflow wires per Gateway sub-mode: [from, to, curveMode, isActivePulse]
   const GW_WIRES: Record<number, WireTuple[]> = {
-    // Mode 0: 智能路由 (Start -> LLM -> Answer, plus bottom-mounted Smart Routing tool branches)
-    0: [
-      ['m0-start-r', 'm0-main-l', 'h', true],
-      ['m0-main-r', 'm0-ans-l', 'h', true],
-      ['m0-main-b1', 'm0-b1-l', 'down', true],
-      ['m0-b1-r', 'm0-tr1-l', 'h', true],
-      ['m0-main-b2', 'm0-b2-l', 'down', false],
-      ['m0-b2-r', 'm0-tr2-l', 'h', false],
-    ],
+    // Mode 0: Handled by single-route callback Smart Routing engine
+    0: [['m0-start-r', 'm0-main-l', 'h', true]],
     // Mode 1: Fusion 并行 (Start -> LLM -> Answer, plus 1 bottom port fanning out to 3 parallel LLMs -> Merge -> Tool Result1)
     1: [
       ['m1-start-r', 'm1-main-l', 'h', true],
@@ -912,12 +1036,25 @@ const gwDescs = zh
     const gwPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-gw-panel]'));
     const gwDescEl = root.querySelector<HTMLElement>('[data-gw-desc]');
 
-    // Scene 1 (App Foundation 3-Act Operation Animation) refs
+    // Mode 0 (Smart Routing) sequential tool-call -> reply -> next tool-call refs
+    const isZh = (root.closest('[data-locale]')?.getAttribute('data-locale') ?? document.documentElement.lang).startsWith('zh');
+    const srMainBadge = root.querySelector<HTMLElement>('[data-sr-main-badge]');
+    const srStartNode = root.querySelector<HTMLElement>('[data-sr-stage="start"]');
+    const srMainNode = root.querySelector<HTMLElement>('[data-sr-stage="main"]');
+    const srAnsNode = root.querySelector<HTMLElement>('[data-sr-stage="ans"]');
+    const srBranchLlms = Array.from(root.querySelectorAll<HTMLElement>('[data-sr-llm]'));
+    const srBranchTrs = Array.from(root.querySelectorAll<HTMLElement>('[data-sr-tr]'));
+    let srStartTime = performance.now();
+    let srAppliedKey = '';
+
+    // Scene 1 (Custom Page 4-Act Operation Animation) refs
     const s1Stage = root.querySelector<HTMLElement>('[data-s1-stage]');
+    const s1Viewport = root.querySelector<HTMLElement>('.s1-viewport');
     const s1Acts = Array.from(root.querySelectorAll<HTMLElement>('[data-s1-act]'));
     const s1StepBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-s1-step]'));
     const s1Cursor = root.querySelector<HTMLElement>('[data-s1-cursor]');
     const s1Ripple = root.querySelector<HTMLElement>('[data-s1-ripple]');
+    const s1CodeLines = Array.from(root.querySelectorAll<HTMLElement>('.tm-cline'));
 
     // Scene 2 Dynamic Camera Viewport refs
     const s2Viewport = root.querySelector<HTMLElement>('[data-s2-viewport]');
@@ -936,14 +1073,15 @@ const gwDescs = zh
     let raf = 0;
     let visible = true;
 
-    // Scene 1 3-act timing & smooth cursor state
-    const S1_ACT_MS = 4600;
+    // Scene 1 brisk 4-act timing & responsive cursor state
+    const S1_ACT_MS = 2250; // Snappy 2.25s per step (~9.0s full 4-step journey)
+    const S1_ACT_COUNT = 4;
     let s1StartTime = performance.now();
     let s1LastFrame = performance.now();
     let s1AppliedAct = -1;
     let s1PinnedAct: number | null = null;
     let s1CurX = 240;
-    let s1CurY = 180;
+    let s1CurY = 140;
     let s1ClickedInAct = false;
 
     // Scene 2 camera & sequential state
@@ -967,14 +1105,28 @@ const gwDescs = zh
       return { wrap, canvas, ctx };
     };
 
+    const syncCanvasSize = (
+      canvas: HTMLCanvasElement | null,
+      ctx: CanvasRenderingContext2D | null,
+      cssWidth: number,
+      cssHeight: number
+    ) => {
+      if (!canvas || !ctx || cssWidth < 10 || cssHeight < 10) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(1, Math.floor(cssWidth * dpr));
+      const targetH = Math.max(1, Math.floor(cssHeight * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return true;
+    };
+
     const resizeSurface = (wrap: HTMLElement | null, canvas: HTMLCanvasElement | null, ctx: CanvasRenderingContext2D | null) => {
       if (!wrap || !canvas || !ctx) return;
       const rect = wrap.getBoundingClientRect();
-      if (rect.width < 10) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      syncCanvasSize(canvas, ctx, rect.width, rect.height);
     };
 
     const getPortPos = (wrap: HTMLElement, name: string, baseRect: DOMRect) => {
@@ -1003,15 +1155,221 @@ const gwDescs = zh
       };
     };
 
+    const drawComet = (
+      ctx: CanvasRenderingContext2D,
+      p0: { x: number; y: number },
+      p1: { x: number; y: number },
+      p2: { x: number; y: number },
+      p3: { x: number; y: number },
+      t: number,
+      color: string,
+      glow: string
+    ) => {
+      // Sleek 3-dot tapered high-speed motion trail
+      const lags = [0.09, 0.045, 0];
+      const radii = [1.8, 2.7, 3.8];
+      const alphas = [0.24, 0.52, 1];
+      lags.forEach((lag, i) => {
+        const ct = Math.max(0, Math.min(1, t - lag));
+        const pt = cubicPoint(p0, p1, p2, p3, ct);
+        if (i === 2) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 7.2, 0, Math.PI * 2);
+          ctx.fillStyle = glow;
+          ctx.fill();
+        }
+        ctx.save();
+        ctx.globalAlpha = alphas[i];
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, radii[i], 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        if (i === 2) {
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    };
+
+    const drawSmartRoutingFast = (now: number) => {
+      const { wrap, canvas, ctx } = getGwSurface(0);
+      if (!wrap || !canvas || !ctx) return;
+      const rect = wrap.getBoundingClientRect();
+      if (!syncCanvasSize(canvas, ctx, rect.width, rect.height)) return;
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const elapsed = now - srStartTime;
+      const turnIdx = reduced ? 0 : Math.floor(elapsed / SR_REQ_MS) % SR_ROUTE_ORDER.length;
+      const activeToolIdx = SR_ROUTE_ORDER[turnIdx];
+      const p = reduced ? 0.52 : (elapsed % SR_REQ_MS) / SR_REQ_MS;
+
+      // Single-route lifecycle phases:
+      // 0: Start -> Main LLM (single model ingress)
+      // 1: Main LLM -> chosen Sub-LLM (internal tool route)
+      // 2: Sub-LLM runs tool loop -> outputs to Tool Result
+      // 3: Tool Result callbacks ONCE back to Main LLM
+      // 4: Main LLM immediately outputs result to client (Answer)
+      const phase = p < 0.15 ? 0 : p < 0.34 ? 1 : p < 0.64 ? 2 : p < 0.82 ? 3 : 4;
+      const stateKey = `${activeToolIdx}:${phase}`;
+
+      if (srAppliedKey !== stateKey) {
+        srAppliedKey = stateKey;
+        const tName = isZh ? SR_NODE_NAMES_ZH[activeToolIdx] : SR_NODE_NAMES_EN[activeToolIdx];
+
+        srStartNode?.classList.toggle('af-active', phase === 0);
+        srMainNode?.classList.toggle('is-routing', phase === 1 || phase === 2);
+        srMainNode?.classList.toggle('is-receiving', phase === 3 || phase === 4);
+        srAnsNode?.classList.toggle('is-answering', phase === 4);
+
+        if (srMainBadge) {
+          if (phase === 0) {
+            srMainBadge.textContent = isZh ? '判断路由' : 'Route Check';
+          } else if (phase === 1 || phase === 2) {
+            srMainBadge.textContent = isZh ? `路由工具 → ${tName}` : `Route → ${tName}`;
+          } else {
+            srMainBadge.textContent = isZh ? '工具回调 → 输出客户端' : 'Callback → Client Out';
+          }
+        }
+
+        // Only the SINGLE routed Sub-LLM branch lights up for this request (no multi-branch accumulation/summary!)
+        for (let i = 0; i < 4; i++) {
+          const isTarget = i === activeToolIdx;
+          srBranchLlms[i]?.classList.toggle('is-calling', isTarget && (phase === 1 || phase === 2));
+          srBranchLlms[i]?.classList.toggle('is-looping', isTarget && phase === 2);
+          srBranchLlms[i]?.classList.toggle('is-done', isTarget && (phase === 3 || phase === 4));
+          srBranchTrs[i]?.classList.toggle('is-producing', isTarget && (phase === 2 || phase === 3));
+          srBranchTrs[i]?.classList.toggle('is-done', isTarget && phase === 4);
+        }
+      }
+
+      // 1) Start -> Main LLM horizontal wire (upstream client sees ONE model)
+      const s0 = getPortPos(wrap, 'm0-start-r', rect);
+      const s3 = getPortPos(wrap, 'm0-main-l', rect);
+      if (s0 && s3) {
+        const dx = Math.max(16, (s3.x - s0.x) * 0.5);
+        const s1 = { x: s0.x + dx, y: s0.y };
+        const s2 = { x: s3.x - dx, y: s3.y };
+        ctx.beginPath();
+        ctx.moveTo(s0.x, s0.y);
+        ctx.bezierCurveTo(s1.x, s1.y, s2.x, s2.y, s3.x, s3.y);
+        ctx.strokeStyle = phase === 0 ? '#1677ff' : 'rgba(148, 163, 184, 0.62)';
+        ctx.lineWidth = phase === 0 ? 2 : 1.5;
+        ctx.stroke();
+
+        if (!reduced && phase === 0) {
+          const t = p / 0.15;
+          drawComet(ctx, s0, s1, s2, s3, t, '#1677ff', 'rgba(22, 119, 255, 0.25)');
+        }
+      }
+
+      // 2) 4 Concentric Non-Crossing Tool Branch Chains
+      for (let i = 0; i < 4; i++) {
+        const b0 = getPortPos(wrap, `m0-main-b${i}`, rect);
+        const b3 = getPortPos(wrap, `m0-b${i}-l`, rect);
+        const r0 = getPortPos(wrap, `m0-b${i}-r`, rect);
+        const r3 = getPortPos(wrap, `m0-tr${i}-l`, rect);
+        if (!b0 || !b3 || !r0 || !r3) continue;
+
+        const isTarget = i === activeToolIdx;
+
+        const spanX = Math.max(20, b3.x - b0.x);
+        const b1 = { x: b0.x, y: b0.y + Math.max(22, (b3.y - b0.y) * 0.55) };
+        const b2 = { x: b3.x - Math.min(34, spanX * 0.52), y: b3.y };
+
+        ctx.beginPath();
+        ctx.moveTo(b0.x, b0.y);
+        ctx.bezierCurveTo(b1.x, b1.y, b2.x, b2.y, b3.x, b3.y);
+        if (isTarget && (phase === 1 || phase === 2)) {
+          ctx.strokeStyle = '#1677ff';
+          ctx.lineWidth = 2.1;
+        } else if (isTarget && (phase === 3 || phase === 4)) {
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 2.1;
+        } else {
+          ctx.strokeStyle = 'rgba(156, 178, 170, 0.45)';
+          ctx.lineWidth = 1.3;
+        }
+        ctx.stroke();
+
+        const hdx = Math.max(12, (r3.x - r0.x) * 0.48);
+        const r1 = { x: r0.x + hdx, y: r0.y };
+        const r2 = { x: r3.x - hdx, y: r3.y };
+
+        ctx.beginPath();
+        ctx.moveTo(r0.x, r0.y);
+        ctx.bezierCurveTo(r1.x, r1.y, r2.x, r2.y, r3.x, r3.y);
+        if (isTarget && phase === 2) {
+          ctx.strokeStyle = '#1677ff';
+          ctx.lineWidth = 2.1;
+        } else if (isTarget && (phase === 3 || phase === 4)) {
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 2.1;
+        } else {
+          ctx.strokeStyle = 'rgba(156, 178, 170, 0.45)';
+          ctx.lineWidth = 1.3;
+        }
+        ctx.stroke();
+
+        if (isTarget && !reduced) {
+          if (phase === 1) {
+            // Route down to the selected Sub-LLM
+            const tDown = 1 - Math.pow(1 - (p - 0.15) / 0.19, 2);
+            drawComet(ctx, b0, b1, b2, b3, tDown, '#1677ff', 'rgba(22, 119, 255, 0.25)');
+          } else if (phase === 2) {
+            // Sub-LLM runs rapid tool loop (2 brisk internal loop pulses) then emits into Tool Result
+            const loopP = (p - 0.34) / 0.3;
+            const pulseT = (loopP * 2) % 1;
+            drawComet(ctx, r0, r1, r2, r3, pulseT, '#1677ff', 'rgba(22, 119, 255, 0.25)');
+          } else if (phase === 3) {
+            // Callback ONCE back up to Main LLM
+            const cbP = (p - 0.64) / 0.18;
+            if (cbP < 0.32) {
+              drawComet(ctx, r3, r2, r1, r0, cbP / 0.32, '#059669', 'rgba(5, 150, 105, 0.26)');
+            } else {
+              const tUp = 1 - Math.pow(1 - (cbP - 0.32) / 0.68, 2);
+              drawComet(ctx, b3, b2, b1, b0, tUp, '#059669', 'rgba(5, 150, 105, 0.26)');
+            }
+          }
+        }
+      }
+
+      // 3) Main LLM -> Answer horizontal wire: outputs result to client ONCE right after the routed tool callbacks!
+      const a0 = getPortPos(wrap, 'm0-main-r', rect);
+      const a3 = getPortPos(wrap, 'm0-ans-l', rect);
+      if (a0 && a3) {
+        const dx = Math.max(16, (a3.x - a0.x) * 0.5);
+        const a1 = { x: a0.x + dx, y: a0.y };
+        const a2 = { x: a3.x - dx, y: a3.y };
+        ctx.beginPath();
+        ctx.moveTo(a0.x, a0.y);
+        ctx.bezierCurveTo(a1.x, a1.y, a2.x, a2.y, a3.x, a3.y);
+        ctx.strokeStyle = phase === 4 ? '#059669' : 'rgba(148, 163, 184, 0.62)';
+        ctx.lineWidth = phase === 4 ? 2.2 : 1.5;
+        ctx.stroke();
+
+        if (!reduced && phase === 4) {
+          const tOut = Math.min(1, (p - 0.82) / 0.14);
+          drawComet(ctx, a0, a1, a2, a3, tOut, '#059669', 'rgba(5, 150, 105, 0.28)');
+        }
+      }
+    };
+
     const drawGwWires = (now: number) => {
+      if (currentGwMode === 0) {
+        drawSmartRoutingFast(now);
+        return;
+      }
       const wires = GW_WIRES[currentGwMode];
       if (!wires) return;
-      const { wrap, ctx } = getGwSurface(currentGwMode);
-      if (!wrap || !ctx) return;
+      const { wrap, canvas, ctx } = getGwSurface(currentGwMode);
+      if (!wrap || !canvas || !ctx) return;
       const rect = wrap.getBoundingClientRect();
-      if (rect.width < 10) return;
+      if (!syncCanvasSize(canvas, ctx, rect.width, rect.height)) return;
       ctx.clearRect(0, 0, rect.width, rect.height);
-      const phase = (now * 0.00048) % 1;
+      // 2.8x faster pulse speed for Fusion & Model Dispatch sub-tabs too!
+      const phase = (now * 0.00135) % 1;
 
       wires.forEach(([from, to, mode, active], idx) => {
         const p0 = getPortPos(wrap, from, rect);
@@ -1033,20 +1391,13 @@ const gwDescs = zh
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
-        ctx.strokeStyle = active ? 'rgba(104, 146, 132, 0.78)' : 'rgba(168, 192, 184, 0.45)';
-        ctx.lineWidth = active ? 1.55 : 1.25;
+        ctx.strokeStyle = active ? 'rgba(59, 130, 246, 0.72)' : 'rgba(168, 192, 184, 0.45)';
+        ctx.lineWidth = active ? 1.65 : 1.25;
         ctx.stroke();
 
         if (active && !reduced) {
-          const t = (phase + idx * 0.14) % 1;
-          const pt = cubicPoint(p0, p1, p2, p3, t);
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = '#1677ff';
-          ctx.shadowColor = '#1677ff';
-          ctx.shadowBlur = 6;
-          ctx.fill();
-          ctx.shadowBlur = 0;
+          const t = (phase + idx * 0.16) % 1;
+          drawComet(ctx, p0, p1, p2, p3, t, '#1677ff', 'rgba(22, 119, 255, 0.2)');
         }
       });
     };
@@ -1070,8 +1421,8 @@ const gwDescs = zh
     };
 
     const drawScene2Parity = (now: number) => {
-      const { wrap, ctx } = getS2Surface();
-      if (!wrap || !ctx || !s2Viewport || !s2World) return;
+      const { wrap, canvas, ctx } = getS2Surface();
+      if (!wrap || !canvas || !ctx || !s2Viewport || !s2World) return;
 
       const dt = Math.min(64, Math.max(1, now - s2LastFrame));
       s2LastFrame = now;
@@ -1100,7 +1451,7 @@ const gwDescs = zh
       s2World.style.transform = `translate3d(${-s2CamX.toFixed(2)}px, 0, 0)`;
 
       const rect = wrap.getBoundingClientRect();
-      if (rect.width < 10) return;
+      if (!syncCanvasSize(canvas, ctx, worldW, s2World.offsetHeight)) return;
       ctx.clearRect(0, 0, worldW, s2World.offsetHeight);
 
       // Smooth ease-in-out orb progress within the current 2.15s beat
@@ -1161,15 +1512,16 @@ const gwDescs = zh
       const dt = Math.min(64, Math.max(1, now - s1LastFrame));
       s1LastFrame = now;
 
-      const totalCycle = 3 * S1_ACT_MS;
+      const totalCycle = S1_ACT_COUNT * S1_ACT_MS;
       const elapsed = (now - s1StartTime) % totalCycle;
-      const autoAct = Math.min(2, Math.floor(elapsed / S1_ACT_MS));
-      const actIdx = s1PinnedAct !== null ? s1PinnedAct : reduced ? 2 : autoAct;
-      const actProgress = s1PinnedAct !== null ? 0.55 : (elapsed % S1_ACT_MS) / S1_ACT_MS;
+      const autoAct = Math.min(S1_ACT_COUNT - 1, Math.floor(elapsed / S1_ACT_MS));
+      const actIdx = s1PinnedAct !== null ? s1PinnedAct : reduced ? 3 : autoAct;
+      const actProgress = s1PinnedAct !== null ? 0.68 : (elapsed % S1_ACT_MS) / S1_ACT_MS;
 
       if (s1AppliedAct !== actIdx) {
         s1AppliedAct = actIdx;
         s1ClickedInAct = false;
+        s1Stage.setAttribute('data-active-act', String(actIdx));
         s1Acts.forEach((el, idx) => {
           el.classList.toggle('is-active', idx === actIdx);
         });
@@ -1178,29 +1530,39 @@ const gwDescs = zh
         });
       }
 
-      if (s1Cursor) {
+      // Stream code lines briskly during Act 2 (TSX Editor)
+      if (actIdx === 2 && s1CodeLines.length) {
+        const visibleLines = s1PinnedAct !== null || reduced ? s1CodeLines.length : Math.min(s1CodeLines.length, Math.floor(actProgress * 14) + 2);
+        s1CodeLines.forEach((line, idx) => {
+          line.classList.toggle('is-typed', idx < visibleLines);
+        });
+      }
+
+      const hostBox = s1Viewport ?? s1Stage;
+      if (s1Cursor && hostBox) {
         if (reduced) {
           s1Cursor.style.opacity = '0';
           return;
         }
         s1Cursor.style.opacity = '1';
-        const stageRect = s1Stage.getBoundingClientRect();
-        const targetEl = s1Stage.querySelector<HTMLElement>(`[data-s1-target="${actIdx}"]`);
+        const stageRect = hostBox.getBoundingClientRect();
+        const targetEl = hostBox.querySelector<HTMLElement>(`[data-s1-target="${actIdx}"]`);
 
         let tx = stageRect.width * 0.55;
         let ty = stageRect.height * 0.55;
         if (targetEl && stageRect.width > 20) {
           const r = targetEl.getBoundingClientRect();
-          tx = r.left - stageRect.left + r.width * 0.58;
+          tx = r.left - stageRect.left + r.width * 0.56;
           ty = r.top - stageRect.top + r.height * 0.58;
         }
 
-        const alpha = 1 - Math.exp(-dt * 0.0055);
+        // Fast, snappy cursor glide (2.5x more responsive than before)
+        const alpha = 1 - Math.exp(-dt * 0.014);
         s1CurX += (tx - s1CurX) * alpha;
         s1CurY += (ty - s1CurY) * alpha;
 
-        // Trigger a gentle click ripple around 62% through each act
-        const clicking = s1PinnedAct === null && actProgress > 0.62 && actProgress < 0.76;
+        // Trigger crisp click ripple around 64% through each act
+        const clicking = s1PinnedAct === null && actProgress > 0.64 && actProgress < 0.82;
         if (clicking && !s1ClickedInAct && s1Ripple) {
           s1ClickedInAct = true;
           s1Ripple.classList.remove('pop');
@@ -1216,21 +1578,23 @@ const gwDescs = zh
       }
     };
 
+    let setupRaf = 0;
     const refreshActiveCanvas = () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(setupRaf);
       if (currentScene === 0 && GW_WIRES[currentGwMode]) {
         const { wrap, canvas, ctx } = getGwSurface(currentGwMode);
-        requestAnimationFrame(() => {
+        setupRaf = requestAnimationFrame(() => {
           resizeSurface(wrap, canvas, ctx);
           tick(performance.now());
         });
       } else if (currentScene === 1) {
-        requestAnimationFrame(() => {
+        setupRaf = requestAnimationFrame(() => {
           tick(performance.now());
         });
       } else if (currentScene === 2) {
         const { wrap, canvas, ctx } = getS2Surface();
-        requestAnimationFrame(() => {
+        setupRaf = requestAnimationFrame(() => {
           resizeSurface(wrap, canvas, ctx);
           tick(performance.now());
         });
@@ -1317,9 +1681,14 @@ const gwDescs = zh
         s1AppliedAct = -1;
         updateScene1Demo(performance.now());
       });
+      btn.addEventListener('pointerenter', () => {
+        s1PinnedAct = idx;
+        s1AppliedAct = -1;
+        updateScene1Demo(performance.now());
+      });
     });
 
-    s1Stage?.addEventListener('pointerleave', () => {
+    root.querySelector('.s1-demo-shell')?.addEventListener('pointerleave', () => {
       if (s1PinnedAct !== null) {
         s1StartTime = performance.now() - s1PinnedAct * S1_ACT_MS;
         s1PinnedAct = null;
@@ -1361,6 +1730,7 @@ const gwDescs = zh
 
     const ro = new ResizeObserver(() => refreshActiveCanvas());
     ro.observe(root);
+    gwPanels.forEach((p) => ro.observe(p));
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -1697,6 +2067,7 @@ const gwDescs = zh
   .v-dot.deepseek { background: #dbeafe; color: #1d4ed8; }
   .v-dot.gemini { background: #e0f2fe; color: #0284c7; }
   .v-dot.openai { background: #e0f2fe; color: #0369a1; }
+  .v-dot.qwen { background: #ede9fe; color: #6d28d9; }
 
   .model-row small {
     display: block;
@@ -1732,6 +2103,7 @@ const gwDescs = zh
 
   .p-l { left: -4px; top: 50%; transform: translateY(-50%); }
   .p-r { right: -4px; top: 50%; transform: translateY(-50%); }
+  .p-t { left: 50%; top: -4px; transform: translateX(-50%); }
 
   .af-b-ports {
     position: absolute;
@@ -1750,47 +2122,139 @@ const gwDescs = zh
 
   .af-b-ports .af-port { position: static; }
 
-  /* MODE 0 layout */
+  /* Concentric bottom tool handles on LLM: rightmost -> Row 0, leftmost -> Row 3 (zero wire crossing!) */
+  .sr-bottom-ports {
+    position: absolute;
+    left: 9%;
+    right: 56%;
+    bottom: -4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .sr-bottom-ports .af-port {
+    position: static;
+  }
+
+  /* MODE 0: Authentic 1flowbase Canvas (Start -> LLM -> Answer + 4 Stacked [Branch -> Tool Result] Chains) */
+  .sr-canvas {
+    min-height: 352px;
+    padding: 13px 16px 14px;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .sr-top-chain {
+    display: grid;
+    grid-template-columns: 0.62fr 1.12fr 0.96fr;
+    gap: 24px;
+    align-items: start;
+    max-width: 96%;
+  }
+
+  .sr-stage-node,
+  .sr-main-llm,
+  .sr-branch-llm,
+  .sr-branch-tr {
+    transition:
+      border-color 0.16s ease,
+      box-shadow 0.16s ease,
+      background-color 0.16s ease,
+      transform 0.16s ease;
+  }
+
+  .sr-main-llm.is-routing {
+    border-color: #1677ff;
+    box-shadow:
+      0 0 0 2.5px rgb(22 119 255 / 14%),
+      0 6px 16px rgb(22 119 255 / 9%);
+  }
+
+  .sr-main-llm.is-receiving {
+    border-color: #10b981;
+    box-shadow:
+      0 0 0 2.5px rgb(16 185 129 / 16%),
+      0 6px 16px rgb(5 150 105 / 10%);
+  }
+
+  .sr-stage-node.is-answering {
+    border-color: #10b981;
+    background: #f3fcf8;
+    box-shadow:
+      0 0 0 2.5px rgb(16 185 129 / 16%),
+      0 6px 16px rgb(5 150 105 / 10%);
+  }
+
+  .sr-tool-stack {
+    margin-left: 44%;
+    display: grid;
+    gap: 9px;
+  }
+
+  .sr-tool-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: 24px;
+    align-items: center;
+  }
+
+  .sr-tool-row .af-node.compact .af-hd {
+    padding: 4px 8px;
+  }
+
+  .sr-tool-row .af-node.compact .af-bd {
+    padding: 4.5px 8px;
+  }
+
+  .sr-loop-chip {
+    margin-left: auto;
+    font-style: normal;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 8px;
+    font-weight: 740;
+    line-height: 1.5;
+    opacity: 0;
+    transform: scale(0.92);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .sr-branch-llm.is-looping .sr-loop-chip {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .sr-branch-llm.is-calling {
+    border-color: #1677ff;
+    transform: translateX(2px);
+    box-shadow:
+      0 0 0 2.5px rgb(22 119 255 / 14%),
+      0 6px 14px rgb(22 119 255 / 10%);
+  }
+
+  .sr-branch-tr.is-producing {
+    border-color: #10b981;
+    background: #f4fdf9;
+    box-shadow:
+      0 0 0 2.5px rgb(16 185 129 / 16%),
+      0 6px 14px rgb(5 150 105 / 10%);
+  }
+
+  .sr-branch-llm.is-done,
+  .sr-branch-tr.is-done {
+    border-color: #6ee7b7;
+    background: #f6fef9;
+  }
+
+  /* MODE 1 shared top chain */
   .af-top-chain {
     display: grid;
     grid-template-columns: 0.68fr 1.12fr 0.96fr;
     gap: 20px;
     align-items: start;
-  }
-
-  .sr-branches {
-    margin-left: 29%;
-    display: grid;
-    gap: 8px;
-  }
-
-  .sr-branch-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 18px;
-    align-items: center;
-  }
-
-  .sr-branch-row.hit {
-    padding: 13px 8px 7px;
-    border-radius: 10px;
-    border: 1px dashed #34d399;
-    background: rgb(236 253 245 / 55%);
-  }
-
-  .sr-mode-tag {
-    position: absolute;
-    top: -8px;
-    left: 10px;
-    padding: 0 7px;
-    border-radius: 999px;
-    background: #d1fae5;
-    border: 1px solid #6ee7b7;
-    font-size: 9px;
-    font-weight: 740;
-    color: #065f46;
-    white-space: nowrap;
   }
 
   /* MODE 1: Fusion layout (matching red box in fusion-workflow-canvas.png) */
@@ -2153,10 +2617,7 @@ const gwDescs = zh
   }
 
   /* =====================================================================
-     SCENE 1: 3-Act Authentic UI Operation Animation (Full-Width, Zero Crowding)
-     Act 0: 主数据源 (095705519.png)
-     Act 1: TSX 编辑器 + UI 模式 (5155c1d0...png)
-     Act 2: 企业 Wiki 知识库 (6bc0a7...jpeg)
+     SCENE 1: 4-Act Custom Page Animation (Opaque Zero-Ghosting + Persistent App Shell)
      ===================================================================== */
   .s1-demo-shell {
     min-height: 438px;
@@ -2172,29 +2633,147 @@ const gwDescs = zh
   .s1-stage {
     position: relative;
     flex: 1;
-    min-height: 348px;
+    min-height: 356px;
     border-radius: 13px;
-    border: 1px solid #ddece6;
-    background: #f6fbf9;
+    border: 1px solid #d8ebe3;
+    background: #ffffff;
     overflow: hidden;
-  }
-
-  .s1-act {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transform: translateY(6px);
-    pointer-events: none;
-    transition: opacity 0.5s ease, transform 0.5s ease;
     display: flex;
     flex-direction: column;
   }
 
-  .s1-act.is-active {
+  /* Persistent Inner 1flowbase Frontstage Topbar */
+  .s1-appbar {
+    height: 34px;
+    padding: 0 12px;
+    background: #f8fcfa;
+    border-bottom: 1px solid #e3efe9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10.5px;
+    flex-shrink: 0;
+  }
+
+  .s1-app-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .s1-new-menu-tab {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 740;
+    color: #047857;
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    opacity: 0;
+    transform: translateY(-3px) scale(0.95);
+    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Show the newly added custom menu tab in Acts 1, 2, 3 */
+  .s1-stage[data-active-act='1'] .s1-new-menu-tab,
+  .s1-stage[data-active-act='2'] .s1-new-menu-tab,
+  .s1-stage[data-active-act='3'] .s1-new-menu-tab {
     opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-    z-index: 2;
+    transform: translateY(0) scale(1);
+  }
+
+  .s1-stage[data-active-act='3'] .s1-new-menu-tab {
+    background: #059669;
+    border-color: #059669;
+    color: #ffffff;
+  }
+
+  .s1-app-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .s1-add-menu-btn {
+    padding: 2px 8px;
+    border-radius: 5px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-size: 9.5px;
+    font-weight: 680;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .s1-stage[data-active-act='1'] .s1-add-menu-btn {
+    border-color: #3b82f6;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .s1-ui-toggle {
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-size: 9.5px;
+    font-weight: 800;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+
+  /* Highlight UI design mode toggle in Acts 1 & 2 (exact match to FrontstageDesignModeAction.tsx) */
+  .s1-stage[data-active-act='1'] .s1-ui-toggle,
+  .s1-stage[data-active-act='2'] .s1-ui-toggle {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 0 0 2px rgb(37 99 235 / 18%);
+  }
+
+  .s1-ai-pill {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 9.5px;
+    font-weight: 740;
+  }
+
+  .s1-viewport {
+    position: relative;
+    flex: 1;
+    background: #ffffff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Strict display:none when inactive -> ZERO crossfade bleed / ghosting! */
+  .s1-act {
+    display: none;
+    flex: 1;
+    background: #ffffff;
+    flex-direction: column;
+  }
+
+  .s1-act.is-active {
+    display: flex;
+    animation: s1-panel-enter 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes s1-panel-enter {
+    from {
+      opacity: 0.88;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   /* Smooth Animated Pointer + Click Ripple */
@@ -2202,7 +2781,7 @@ const gwDescs = zh
     position: absolute;
     left: 0;
     top: 0;
-    z-index: 15;
+    z-index: 20;
     pointer-events: none;
     will-change: transform;
     filter: drop-shadow(0 4px 8px rgb(15 23 42 / 22%));
@@ -2221,7 +2800,7 @@ const gwDescs = zh
   }
 
   .s1-ripple.pop {
-    animation: s1-click-ring 0.65s ease-out forwards;
+    animation: s1-click-ring 0.52s ease-out forwards;
   }
 
   @keyframes s1-click-ring {
@@ -2229,25 +2808,15 @@ const gwDescs = zh
     100% { opacity: 0; transform: scale(1.75); }
   }
 
-  /* ACT 0: 主数据源 · 动态物理表 (matching image-20261115095705519.png) */
+  /* ACT 0: 主数据源物理表 + 热发布工作流 API */
   .ds-screen {
     flex: 1;
-    padding: 15px 18px;
+    padding: 12px 15px;
     background: #f6fbf9;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
-  }
-
-  .ds-crumb {
-    font-size: 11px;
-    color: #059669;
-  }
-
-  .ds-crumb b {
-    color: #0f172a;
-    font-weight: 640;
+    gap: 8px;
   }
 
   .ds-toolbar {
@@ -2263,39 +2832,34 @@ const gwDescs = zh
     gap: 8px;
   }
 
-  .ds-back {
-    font-size: 13px;
-    color: #475569;
-  }
-
-  .ds-title-row strong {
-    font-size: 15px;
+  .ds-crumb-inline {
+    font-size: 12.5px;
     font-weight: 800;
     color: #0f172a;
   }
 
   .ds-ready {
-    padding: 2px 8px;
+    padding: 2px 7px;
     border-radius: 999px;
     background: #dcfce7;
     color: #15803d;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 720;
   }
 
   .ds-actions-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
   .ds-new-btn {
-    padding: 5px 12px;
+    padding: 4px 10px;
     border-radius: 999px;
     background: #dcfce7;
     border: 1px solid #86efac;
     color: #047857;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 720;
   }
 
@@ -2303,24 +2867,24 @@ const gwDescs = zh
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 5px 3px 10px;
+    padding: 2.5px 5px 2.5px 9px;
     border-radius: 999px;
     background: #10b981;
     color: #ffffff;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
   }
 
   .ds-open-toggle i {
-    width: 13px;
-    height: 13px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     background: #ffffff;
     display: inline-block;
   }
 
   .ds-table {
-    border-radius: 11px;
+    border-radius: 10px;
     border: 1px solid #dfeee8;
     background: #ffffff;
     overflow: hidden;
@@ -2329,23 +2893,23 @@ const gwDescs = zh
   .ds-thead,
   .ds-trow {
     display: grid;
-    grid-template-columns: 22px minmax(0, 1.5fr) 0.72fr 0.88fr 48px 54px;
+    grid-template-columns: 18px minmax(0, 1.55fr) 0.78fr 0.86fr 40px;
     align-items: center;
-    gap: 10px;
-    padding: 9px 14px;
+    gap: 9px;
+    padding: 7px 12px;
   }
 
   .ds-thead {
     background: #fafdfc;
     border-bottom: 1px solid #edf4f1;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 680;
     color: #64748b;
   }
 
   .ds-trow {
     border-bottom: 1px solid #f1f6f4;
-    font-size: 11px;
+    font-size: 10.5px;
   }
 
   .ds-trow:last-child {
@@ -2353,24 +2917,24 @@ const gwDescs = zh
   }
 
   .ds-trow.selected {
-    background: #ccf3e2;
+    background: #daf7ea;
   }
 
   .ds-radio {
-    width: 13px;
-    height: 13px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     border: 1.5px solid #cbd5e1;
     background: #ffffff;
   }
 
   .ds-radio.on {
-    border: 4px solid #059669;
+    border: 3.5px solid #059669;
   }
 
   .ds-model-cell strong {
     display: block;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 740;
     color: #0f172a;
     white-space: nowrap;
@@ -2380,63 +2944,251 @@ const gwDescs = zh
 
   .ds-model-cell code {
     display: inline-block;
-    margin-top: 2px;
-    padding: 1px 6px;
+    margin-top: 1px;
+    padding: 0.5px 5px;
     border-radius: 4px;
-    background: rgb(255 255 255 / 72%);
+    background: rgb(255 255 255 / 78%);
     border: 1px solid rgb(15 23 42 / 8%);
-    font: 500 9.5px/1.25 var(--font-mono);
+    font: 500 9px/1.25 var(--font-mono);
     color: #475569;
   }
 
   .ds-type {
-    font-size: 10.5px;
+    font-size: 10px;
     color: #475569;
     white-space: nowrap;
   }
 
   .ds-api-pill {
     justify-self: start;
-    padding: 3px 9px;
+    padding: 2.5px 8px;
     border-radius: 999px;
     background: #e2f8ed;
     border: 1px solid #a7f3d0;
     color: #047857;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 720;
     white-space: nowrap;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
 
   .ds-api-pill.is-clicked {
-    transform: scale(0.95);
+    transform: scale(0.94);
     box-shadow: 0 0 0 3px rgb(16 185 129 / 25%);
   }
 
   .ds-cnt {
-    font-size: 11px;
+    font-size: 10.5px;
     color: #0f172a;
   }
 
-  .ds-edit {
-    font-size: 10.5px;
-    color: #059669;
-    font-weight: 680;
+  .ds-hot-api-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #d5ebe2;
+    font-size: 10px;
+    color: #475569;
+  }
+
+  .method-tag {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font: 700 9px/1.3 var(--font-mono);
+  }
+
+  .ds-hot-api-bar code {
+    font: 600 10px/1.2 var(--font-mono);
+    color: #0f172a;
+  }
+
+  /* ACT 1: UI 设计模式 -> + 添加菜单下拉 & 空白自定义页面创建区块 */
+  .s1-design-canvas {
+    position: relative;
+    flex: 1;
+    padding: 10px 12px;
+    background: #f5f9ff;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s1-menu-pop {
+    position: absolute;
+    top: 4px;
+    right: 46px;
+    z-index: 6;
+    padding: 4px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 10px 24px rgb(15 23 42 / 12%);
+    display: grid;
+    gap: 2px;
+    font-size: 9.5px;
+  }
+
+  .smp-item {
+    padding: 4px 8px;
+    border-radius: 5px;
+    color: #475569;
     white-space: nowrap;
   }
 
-  /* ACT 1: TSX 编辑器 + UI 模式画布 (matching 5155c1d0...png) */
+  .smp-item.active {
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 720;
+  }
+
+  .smp-item b {
+    margin-left: 4px;
+    color: #059669;
+  }
+
+  .s1-design-split {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 152px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .s1-page-tree {
+    padding: 9px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #dbe6f5;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .spt-hd {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 760;
+    color: #1e293b;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .spt-hd span {
+    color: #2563eb;
+    font-weight: 800;
+  }
+
+  .spt-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 7px;
+    border-radius: 6px;
+    font-size: 9.8px;
+    color: #475569;
+    white-space: nowrap;
+  }
+
+  .spt-item.active {
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 720;
+    border: 1px dashed #93c5fd;
+  }
+
+  .spt-item em {
+    font-style: normal;
+    font-size: 8.5px;
+    color: #60a5fa;
+  }
+
+  .spt-add {
+    margin-top: auto;
+    padding: 4px 7px;
+    border-radius: 6px;
+    border: 1px dashed #bfdbfe;
+    color: #2563eb;
+    font-size: 9.5px;
+    font-weight: 680;
+    text-align: center;
+  }
+
+  .s1-empty-block-zone {
+    position: relative;
+    border-radius: 10px;
+    border: 1.5px dashed #3b82f6;
+    background: rgb(255 255 255 / 92%);
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .sebz-inner {
+    max-width: 310px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .sebz-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 9.5px;
+    font-weight: 740;
+  }
+
+  .sebz-inner strong {
+    font-size: 11.5px;
+    font-weight: 760;
+    color: #0f172a;
+    line-height: 1.4;
+  }
+
+  .sebz-inner p {
+    margin: 0;
+    font-size: 10px;
+    color: #64748b;
+    line-height: 1.45;
+  }
+
+  .s1-create-block-cta {
+    margin-top: 4px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 740;
+    box-shadow: 0 6px 16px rgb(37 99 235 / 22%);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  }
+
+  .s1-create-block-cta.is-clicked {
+    transform: scale(0.93);
+    background: #1d4ed8;
+    box-shadow: 0 0 0 4px rgb(37 99 235 / 26%);
+  }
+
+  /* ACT 2: TSX 编辑器流式编码 + UI 模式画布 */
   .ui-mode-backdrop {
     position: relative;
     flex: 1;
-    margin: 10px;
-    border-radius: 11px;
+    margin: 9px 11px;
+    border-radius: 10px;
     border: 1.5px solid #60a5fa;
-    background: #f8fbff;
-    padding: 14px 16px 12px;
+    background: #f6faff;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
   }
 
   .ui-block-handle {
@@ -2452,10 +3204,10 @@ const gwDescs = zh
   }
 
   .tsx-modal-replica {
-    border-radius: 11px;
+    border-radius: 10px;
     border: 1px solid #dce6f0;
     background: #ffffff;
-    box-shadow: 0 16px 38px rgb(15 23 42 / 10%);
+    box-shadow: 0 14px 32px rgb(15 23 42 / 9%);
     overflow: hidden;
   }
 
@@ -2463,32 +3215,33 @@ const gwDescs = zh
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 14px;
+    padding: 7px 12px;
     border-bottom: 1px solid #edf2f7;
   }
 
   .tm-title strong {
-    font-size: 12px;
+    font-size: 11.5px;
     color: #0f172a;
   }
 
   .tm-title span {
     margin-left: 6px;
-    font-size: 10.5px;
-    color: #94a3b8;
+    font-size: 10px;
+    color: #059669;
+    font-weight: 640;
   }
 
   .tm-btns {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
 
   .tm-btns span {
-    padding: 3px 9px;
+    padding: 2.5px 8px;
     border-radius: 6px;
     border: 1px solid #e2e8f0;
-    font-size: 10.5px;
+    font-size: 10px;
     color: #334155;
   }
 
@@ -2498,55 +3251,75 @@ const gwDescs = zh
   }
 
   .tm-run-btn {
-    padding: 3px 11px;
+    padding: 2.5px 10px;
     border-radius: 6px;
     background: #dcfce7;
     border: 1px solid #86efac;
     color: #15803d;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 760;
     transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
   }
 
   .tm-run-btn.is-clicked {
-    transform: scale(0.93);
+    transform: scale(0.92);
     background: #bbf7d0;
-    box-shadow: 0 0 0 4px rgb(16 185 129 / 25%);
+    box-shadow: 0 0 0 4px rgb(16 185 129 / 28%);
   }
 
   .tm-file-bar {
-    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 12px;
     background: #fafcfe;
     border-bottom: 1px solid #f1f5f9;
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 10px;
+    font-weight: 660;
     color: #334155;
+  }
+
+  .tm-file-bar code {
+    font: 500 9.5px/1.2 var(--font-mono);
+    color: #059669;
   }
 
   .tm-body {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) 28px;
+    grid-template-columns: 26px minmax(0, 1fr) 26px;
     align-items: stretch;
   }
 
   .tm-lines {
-    padding: 10px 0;
+    padding: 8px 0;
     background: #fcfdfe;
     border-right: 1px solid #f1f5f9;
     display: flex;
     flex-direction: column;
     align-items: center;
-    font: 500 10.5px/1.64 var(--font-mono);
+    font: 500 10px/1.62 var(--font-mono);
     color: #94a3b8;
   }
 
   .tm-code {
     margin: 0;
-    padding: 10px 14px;
+    padding: 8px 12px;
     background: #ffffff;
-    font: 11px/1.64 var(--font-mono);
+    font: 10.5px/1.62 var(--font-mono);
     color: #1e293b;
     overflow: hidden;
+  }
+
+  .tm-cline {
+    white-space: pre;
+    opacity: 0.18;
+    transform: translateX(-3px);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+
+  .tm-cline.is-typed {
+    opacity: 1;
+    transform: translateX(0);
   }
 
   .tm-code .kw { color: #7c3aed; font-weight: 600; }
@@ -2561,8 +3334,8 @@ const gwDescs = zh
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    font-size: 10px;
+    gap: 7px;
+    font-size: 9.5px;
     color: #94a3b8;
   }
 
@@ -2574,199 +3347,188 @@ const gwDescs = zh
     font-weight: 700;
   }
 
-  .ui-create-block-btn {
-    align-self: flex-start;
-    margin-top: 8px;
-    padding: 3px 10px;
-    border-radius: 6px;
-    background: #ffffff;
-    border: 1px solid #bfdbfe;
-    color: #2563eb;
-    font-size: 10px;
-    font-weight: 680;
-  }
-
-  /* ACT 2: Full-Width Rendered 企业 Wiki 知识库 (matching 6bc0a7...jpeg) */
-  .wiki-full-replica {
-    flex: 1;
-    padding: 12px 15px;
-    background: #ffffff;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-
-  .wf-top-tag {
-    align-self: flex-start;
-    padding: 2px 9px;
-    border-radius: 6px;
-    background: #eff6ff;
-    color: #2563eb;
-    font-size: 10px;
-    font-weight: 700;
-  }
-
-  .wf-split {
+  /* ACT 3: 实时编译渲染后的企业自定义业务页面 */
+  .s1-live-app {
     flex: 1;
     display: grid;
-    grid-template-columns: 188px minmax(0, 1fr);
-    border-radius: 10px;
-    border: 1px solid #e6efec;
-    overflow: hidden;
+    grid-template-columns: 142px minmax(0, 1fr);
+    background: #ffffff;
   }
 
-  .wf-tree-pane {
-    padding: 10px;
+  .sla-sidebar {
+    padding: 10px 8px;
     background: #fbfdfc;
-    border-right: 1px solid #edf4f1;
+    border-right: 1px solid #e6efec;
     display: flex;
     flex-direction: column;
     gap: 4px;
   }
 
-  .wf-search-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 5px;
-  }
-
-  .wf-search {
-    flex: 1;
-    padding: 4px 7px;
+  .sla-nav {
+    padding: 6px 8px;
     border-radius: 6px;
-    border: 1px solid #e2ece8;
-    background: #ffffff;
-    font-size: 9.5px;
-    color: #94a3b8;
+    font-size: 10px;
+    color: #475569;
     white-space: nowrap;
   }
 
-  .wf-new {
-    padding: 4px 8px;
+  .sla-nav.active {
+    background: #e3f8ef;
+    color: #065f46;
+    font-weight: 740;
+  }
+
+  .sla-main {
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sla-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sla-top .sla-hd-title {
+    display: block;
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 820;
+    color: #0f172a;
+  }
+
+  .sla-top small {
+    display: block;
+    margin-top: 2px;
+    font-size: 9.5px;
+    color: #64748b;
+  }
+
+  .sla-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sla-btn-ghost {
+    padding: 3.5px 8px;
+    border-radius: 6px;
+    border: 1px solid #d5e4de;
+    font-size: 9.5px;
+    font-weight: 680;
+    color: #334155;
+    white-space: nowrap;
+  }
+
+  .sla-btn-primary {
+    padding: 3.5px 9px;
     border-radius: 6px;
     background: #059669;
     color: #ffffff;
     font-size: 9.5px;
-    font-weight: 720;
-    white-space: nowrap;
-  }
-
-  .wf-group {
-    margin-top: 3px;
-    font-size: 10.5px;
     font-weight: 740;
-    color: #1e293b;
+    white-space: nowrap;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
 
-  .wf-doc {
-    padding: 5px 8px;
-    border-radius: 6px;
+  .sla-btn-primary.is-clicked {
+    transform: scale(0.93);
+    box-shadow: 0 0 0 4px rgb(16 185 129 / 26%);
+  }
+
+  .sla-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sla-kpi {
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: #f6fbf9;
+    border: 1px solid #dfeee8;
+  }
+
+  .sla-kpi small {
+    display: block;
+    font-size: 9px;
+    color: #64748b;
+  }
+
+  .sla-kpi strong {
+    display: block;
+    margin: 2px 0 1px;
+    font-size: 14px;
+    font-weight: 840;
+    color: #08231c;
+  }
+
+  .sla-kpi em {
+    font-style: normal;
+    font-size: 8.5px;
+    color: #059669;
+    font-weight: 660;
+  }
+
+  .sla-rows {
+    display: grid;
+    gap: 5px;
+  }
+
+  .sla-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    border: 1px solid #e6efec;
+    background: #ffffff;
     font-size: 10px;
-    color: #475569;
+  }
+
+  .sla-row strong {
+    color: #0f172a;
+    font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .wf-doc.active {
-    background: #e3f8ef;
-    color: #065f46;
-    font-weight: 700;
-  }
-
-  .wf-reader-pane {
-    padding: 12px 16px;
-    background: #ffffff;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 7px;
-  }
-
-  .wf-reader-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .wf-reader-top small {
-    font-size: 10px;
-    color: #64748b;
-  }
-
-  .wf-reader-btns {
-    display: flex;
-    gap: 6px;
-  }
-
-  .btn-edit {
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: #059669;
-    color: #ffffff;
-    font-size: 10px;
-    font-weight: 700;
-  }
-
-  .btn-del {
-    padding: 3px 9px;
-    border-radius: 6px;
-    border: 1px solid #fca5a5;
-    color: #ef4444;
-    font-size: 10px;
-  }
-
-  .wf-reader-pane h4 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 820;
-    color: #0f172a;
-  }
-
-  .wf-chips {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-  }
-
-  .wf-chips span {
-    padding: 1px 7px;
+  .sla-row code {
+    padding: 1px 5px;
     border-radius: 4px;
-    background: #e6f8f0;
-    color: #059669;
-    font-size: 9.5px;
-    font-weight: 680;
-  }
-
-  .wf-quote {
-    padding: 6px 10px;
-    border-left: 3px solid #cbd5e1;
-    background: #f8fafc;
-    font-size: 10.5px;
-    line-height: 1.5;
+    background: #f1f5f9;
     color: #475569;
+    font: 500 9px/1.2 var(--font-mono);
   }
 
-  .wf-env-box {
-    padding: 8px 10px;
-    border-radius: 7px;
-    background: #f8fafc;
-    border: 1px solid #edf2f7;
-    display: grid;
-    gap: 3px;
+  .sla-tag {
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 720;
+    white-space: nowrap;
   }
 
-  .wf-env-box code {
-    font: 500 10px/1.4 var(--font-mono);
-    color: #334155;
+  .sla-tag.ok {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .sla-tag.blue {
+    background: #dbeafe;
+    color: #1d4ed8;
   }
 
   .s1-stepper-bar {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
   }
 
   .ui-pill {
@@ -3142,6 +3904,10 @@ const gwDescs = zh
     transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
   }
 
+  .s2-step-btn:focus:not(:focus-visible) {
+    outline: none;
+  }
+
   .s2-step-btn:hover {
     border-color: #a7f3d0;
   }
@@ -3176,17 +3942,30 @@ const gwDescs = zh
 
   @media (max-width: 820px) {
     .af-top-chain,
+    .sr-top-chain,
     .fusion-box-replica,
     .dispatch-5col,
     .pp-policy-bar,
-    .wf-split,
-    .s1-stepper-bar {
+    .s1-design-split,
+    .s1-live-app,
+    .sla-kpis {
       grid-template-columns: minmax(0, 1fr);
     }
-    .sr-branches,
+    .sr-top-chain {
+      gap: 14px;
+      max-width: 100%;
+    }
+    .sr-tool-stack {
+      margin-left: 0;
+    }
+    .sr-tool-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
     .fusion-box-replica {
       margin-left: 0;
     }
+    .s1-stepper-bar,
     .s2-stepper-bar {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

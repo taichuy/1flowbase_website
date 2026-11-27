@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { type Locale, localePath } from '../config';
+import { SITE, type Locale, localePath } from '../config';
 import { blogTopics, topicOrder } from '../data/blog';
 import { formatPostDate, readingMinutes } from '../lib/blog';
 import Icon from './RuntimeIcon.astro';
@@ -8,13 +8,19 @@ import '../styles/blog.css';
 
 interface Props { lang: Locale; posts: CollectionEntry<'blog'>[]; }
 const { lang, posts } = Astro.props;
+const homeAnchor = SITE.homeAnchor[lang];
 const copy = lang === 'zh'
-  ? { eyebrow: '1flowbase 博客', title: '从一个真实问题开始构建。', description: '面向 AI 应用团队的实践指南：评估网关、组合模型、排查运行。每篇文章都给出适用边界和可继续验证的下一步。', paths: '你想先解决什么问题？', read: '阅读文章', empty: '文章正在准备中。', feed: '通过 RSS 订阅', count: '篇文章', minutes: '分钟阅读', docs: '查看全部文档' }
-  : { eyebrow: '1flowbase Blog', title: 'Start with a real problem.', description: 'Practical guides for AI application teams: evaluate a gateway, compose models, and investigate a run. Each article includes its limits and a concrete next step to test.', paths: 'What are you working on?', read: 'Read article', empty: 'Articles are being prepared.', feed: 'Subscribe via RSS', count: 'articles', minutes: 'min read', docs: 'Browse all documentation' };
+  ? { eyebrow: '1flowbase 工程博客', title: '企业 AI 工程博客：网关、工作流与 Agent 实践', description: '1flowbase 企业 AI 工程博客面向企业研发与 FDE 团队，分享自托管 AI 网关评估、虚拟模型工作流编排与真实轨迹复盘指南。', paths: '你想先解决什么问题？', read: '阅读文章', empty: '文章正在准备中。', feed: '通过 RSS 订阅', count: '篇文章', minutes: '分钟阅读', docs: '查看全部文档' }
+  : { eyebrow: '1flowbase Engineering Blog', title: 'Enterprise AI Engineering Blog', description: 'The 1flowbase Enterprise AI Engineering Blog shares practical guides for AI teams and FDEs on evaluating self-hosted gateways, composing virtual models, and auditing Agent runs.', paths: 'What are you working on?', read: 'Read article', empty: 'Articles are being prepared.', feed: 'Subscribe via RSS', count: 'articles', minutes: 'min read', docs: 'Browse all documentation' };
 const topics = topicOrder.filter(topic => posts.some(post => post.data.topic === topic));
 ---
 <section class="dark-panel blog-hero">
   <div class="site-container relative z-10">
+    <nav aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'} class="mb-4 flex flex-wrap items-center gap-2 text-xs font-bold text-white/70">
+      <a class="text-emerald hover:underline" href={localePath(lang)} title={homeAnchor}>{homeAnchor}</a>
+      <span aria-hidden="true">/</span>
+      <span>{lang === 'zh' ? '博客' : 'Blog'}</span>
+    </nav>
     <span class="eyebrow">{copy.eyebrow}</span>
     <h1>{copy.title}</h1>
     <p>{copy.description}</p>

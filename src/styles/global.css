@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', sans-serif;
   --font-mono: 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
   --color-ink: #08231c;
   --color-muted: #526a63;
@@ -70,9 +70,9 @@ summary:focus-visible {
 }
 
 .docs-page-title {
-  font-weight: 750;
-  letter-spacing: -0.052em;
-  line-height: 1.04;
+  font-weight: 740;
+  letter-spacing: -0.028em;
+  line-height: 1.18;
   text-wrap: balance;
 }
 
@@ -108,42 +108,51 @@ summary:focus-visible {
 }
 
 .section-shell {
-  padding-block: clamp(4.5rem, 9vw, 8rem);
+  padding-block: clamp(3.75rem, 6.5vw, 5.5rem);
 }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #087b58;
+  color: #059669;
   font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
+  font-weight: 720;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .eyebrow::before {
   content: '';
-  width: 1.75rem;
+  width: 1.5rem;
   height: 1px;
   background: currentColor;
 }
 
 .section-title {
   max-width: 780px;
-  margin: 1rem 0 0;
-  font-size: clamp(2rem, 4.6vw, 4rem);
-  font-weight: 750;
-  letter-spacing: -0.055em;
-  line-height: 1.02;
+  margin: 0.75rem 0 0;
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 1.22;
 }
 
 .section-copy {
-  max-width: 690px;
-  margin: 1.25rem 0 0;
-  color: #526a63;
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
-  line-height: 1.75;
+  max-width: 680px;
+  margin: 0.85rem 0 0;
+  color: #506b63;
+  font-size: clamp(0.95rem, 1.15vw, 1.02rem);
+  line-height: 1.78;
+}
+
+:lang(zh-CN) h1,
+:lang(zh-CN) h2,
+:lang(zh-CN) h3,
+:lang(zh-CN) .section-title,
+:lang(zh-CN) .docs-page-title {
+  letter-spacing: -0.01em;
+  line-height: 1.28;
 }
 
 .glass-card {

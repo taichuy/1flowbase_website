@@ -1,5 +1,13 @@
 export const SITE = {
   name: '1flowbase',
+  homeKeyword: {
+    en: 'Enterprise AI Platform',
+    zh: '企业 AI 应用底座',
+  },
+  homeAnchor: {
+    en: '1flowbase Enterprise AI Platform',
+    zh: '1flowbase 企业 AI 应用底座',
+  },
   repository: 'https://github.com/taichuy/1flowbase',
   websiteRepository: 'https://github.com/taichuy/1flowbase_website',
   websiteDirectory: 'https://github.com/taichuy/1flowbase_website/wiki',
@@ -9,8 +17,9 @@ export const SITE = {
   wiki: 'https://github.com/taichuy/1flowbase/wiki',
   issues: 'https://github.com/taichuy/1flowbase/issues',
   license: 'Apache-2.0',
+  verifiedDate: '2026-11-26',
   defaultDescription:
-    'An open-source, self-hosted AI Gateway and application runtime. Compose models, retain conversation data, and build workflows, APIs and React apps.',
+    '1flowbase is an open-source, self-hosted Enterprise AI Platform in Rust and PostgreSQL unifying AI Gateway routing, dynamic tables, React TSX UIs, Progressive MCP, and RBAC.',
 } as const;
 
 export type Locale = 'en' | 'zh';

@@ -168,72 +168,296 @@ export const homeCopy = {
 export const pageCopy = {
   en: {
     features: {
-      eyebrow: 'Product capabilities',
-      title: 'From AI Gateway to a complete application runtime.',
-      description: 'Distribute AI capabilities, retain complete conversations, and build with workflows, APIs, business data, and React. Self-host the foundation on infrastructure you control.',
+      metaTitle: 'Self-Hosted AI Gateway & Runtime: Postgres, MCP | 1flowbase',
+      eyebrow: 'CAPABILITIES & ARCHITECTURE',
+      title: 'Self-Hosted AI Gateway and Application Runtime',
+      description:
+        '1flowbase provides a Self-Hosted AI Gateway and application runtime in Rust and PostgreSQL: unify 3 LLM API protocols, compose workflows, create dynamic tables, build React TSX pages, and expose Progressive MCP.',
     },
     useCases: {
-      eyebrow: 'Use cases',
-      title: 'Connect your models. Build on what they create.',
-      description: 'Start with a unified AI endpoint, compose models around your tasks, and turn conversation data into the foundation for your next application.',
+      metaTitle: 'Enterprise AI Use Cases: Gateway, Eval & MCP | 1flowbase',
+      eyebrow: 'PRODUCTION SCENARIOS',
+      title: 'Enterprise AI Use Cases',
+      description:
+        'Explore production Enterprise AI Use Cases on 1flowbase: shared multi-model AI Gateway ingress, Fusion verification workflows, PostgreSQL trajectory eval loops, FDE field delivery, and Agent-ready React apps.',
     },
   },
   zh: {
     features: {
-      eyebrow: '应用模板',
-      title: '从 AI Gateway 到完整的应用运行时。',
-      description: '分发 AI 能力，完整沉淀会话，再通过工作流、API、业务数据与 React 构建应用。把这一切自托管在你掌控的基础设施中。',
+      metaTitle: '私有化 AI 网关与应用运行时 - 动态表、MCP 与 TSX | 1flowbase',
+      eyebrow: '核心模块与运行时规格',
+      title: '私有化 AI 网关与应用运行时',
+      description:
+        '1flowbase 提供基于 Rust 与 PostgreSQL 的开源私有化 AI 网关与应用运行时，集成三协议模型互转、热发布工作流、动态物理表、原生 React TSX 页面与渐进式 MCP。',
     },
     useCases: {
-      eyebrow: '使用场景',
-      title: '统一接入模型，让每次调用成为应用的起点。',
-      description: '从统一的 AI 入口开始，围绕任务组合模型，把持续积累的会话数据用于分析、优化与业务应用。',
+      metaTitle: '企业 AI 落地场景 - 统一网关、轨迹评测与业务应用 | 1flowbase',
+      eyebrow: '典型生产路径',
+      title: '企业 AI 落地场景',
+      description:
+        '对照 1flowbase 五大企业 AI 落地场景：团队统一多模型入口、多模型协作审查、PostgreSQL 会话轨迹评测闭环、FDE 内网极速交付与人机同源业务应用。',
     },
   },
 } as const;
 
 type FeaturePageCopy = {
-  sections: [title: string, body: string, bullets: string[]][];
+  leadBody: string;
+  sections: [title: string, body: string, bullets: string[], linkLabel: string, linkHref: string][];
+  specsTitle: string;
+  specsIntro: string;
+  specsHeaders: [string, string, string];
+  specsRows: [string, string, string][];
+  specsSource: string;
   galleryTitle: string;
   galleryDescription: string;
   images: string[];
+  imageAlts: string[];
+  faqTitle: string;
+  faqs: [string, string][];
   ctaTitle: string;
   ctaBody: string;
   cta: string;
+  secondaryCta: string;
 };
 
 export const featuresCopy = {
   en: {
+    leadBody:
+      'Deploy one Apache-2.0 Rust binary ($0 license fee, verified 2026-11-26) to operate a Self-Hosted AI Gateway alongside PostgreSQL 18 business tables, hot-reloaded workflows, React 19 UI blocks, and per-endpoint RBAC.',
     sections: [
-      ['AI Gateway', 'Access models and published workflows through one gateway, with conversion between three supported AI API protocols.', ['OpenAI Chat Completions', 'OpenAI Responses', 'Anthropic Messages']],
-      ['Workflow & virtual models', 'Combine models, tools, APIs, and business logic, then publish the workflow as a virtual model. A worker model can also become a tool for your primary model.', ['Visual workflow composition', 'Workflow published as a model', 'Model-as-tool delegation']],
-      ['Complete conversation data', 'Store the complete AI conversations that pass through your gateway in PostgreSQL. Use that history to analyze usage and improve prompts, routing, and model composition.', ['Complete AI sessions', 'Model and tool execution logs', 'Token and duration metrics']],
-      ['API-first backend', 'Runtime operations are built on APIs. Create business tables in PostgreSQL and manage application data alongside the AI conversations that inform it.', ['API-based runtime operations', 'Dynamic business tables', 'AI data and business data together']],
-      ['MCP Gateway', 'Expose APIs and MCP tools to Agents through progressive discovery. Find available tools, load the definition you need, then call the tool for the task.', ['list: discover available tools', 'get: retrieve a tool definition', 'call: execute the selected tool']],
-      ['React Blocks', 'Build application interfaces with React code blocks. Use the React ecosystem to connect your UI with the APIs, workflows, and data behind it.', ['Editable React code', 'React ecosystem components', 'Business application interfaces']],
+      [
+        'Multi-Protocol Self-Hosted AI Gateway',
+        'Run a Self-Hosted AI Gateway that translates seamlessly across three major LLM API shapes with smart routing, Fusion branches, and automatic retry round-robin.',
+        ['OpenAI Chat Completions', 'OpenAI Responses API', 'Anthropic Messages API'],
+        'Configure Smart LLM Routing',
+        '/docs/smart-routing/',
+      ],
+      [
+        'Workflows & Virtual Models',
+        'Combine reasoning, vision, SQL, and JavaScript nodes behind your Self-Hosted AI Gateway and publish the entire graph as one observable virtual model or hot REST API.',
+        ['Visual workflow composition', 'Zero-restart REST publishing', 'Parallel Fusion verification'],
+        'Explore Fusion workflow guide',
+        '/docs/fusion-workflow/',
+      ],
+      [
+        '3-Tier PostgreSQL Conversation Store',
+        'Every request passing through the Self-Hosted AI Gateway is persisted in PostgreSQL across session digests, full message streams, and node-level latency traces.',
+        ['Complete 3-tier AI sessions', 'Local CLI agent collectors', 'Token BOM & Langfuse export'],
+        'Inspect Token BOM cost guide',
+        '/docs/token-bom/',
+      ],
+      [
+        'Dynamic PostgreSQL Backend & RBAC',
+        'Create standard CRUD, ordered tree, and file-linked PostgreSQL tables that expose instant OpenAPI 3.1 endpoints governed by per-endpoint RBAC behind your Self-Hosted AI Gateway.',
+        ['Instant OpenAPI 3.1 CRUD', 'Pre and post API event hooks', 'User credit reservation ledger'],
+        'See Enterprise AI Use Cases',
+        '/use-cases/',
+      ],
+      [
+        '4-Tool Progressive MCP Engine',
+        'Instead of stuffing 287 schemas into prompts, the Self-Hosted AI Gateway runtime exposes progressive discovery and cursor pagination to coding and business Agents.',
+        ['mcp_list: directory discovery', 'mcp_get & mcp_call: typed execution', 'mcp_result: paginated output'],
+        'Explore FDE delivery platform',
+        '/forward-deployed-engineering/',
+      ],
+      [
+        'Native React TSX Custom Pages',
+        'Switch on UI Design Mode to write editable React 19 and Ant Design TSX blocks that bind directly to your Self-Hosted AI Gateway workflows and PostgreSQL tables.',
+        ['Editable React TSX source', 'Topbar & page-tree designer', 'Shared human & Agent permissions'],
+        'Return to Enterprise AI Platform',
+        '/',
+      ],
     ],
-    galleryTitle: 'Compose capabilities. Inspect how they run.',
-    galleryDescription: 'The workflow editor, API publishing, execution logs, and token dashboard provide a view into your AI runtime.',
+    specsTitle: 'Self-Hosted AI Gateway & Runtime Technical Specifications',
+    specsIntro:
+      'Review verified architectural parameters, supported protocols, pricing, and operational limits of the 1flowbase Self-Hosted AI Gateway runtime:',
+    specsHeaders: ['Subsystem', 'Self-Hosted AI Gateway Specification', 'Operational Value'],
+    specsRows: [
+      [
+        'Ingress Protocols',
+        'OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages translated inside the Self-Hosted AI Gateway.',
+        'Connect Claude Code, Codex, OpenCode, and custom SDKs without rewriting client integration code.',
+      ],
+      [
+        'Routing & Orchestration',
+        'Smart tool-loop routing, parallel Fusion synthesis, 429 retry round-robin, plus embedded JS and SQL nodes.',
+        'Publish complex multi-model verification graphs behind one stable Self-Hosted AI Gateway model name.',
+      ],
+      [
+        'PostgreSQL 18 Persistence',
+        '3-tier conversation trace store paired with dynamic general, ordered-tree, and file-linked business tables.',
+        'Keep trajectories and operational records in one ACID database beside your Self-Hosted AI Gateway.',
+      ],
+      [
+        'Progressive MCP Surface',
+        '4 meta-tools (mcp_list, mcp_get, mcp_call, mcp_result) replacing 287 upfront endpoint schemas (-98.6%).',
+        'Eliminate context window bloat while enforcing identical RBAC as the Self-Hosted AI Gateway console.',
+      ],
+      [
+        'License, OS & Pricing',
+        'Apache-2.0 open-source license ($0 software fee); Docker Compose plus Linux, macOS, and Windows binaries.',
+        'Deploy the Self-Hosted AI Gateway in air-gapped VPCs or bare-metal servers with zero SaaS fees.',
+      ],
+    ],
+    specsSource:
+      'Source: Verified against 1flowbase open-source Rust repository and docs on 2026-11-26. Software license cost: $0 (Apache-2.0).',
+    galleryTitle: 'Inspect Real Self-Hosted AI Gateway and Runtime Screens',
+    galleryDescription:
+      'Authentic console screenshots from the open-source 1flowbase Self-Hosted AI Gateway showing visual workflow composition, API publishing, 3-tier execution traces, and token dashboards.',
     images: ['Workflow editor', 'API publishing', 'Detailed execution logs', 'Token dashboard'],
-    ctaTitle: 'Self-host the runtime. Build from there.',
-    ctaBody: 'Open source under Apache 2.0. Application templates and improved Agent building without source-code context are in progress. For complex applications today, keep your coding Agent in the 1flowbase project context.',
-    cta: 'View source',
+    imageAlts: [
+      '1flowbase Self-Hosted AI Gateway workflow editor showing Start, main LLM, parallel Fusion review branches, and Answer nodes',
+      '1flowbase virtual model API publishing configuration panel exposing OpenAI and Anthropic compatible endpoints',
+      '1flowbase 3-tier execution log viewer displaying message streams, tool calls, latency Gantt bars, and node payloads',
+      '1flowbase token consumption and cost attribution dashboard tracking model usage across workspaces',
+    ],
+    faqTitle: 'Self-Hosted AI Gateway & Application Runtime FAQ',
+    faqs: [
+      [
+        'What is a Self-Hosted AI Gateway (also called a private LLM gateway or proxy)?',
+        'A Self-Hosted AI Gateway is private infrastructure that unifies model credentials, translates API protocols, routes requests, and logs trajectories on servers you control. 1flowbase extends a standard Self-Hosted AI Gateway with PostgreSQL business tables, hot workflows, and React TSX UIs.',
+      ],
+      [
+        'How much does the 1flowbase Self-Hosted AI Gateway cost for commercial deployment?',
+        'The 1flowbase Self-Hosted AI Gateway is 100% free under the Apache-2.0 license ($0 software fee, verified 2026-11-26) for commercial and internal enterprise use, requiring only your own compute and upstream LLM API tokens.',
+      ],
+      [
+        'Can Claude Code and Codex connect directly to this Self-Hosted AI Gateway?',
+        'Yes, Claude Code, Codex, DeepSeek Harness, and OpenCode connect directly to the Self-Hosted AI Gateway via standard Anthropic Messages or OpenAI Responses endpoints without client code patches.',
+      ],
+      [
+        'Why combine PostgreSQL tables and Progressive MCP inside a Self-Hosted AI Gateway?',
+        'Combining dynamic tables, RBAC, and Progressive MCP inside one Self-Hosted AI Gateway binary removes brittle glue scripts between separate proxy, database, and admin-panel services.',
+      ],
+      [
+        'What are the current limitations of the 1flowbase Self-Hosted AI Gateway runtime?',
+        'Turnkey industry templates and zero-source-context generation for complex multi-page apps are still in progress as of 2026-11-26; pair Claude Code or Codex with the Self-Hosted AI Gateway over Progressive MCP for complex builds.',
+      ],
+    ],
+    ctaTitle: 'Deploy Your Self-Hosted AI Gateway and Runtime Today',
+    ctaBody:
+      'Run the Apache-2.0 ($0 fee, verified 2026-11-26) Self-Hosted AI Gateway on Linux, macOS, Windows, or Docker to own every model credential, workflow trace, and PostgreSQL table.',
+    cta: 'View GitHub repository',
+    secondaryCta: 'Forward Deployed Engineer Platform',
   },
   zh: {
+    leadBody:
+      '通过单个 Apache-2.0 开源 Rust 二进制包（$0 许可费，核对日期：2026-11-26），在自有基础设施内一体化运行私有化 AI 网关与应用运行时，配齐 PostgreSQL 18 动态表、热工作流、React TSX 页面与接口级 RBAC。',
     sections: [
-      ['AI Gateway', '通过统一网关接入模型与已发布的工作流，支持三种主流 AI API 协议之间的转换。', ['OpenAI Chat Completions', 'OpenAI Responses', 'Anthropic Messages']],
-      ['工作流与虚拟模型', '把模型、工具、API 与业务逻辑组合成工作流，再将它发布为虚拟模型。也可以把工作模型作为工具，交给主模型按需调用。', ['可视化组合工作流', '将工作流发布为模型', '模型作为工具调用']],
-      ['完整会话数据', '将经过 Gateway 的完整 AI 会话保存在 PostgreSQL 中，用于分析使用情况，并持续优化 Prompt、路由与模型组合。', ['完整 AI 会话记录', '模型与工具执行日志', 'Token 与耗时统计']],
-      ['API-first 后端', '运行时操作以 API 为基础。在 PostgreSQL 中动态创建业务表，让应用数据与 AI 会话数据进入同一个系统。', ['基于 API 的运行时操作', '动态创建业务数据表', 'AI 数据与业务数据协同']],
-      ['MCP Gateway', '通过渐进式工具发现，把 API 与 MCP Tool 暴露给 Agent。先发现可用工具，再读取所需定义，最后执行当前任务需要的能力。', ['list：发现可用工具', 'get：获取工具定义', 'call：执行所选工具']],
-      ['React Blocks', '使用 React 代码区块构建应用界面，继续使用 React 生态，将 UI 连接到背后的 API、工作流与业务数据。', ['直接编写 React 代码', '使用 React 生态组件', '构建业务应用界面']],
+      [
+        '多协议私有化 AI 网关',
+        '通过统一私有化 AI 网关接入云端与内网模型及已发布工作流，支持三大主流大模型 API 协议自动互转、智能路由与 429 重试轮询。',
+        ['OpenAI Chat Completions', 'OpenAI Responses 协议', 'Anthropic Messages 协议'],
+        '阅读大模型智能路由教程',
+        '/docs/smart-routing/',
+      ],
+      [
+        '热发布工作流与虚拟模型',
+        '将多模型、JS/SQL 脚本、条件分支与外部 API 编排在私有化 AI 网关背后，无需重启即可发布为标准虚拟模型或同步/异步业务 REST 接口。',
+        ['可视化工作流画布', '零停机热发布扩展接口', '多模型 Fusion 并行审查'],
+        '查看 Fusion 多模型工作流指南',
+        '/docs/fusion-workflow/',
+      ],
+      [
+        'PostgreSQL 三级会话轨迹库',
+        '经过私有化 AI 网关的调用与本地 CLI 采集的研发会话完整写入 PostgreSQL，覆盖摘要、消息流与节点耗时明细，支撑质量复盘与成本核算。',
+        ['三级完整 AI 会话留存', '端侧 CLI 无侵入同步', '原生互通 Langfuse 评测'],
+        '查看 Agent Token 成本归因指南',
+        '/docs/token-bom/',
+      ],
+      [
+        '动态物理表与接口级 RBAC',
+        '在主数据源动态创建普通表、树状表与文件关联表并自动开放 OpenAPI 3.1 接口，配合请求前后事件钩子与精细到接口的权限开关。',
+        ['自动生成 OpenAPI CRUD', '请求前/响应后事件中心', '实时额度冻结与扣费流水'],
+        '浏览五大企业 AI 落地场景',
+        '/use-cases/',
+      ],
+      [
+        '4 元工具渐进式 MCP 引擎',
+        '通过 mcp_list、mcp_get、mcp_call、mcp_result 四个渐进式元工具向 Agent 暴露系统能力，避免数百个接口 Schema 撑爆上下文窗口。',
+        ['list：按目录树渐进发现', 'get & call：按需拉取与执行', 'result：大返回值游标分页'],
+        '了解 FDE 前线部署工程师平台',
+        '/forward-deployed-engineering/',
+      ],
+      [
+        '原生 React TSX 自定义页面',
+        '开启 UI 设计模式添加顶部栏目与页面树，用原生 React 19 + Ant Design TSX 区块直连私有化 AI 网关工作流与后台数据表。',
+        ['在线编辑 TSX 实时编译', '自定义多级导航与区块', '人机同源角色鉴权边界'],
+        '返回企业 AI 应用底座首页',
+        '/',
+      ],
     ],
-    galleryTitle: '组合 AI 能力，查看真实运行过程。',
-    galleryDescription: '通过工作流编辑器、API 发布、执行日志与 Token 面板，了解 AI 运行时中的配置与执行情况。',
+    specsTitle: '私有化 AI 网关与应用运行时技术规格表',
+    specsIntro:
+      '核对 1flowbase 私有化 AI 网关在协议兼容、持久化存储、MCP 上下文压缩及开源许可方面的实测参数：',
+    specsHeaders: ['核心子系统', '私有化 AI 网关与运行时技术规格', '工程落地价值'],
+    specsRows: [
+      [
+        '模型接入协议',
+        '原生支持 OpenAI Chat Completions、OpenAI Responses 与 Anthropic Messages 三协议互转。',
+        '无需修改 Claude Code、Codex 与现有业务 SDK 代码即可统一切入网关。',
+      ],
+      [
+        '编排与调度策略',
+        '支持主子模型工具循环智能路由、多模型并行 Fusion 汇聚、429 重试轮询及内置 JS/SQL 节点。',
+        '把复杂的多步审查与工具调用隐藏在单一虚拟模型端点之后。',
+      ],
+      [
+        'PostgreSQL 18 存储',
+        '内置三级 AI 会话轨迹表，支持在线创建普通表、树状表与文件关联物理表。',
+        '轨迹资产与企业业务数据统一沉淀在自有事务型数据库中。',
+      ],
+      [
+        '渐进式 MCP 引擎',
+        '以 4 个元工具替代默认 287 个系统接口全量注入（初始工具定义减少 98.6%）。',
+        '彻底解决企业多表多接口场景下的系统提示词膨胀问题。',
+      ],
+      [
+        '开源协议与平台',
+        'Apache-2.0 协议（$0 软件许可费）；提供 Docker 及 Linux、macOS、Windows 原生包。',
+        '支持政企隔离内网与私有云自主交付，无外部 SaaS 锁定。',
+      ],
+    ],
+    specsSource:
+      '数据来源：基于 1flowbase 开源仓库与官方文档实测核对（核对日期：2026-11-26）。许可费用：$0（Apache-2.0）。',
+    galleryTitle: '查看私有化 AI 网关与应用运行时真实界面',
+    galleryDescription:
+      '来自 1flowbase 私有化 AI 网关开源控制台的真实运行截图：涵盖可视化工作流编辑器、虚拟模型 API 发布、三级执行轨迹日志与 Token 消耗看板。',
     images: ['工作流编辑器', 'API 发布配置', '详细执行日志', 'Token 消耗面板'],
-    ctaTitle: '自托管运行时，继续构建你的应用。',
-    ctaBody: '基于 Apache 2.0 开源。应用模板与降低 Agent 构建应用对源码上下文依赖的能力仍在持续完善。当前构建复杂应用时，建议让 Coding Agent 在 1flowbase 项目上下文中工作。',
-    cta: '查看源码',
+    imageAlts: [
+      '1flowbase 私有化 AI 网关工作流编辑器界面，展示 Start、主 LLM、Fusion 并行分支与 Answer 节点编排',
+      '1flowbase 虚拟模型与自定义 API 发布配置面板，支持 OpenAI 与 Anthropic 兼容协议输出',
+      '1flowbase 三级执行轨迹日志面板，展示完整消息流、工具调用参数与节点耗时甘特条',
+      '1flowbase 企业工作空间 Token 消耗统计与模型成本归因监控面板',
+    ],
+    faqTitle: '私有化 AI 网关与应用运行时常见问题（FAQ）',
+    faqs: [
+      [
+        '什么是私有化 AI 网关（常称企业大模型网关或 LLM 路由网关）？',
+        '私有化 AI 网关是部署在企业受控环境内、统一纳管上游模型密钥、转换协议并留存审计日志的基础设施。1flowbase 在私有化 AI 网关之上进一步融合了 PostgreSQL 动态业务表、热发布工作流与原生 React TSX 界面。',
+      ],
+      [
+        '1flowbase 私有化 AI 网关商用需要付费吗？',
+        '不需要，1flowbase 采用 Apache-2.0 开源协议完全免费（$0 软件许可费，核对日期：2026-11-26），允许商业集成与内网私有化交付。',
+      ],
+      [
+        'Claude Code 与 Codex 可以直接接入私有化 AI 网关吗？',
+        '可以直接接入，只需将客户端的 Anthropic 或 OpenAI 基础端点指向已发布的 1flowbase 虚拟模型地址，即可无感知享受智能路由与全量轨迹入库。',
+      ],
+      [
+        '为什么要把动态数据表与渐进式 MCP 集成在网关同一运行时中？',
+        '一体化架构消除了独立网关、低代码后台与自研鉴权服务之间的账号割裂和胶水脚本，确保人类操作界面与 MCP Agent 严格共享接口级 RBAC。',
+      ],
+      [
+        '当前版本有哪些已知适用边界？',
+        '开箱应用模板库与零源码上下文构建超复杂多页应用的能力仍在持续完善中（核对日期：2026-11-26）；构建复杂业务系统时建议搭配 Claude Code 或 Codex 通过渐进式 MCP 协同开发。',
+      ],
+    ],
+    ctaTitle: '立即自托管你的私有化 AI 网关与应用运行时',
+    ctaBody:
+      '基于 Apache-2.0 协议开源免费（$0 许可费，核对日期：2026-11-26），支持 Linux、macOS、Windows 与 Docker，将密钥、轨迹与业务表 100% 留在自有环境。',
+    cta: '前往 GitHub 查看源码',
+    secondaryCta: 'FDE 前线部署工程师平台',
   },
 } satisfies Record<Locale, FeaturePageCopy>;
 
@@ -243,76 +467,252 @@ type UseCase = {
   problem: string;
   solution: string;
   flow: string[];
-  guide: string;
+  guideLabel: string;
+  guideHref: string;
 };
 
 export const useCasesCopy = {
   en: [
     {
       index: '01',
-      title: 'Give your team a shared AI entry point',
-      problem: 'Different applications may use different model providers and API protocols. Your team needs a common way to access and distribute those capabilities.',
-      solution: 'Use the AI Gateway to publish models and workflows through OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages, while retaining complete conversations in PostgreSQL.',
-      flow: ['Applications and Agents', 'AI Gateway', 'Models and published workflows', 'Conversation data in PostgreSQL'],
-      guide: '',
+      title: 'Standardize Team Ingress Across Enterprise AI Use Cases',
+      problem:
+        'Across Enterprise AI Use Cases, different coding agents and internal tools require different upstream API protocols, keys, and retry rules—creating credential sprawl and zero visibility.',
+      solution:
+        'Deploy the 1flowbase AI Gateway so all Enterprise AI Use Cases share OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages endpoints while logging 3-tier sessions in PostgreSQL.',
+      flow: ['Claude Code, Codex & SDKs', '1flowbase AI Gateway', 'Smart Routing & retry pool', '3-tier trajectories in PostgreSQL'],
+      guideLabel: 'Run the self-hosted gateway evaluation checklist',
+      guideHref: '/docs/gateway-evaluation/',
     },
     {
       index: '02',
-      title: 'Let models work together on a task',
-      problem: 'Planning, execution, and review can have different capability and cost requirements. One model does not have to perform every step.',
-      solution: 'Compose a workflow in which one model plans, a worker model executes, and another step reviews the result. Publish it as one virtual model, or make a worker model a callable tool.',
-      flow: ['Primary model: plan', 'Worker model: execute', 'Review the result', 'Virtual model response'],
-      guide: 'Fusion-Style-Workflow',
+      title: 'Verify High-Stakes Outputs with Multi-Model Workflows',
+      problem:
+        'High-stakes Enterprise AI Use Cases—such as bid compliance audits or code reviews—cannot rely on a single unverified model pass, yet clients expect one simple API call.',
+      solution:
+        'Compose a Fusion or Smart Routing workflow for mission-critical Enterprise AI Use Cases where specialized branch models inspect documents, run tool loops, and synthesize answers behind one virtual model.',
+      flow: ['Client calls one virtual model', 'Primary LLM plans & routes', 'Parallel or tool-enabled branch LLMs', 'Verified response streamed to client'],
+      guideLabel: 'Build observable multi-model Fusion workflows',
+      guideHref: '/docs/fusion-workflow/',
     },
     {
       index: '03',
-      title: 'Build an AI improvement loop from conversation data',
-      problem: 'To improve an AI application, you need to understand what people ask, how Agents respond, where tasks fail, and which calls consume resources.',
-      solution: 'Use complete sessions stored in PostgreSQL as a foundation for your own usage, quality, and cost analysis. Apply the findings to prompts, harnesses, routing, and model composition.',
-      flow: ['AI usage', 'Complete conversation data', 'Analysis', 'Prompt, routing, and workflow improvements'],
-      guide: '',
+      title: 'Close the Production Eval Loop from Real Trajectory Data',
+      problem:
+        'Improving Enterprise AI Use Cases in production fails when prompts, tool errors, and token spikes are buried across developer laptops and ephemeral proxy logs.',
+      solution:
+        'Centralize gateway sessions and CLI logs in PostgreSQL so teams running Enterprise AI Use Cases can audit Token BOM drivers, export traces to Langfuse, and refine routing with evidence.',
+      flow: ['Gateway & local CLI agent runs', 'PostgreSQL 3-tier trace tables', 'Token BOM & Langfuse analysis', 'Targeted prompt & route upgrades'],
+      guideLabel: 'Audit Agent Token BOM and run-review checklists',
+      guideHref: '/docs/token-bom/',
     },
     {
       index: '04',
-      title: 'Build an Agent-ready business application',
-      problem: 'A working AI application also needs business data, APIs, and a usable interface. Those pieces need to connect with its models and workflows.',
-      solution: 'Combine dynamic PostgreSQL tables, an API-first backend, workflows, and React Blocks. Use MCP list / get / call to discover and invoke exposed capabilities. Templates and improved building without source-code context are in progress; complex apps currently benefit from an Agent working in the project context.',
-      flow: ['Business data model', 'APIs and AI workflows', 'React application interface', 'Agent access through MCP'],
-      guide: '',
+      title: 'Accelerate On-Premises Forward-Deployed Engineering (FDE)',
+      problem:
+        'Customer-facing Enterprise AI Use Cases stall in pilot purgatory when FDEs must hand-code custom CRUD backends, polling scripts, and role checks inside isolated client VPCs.',
+      solution:
+        'Use 1flowbase to ship on-premises Enterprise AI Use Cases in days: spin up physical PostgreSQL tables, hot-publish JS/SQL workflows, and deliver custom React TSX workspaces.',
+      flow: ['One-command client VPC deploy', 'Dynamic PostgreSQL CRUD & hooks', 'Custom React TSX operational UI', 'Reusable enterprise template asset'],
+      guideLabel: 'Explore the Forward Deployed Engineer Platform',
+      guideHref: '/forward-deployed-engineering/',
+    },
+    {
+      index: '05',
+      title: 'Deliver Governed Human-and-Agent Business Applications',
+      problem:
+        'Operational Enterprise AI Use Cases require humans and AI Agents to collaborate on the same live records without context window bloat or over-privileged database access.',
+      solution:
+        'Power multi-user Enterprise AI Use Cases by pairing React TSX pages with the 4-tool Progressive MCP engine (mcp_list, mcp_get, mcp_call, mcp_result) under per-endpoint RBAC and credit ledgers.',
+      flow: ['PostgreSQL tables & REST APIs', 'React TSX UI for human operators', '4-tool Progressive MCP for Agents', 'Shared endpoint RBAC & credit ledger'],
+      guideLabel: 'Inspect all Self-Hosted AI Gateway & Runtime modules',
+      guideHref: '/features/',
     },
   ],
   zh: [
     {
       index: '01',
-      title: '为团队建立统一的 AI 入口',
-      problem: '不同应用可能使用不同模型供应商与 API 协议，团队需要统一接入与分发这些能力。',
-      solution: '通过 AI Gateway，以 OpenAI Chat Completions、OpenAI Responses 和 Anthropic Messages 发布模型与工作流，同时把完整会话沉淀到 PostgreSQL。',
-      flow: ['应用与 Agent', 'AI Gateway', '模型与已发布的工作流', 'PostgreSQL 中的会话数据'],
-      guide: '',
+      title: '建立多协议兼容的团队统一模型入口',
+      problem:
+        '在真实企业 AI 落地场景中，Claude Code、Codex 与内部业务 SDK 往往依赖不同的模型协议与多把上游密钥，导致凭据散落且无法统计消耗。',
+      solution:
+        '通过 1flowbase AI Gateway 同时对外暴露 OpenAI Chat Completions、OpenAI Responses 与 Anthropic Messages 三种标准协议，并在 PostgreSQL 中全量留存三级会话轨迹。',
+      flow: ['研发 Agent 与业务客户端', '1flowbase 统一 AI 网关', '智能路由与 429 重试轮询', 'PostgreSQL 三级会话入库'],
+      guideLabel: '按网关评估清单开始验证',
+      guideHref: '/docs/gateway-evaluation/',
     },
     {
       index: '02',
-      title: '让不同模型协作完成一个任务',
-      problem: '规划、执行与审查，对模型能力和成本的要求各不相同。一个任务的所有步骤不必都由同一个模型完成。',
-      solution: '通过工作流让主模型负责规划、工作模型负责执行，再审查最终结果。将它发布成一个虚拟模型，也可以把工作模型作为主模型按需调用的工具。',
-      flow: ['主模型：规划任务', '工作模型：执行任务', '审查执行结果', '返回虚拟模型响应'],
-      guide: 'Fusion-Style-Workflow',
+      title: '高严肃业务的多模型交叉审查与智能路由',
+      problem:
+        '标书红线核验、合同审查与架构评审等企业 AI 落地场景难以容忍单模型幻觉，但上游应用又不希望维护复杂的多模型调用代码。',
+      solution:
+        '在工作流画布中编排主模型与专长分支子模型（或并行 Fusion 评审面板），将其发布为单一虚拟模型端点，对外保持极简调用契约。',
+      flow: ['客户端请求单一虚拟模型名', '主模型意图判断或并行分发', '专长分支模型执行工具与核验', '流式返回高可靠最终结果'],
+      guideLabel: '查看 Fusion 多模型工作流实操指南',
+      guideHref: '/docs/fusion-workflow/',
     },
     {
       index: '03',
-      title: '用会话数据构建 AI 优化闭环',
-      problem: '改进 AI 应用，需要了解用户提出了什么问题、Agent 如何回答、哪些任务失败，以及资源消耗发生在哪里。',
-      solution: '以 PostgreSQL 中的完整会话为基础，构建自己的使用、质量与成本分析，并将发现用于优化 Prompt、Harness、路由策略与模型组合。',
-      flow: ['AI 使用', '完整会话数据', '分析问题与机会', '优化 Prompt、路由与工作流'],
-      guide: '',
+      title: '基于真实三级轨迹构建评测与成本优化闭环',
+      problem:
+        '若缺乏完整的工具入参、推理过程与节点耗时证据，团队无法判断一次回答为何变慢、变贵或出错，持续优化无从谈起。',
+      solution:
+        '汇聚网关流量与本地采集 CLI 同步的开发机会话至 PostgreSQL，开展 Token BOM 成本拆解、导出至 Langfuse 评测，并驱动自动化复盘日报。',
+      flow: ['日常网关与端侧 Agent 运行', 'PostgreSQL 完整三级轨迹表', 'Token 归因与 Langfuse 评测', '针对性升级提示词与路由策略'],
+      guideLabel: '阅读 Agent Token 成本归因指南',
+      guideHref: '/docs/token-bom/',
     },
     {
       index: '04',
-      title: '构建能被 Agent 使用的业务应用',
-      problem: '完整的 AI 应用还需要业务数据、API 和可用的界面，这些能力需要与模型和工作流连接起来。',
-      solution: '组合动态 PostgreSQL 业务表、API-first 后端、工作流与 React Blocks，通过 MCP 的 list / get / call 发现和调用已暴露的能力。应用模板与降低源码上下文依赖仍在完善；当前构建复杂应用时，建议让 Agent 在项目上下文中工作。',
-      flow: ['业务数据模型', 'API 与 AI 工作流', 'React 应用界面', '通过 MCP 接入 Agent'],
-      guide: '',
+      title: '赋能 FDE（前线部署工程师）客户内网极速交付',
+      problem:
+        '深入政企与大客户防火墙内交付时，传统拼装方案需要耗费数周手写 CRUD 胶水接口、文件解析轮询与独立管理后台，极易陷入试点停滞。',
+      solution:
+        '依托单二进制 Rust + PostgreSQL 底座一键拉起环境，动态建表即开放 API，不重启服务热发布工作流并用原生 TSX 实时渲染业务工作台。',
+      flow: ['客户内网一键私有化部署', '动态物理表与事件钩子就绪', 'UI 模式编写 React TSX 页面', '沉淀可跨客户复用的交付资产'],
+      guideLabel: '进入 FDE 前线部署工程师平台专题页',
+      guideHref: '/forward-deployed-engineering/',
+    },
+    {
+      index: '05',
+      title: '构建人机同源鉴权的企业级业务应用系统',
+      problem:
+        '完整的企业 AI 落地场景不仅需要对话，更需要人类员工与 MCP Agent 共同读写业务台账，同时严防上下文爆炸与越权删改数据。',
+      solution:
+        '组合动态 PostgreSQL 业务表、React TSX 前台与 4 元工具渐进式 MCP，让人类与 Agent 严格受控于同一套接口级 RBAC 权限开关与额度流水。',
+      flow: ['PostgreSQL 物理业务表与 API', '人类操作原生 React 业务页面', 'Agent 经渐进式 MCP 按需接管', '共享接口级 RBAC 与配额账本'],
+      guideLabel: '核对私有化 AI 网关与运行时完整模块',
+      guideHref: '/features/',
     },
   ],
 } satisfies Record<Locale, UseCase[]>;
+
+export const useCasesExtraCopy = {
+  en: {
+    matrixTitle: 'Selection Matrix for Production Enterprise AI Use Cases',
+    matrixIntro:
+      'Match your architecture, compliance boundary, and engineering goal to the right 1flowbase primitives across these five Enterprise AI Use Cases:',
+    matrixHeaders: ['Scenario', 'Target Team & Boundary', 'Core 1flowbase Modules for Enterprise AI Use Cases'],
+    matrixRows: [
+      [
+        '01. Shared Model Ingress',
+        'Engineering squads standardizing Claude Code, Codex, and SDK credentials.',
+        '3-protocol AI Gateway, retry pools, and PostgreSQL logs supporting foundational Enterprise AI Use Cases.',
+      ],
+      [
+        '02. Multi-Model Verification',
+        'Legal, procurement, and R&D teams auditing high-stakes documents or diffs.',
+        'Smart tool-loop routing and parallel Fusion virtual models tailored for regulated Enterprise AI Use Cases.',
+      ],
+      [
+        '03. Trajectory Eval Loop',
+        'Platform leads controlling latency spikes, regressions, and token budgets.',
+        'CLI log collectors, Token BOM SQL tables, and Langfuse exports optimizing live Enterprise AI Use Cases.',
+      ],
+      [
+        '04. FDE VPC Delivery',
+        'Forward-Deployed Engineers embedding AI inside air-gapped client firewalls.',
+        'Single Rust binary, dynamic OpenAPI CRUD, and hot JS/SQL flows accelerating field Enterprise AI Use Cases.',
+      ],
+      [
+        '05. Human-Agent Apps',
+        'Business departments co-operating CRMs, wikis, and review queues with Agents.',
+        'React 19 TSX custom pages, 4-tool Progressive MCP (-98.6% schemas), and RBAC for Enterprise AI Use Cases.',
+      ],
+    ],
+    matrixSource:
+      'Source: Verified against 1flowbase v0.1 runtime capabilities on 2026-11-26. License: Apache-2.0 ($0 software fee).',
+    faqTitle: 'Enterprise AI Use Cases FAQ',
+    faqs: [
+      [
+        'Which Enterprise AI Use Cases should engineering teams deploy first?',
+        'Most teams start their Enterprise AI Use Cases by deploying the unified 3-protocol AI Gateway in one Docker command so existing coding agents immediately record 3-tier PostgreSQL trajectories.',
+      ],
+      [
+        'Can all five Enterprise AI Use Cases run inside air-gapped or private VPCs?',
+        'Yes, all five Enterprise AI Use Cases run 100% self-hosted on Docker, Linux, macOS, or Windows with PostgreSQL 18 and private vLLM or Ollama models behind your firewall.',
+      ],
+      [
+        'How do Forward-Deployed Engineers deliver custom Enterprise AI Use Cases without glue code?',
+        'FDEs deliver custom Enterprise AI Use Cases faster by creating physical PostgreSQL tables with instant OpenAPI CRUD, attaching hot workflows, and rendering React TSX pages in one binary.',
+      ],
+      [
+        'What software licensing costs apply to commercial Enterprise AI Use Cases on 1flowbase?',
+        'Zero software license fees ($0, verified 2026-11-26) apply to commercial and internal Enterprise AI Use Cases because 1flowbase is distributed under the permissive Apache-2.0 open-source license.',
+      ],
+      [
+        'What are the current product limits when building complex Enterprise AI Use Cases?',
+        'Pre-built industry templates and zero-source-context generation for complex multi-page Enterprise AI Use Cases remain in progress; pair Claude Code or Codex via Progressive MCP for complex UIs today.',
+      ],
+    ],
+    ctaTitle: 'Launch Your Enterprise AI Use Cases on One Self-Hosted Runtime',
+    ctaBody:
+      'Deploy the Apache-2.0 ($0) runtime in minutes to validate Enterprise AI Use Cases from unified model routing to governed React TSX business apps.',
+    primaryCta: 'Explore Forward Deployed Engineer Platform',
+    secondaryCta: 'Return to 1flowbase Enterprise AI Platform',
+  },
+  zh: {
+    matrixTitle: '五大企业 AI 落地场景选型对照矩阵',
+    matrixIntro:
+      '结合团队规模、内网合规边界与业务目标，快速匹配各企业 AI 落地场景所需的 1flowbase 核心模块：',
+    matrixHeaders: ['落地场景', '适用团队与部署边界', '支撑该企业 AI 落地场景的核心模块'],
+    matrixRows: [
+      [
+        '01. 统一多模型入口',
+        '希望统一纳管 Claude Code、Codex 与业务 SDK 密钥的研发团队。',
+        '三协议自动互转网关、429 重试轮询池与 PostgreSQL 三级会话留存。',
+      ],
+      [
+        '02. 多模型交叉核验',
+        '面向标书审查、法务合规与代码评审等低容错高严肃业务部门。',
+        '主子模型工具循环智能路由与并行 Fusion 虚拟模型接口封装。',
+      ],
+      [
+        '03. 真实轨迹评测闭环',
+        '需要治理回答延迟、错误率与部门 Token 账单的平台负责人。',
+        '端侧 CLI 无侵入采集、Token BOM 成本分析表与一键导出 Langfuse。',
+      ],
+      [
+        '04. FDE 客户内网交付',
+        '深入政企、金融与大客户隔离 VPC 驻场交付的前线部署工程师。',
+        '单二进制 Rust 部署、动态物理表 CRUD API 与零停机热发布工作流。',
+      ],
+      [
+        '05. 人机同源业务应用',
+        '需要人类员工与 AI Agent 共同维护台账、知识库与日报的业务团队。',
+        '原生 React 19 TSX 页面、4 元工具渐进式 MCP（减少 98.6% 定义）与接口级 RBAC。',
+      ],
+    ],
+    matrixSource:
+      '数据来源：基于 1flowbase v0.1 开源运行时实测整理（核对日期：2026-11-26）。许可协议：Apache-2.0（$0 许可费）。',
+    faqTitle: '企业 AI 落地场景常见问题（FAQ）',
+    faqs: [
+      [
+        '团队初次引入时建议优先从哪个企业 AI 落地场景切入？',
+        '建议优先从“统一多模型入口”切入，一行 Docker 命令拉起网关后无需改动现有客户端即可沉淀全量三级轨迹，随后平滑扩展至工作流与业务页面。',
+      ],
+      [
+        '这五大企业 AI 落地场景是否全部支持离线或纯内网私有化运行？',
+        '完全支持，所有模块均打包在单一开源运行时内，配合内网 PostgreSQL 18 与私有 vLLM 或 Ollama 推理端点即可实现数据 100% 不出域。',
+      ],
+      [
+        'FDE 如何利用该底座加速非标企业 AI 落地场景的现场交付？',
+        '通过在线建物理表自动生成 OpenAPI 接口、事件钩子触发确定性 JS/SQL 节点以及浏览器内编写 TSX 区块，省去数周手写前后端胶水代码的时间。',
+      ],
+      [
+        '商业化部署这些企业 AI 落地场景需要支付软件授权费吗？',
+        '不需要，1flowbase 基于 Apache-2.0 协议完全免费开源（$0 软件许可费，核对日期：2026-11-26），支持企业自用与商业化驻场交付。',
+      ],
+      [
+        '构建复杂企业 AI 落地场景时当前有哪些已知边界？',
+        '行业开箱模板库与脱离源码上下文构建大型复杂前端应用的能力仍在持续迭代中；现阶段推荐通过渐进式 MCP 连接 Claude Code 或 Codex 协同交付复杂应用。',
+      ],
+    ],
+    ctaTitle: '在单一私有化底座上跑通你的企业 AI 落地场景',
+    ctaBody:
+      '基于 Apache-2.0 免费开源（$0），从统一模型网关平滑演进至人机同源受控业务系统。',
+    primaryCta: '了解 FDE 前线部署工程师平台',
+    secondaryCta: '返回 1flowbase 企业 AI 应用底座首页',
+  },
+} as const;

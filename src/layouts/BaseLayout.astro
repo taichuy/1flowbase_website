@@ -62,6 +62,7 @@ const imageUrl = new URL(image, site);
     {(lang === 'zh' || hasTranslation) && <link rel="alternate" hreflang="zh-CN" href={new URL(chinesePath, site)} />}
     <link rel="alternate" hreflang="x-default" href={hasTranslation ? new URL(englishPath, site) : canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" type="application/xml" href={new URL('/sitemap.xml', site)} />
     <link rel="alternate" type="application/rss+xml" title="1flowbase Blog" href={new URL('/rss.xml', site)} />
     <link rel="alternate" type="text/plain" title="1flowbase LLMs.txt" href={new URL('/llms.txt', site)} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}

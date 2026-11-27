@@ -550,6 +550,12 @@ const sitemapFiles = fs.existsSync(DIST_DIR)
 if (sitemapFiles.length === 0) {
   globalIssues.push('Missing sitemap XML in dist/');
 } else {
+  if (!sitemapFiles.includes('sitemap.xml')) {
+    globalIssues.push('Missing dist/sitemap.xml');
+  }
+  if (!sitemapFiles.includes('sitemap-index.xml')) {
+    globalIssues.push('Missing dist/sitemap-index.xml');
+  }
   const sitemapCombined = sitemapFiles.map((f) => fs.readFileSync(path.join(DIST_DIR, f), 'utf8')).join('\n');
   if (sitemapCombined.includes('/404/')) globalIssues.push('Sitemap contains /404/');
   if (!sitemapCombined.includes('/forward-deployed-engineering/')) {
@@ -574,8 +580,8 @@ if (!fs.existsSync(robotsPath)) {
   globalIssues.push('Missing dist/robots.txt');
 } else {
   const robots = fs.readFileSync(robotsPath, 'utf8');
-  if (!robots.includes('OAI-SearchBot') || !robots.includes('Sitemap:')) {
-    globalIssues.push('robots.txt missing AI search crawler rules or Sitemap directive');
+  if (!robots.includes('OAI-SearchBot') || !robots.includes('Sitemap: https://1flowbase.taichuy.com/sitemap.xml')) {
+    globalIssues.push('robots.txt missing AI search crawler rules or /sitemap.xml Sitemap directive');
   }
 }
 

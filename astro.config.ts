@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
 
 const site = process.env.SITE_URL ?? 'https://1flowbase.taichuy.com';
@@ -73,6 +75,33 @@ function rehypeMarkdownImageDimensions() {
   };
 }
 
+function sitemapAlias(): AstroIntegration {
+  return {
+    name: 'sitemap-xml-alias',
+    hooks: {
+      'astro:build:done': ({ dir, logger }) => {
+        const outDir = fileURLToPath(dir);
+        const sitemapIndexPath = path.join(outDir, 'sitemap-index.xml');
+        const sitemap0Path = path.join(outDir, 'sitemap-0.xml');
+        const sitemap1Path = path.join(outDir, 'sitemap-1.xml');
+        const sitemapPath = path.join(outDir, 'sitemap.xml');
+
+        if (!fs.existsSync(sitemapIndexPath)) {
+          throw new Error('Expected @astrojs/sitemap to generate dist/sitemap-index.xml, but it was not found.');
+        }
+
+        // Single-shard sites serve <urlset> directly at /sitemap.xml for broad crawler and validator compatibility;
+        // multi-shard sites automatically fall back to the <sitemapindex>.
+        const sourcePath =
+          fs.existsSync(sitemap0Path) && !fs.existsSync(sitemap1Path) ? sitemap0Path : sitemapIndexPath;
+
+        fs.copyFileSync(sourcePath, sitemapPath);
+        logger.info(`Created sitemap.xml from ${path.basename(sourcePath)}`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   site,
   output: 'static',
@@ -87,6 +116,7 @@ export default defineConfig({
     sitemap({
       filter: (page) => !page.endsWith('/404/'),
     }),
+    sitemapAlias(),
   ],
   vite: {
     plugins: [tailwindcss()],

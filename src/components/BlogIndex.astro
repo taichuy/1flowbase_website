@@ -10,8 +10,8 @@ interface Props { lang: Locale; posts: CollectionEntry<'blog'>[]; }
 const { lang, posts } = Astro.props;
 const homeAnchor = SITE.homeAnchor[lang];
 const copy = lang === 'zh'
-  ? { eyebrow: '1flowbase 工程博客', title: '企业 AI 工程博客：网关、工作流与 Agent 实践', description: '1flowbase 企业 AI 工程博客面向企业研发与 FDE 团队，分享自托管 AI 网关评估、虚拟模型工作流编排与真实轨迹复盘指南。', paths: '你想先解决什么问题？', read: '阅读文章', empty: '文章正在准备中。', feed: '通过 RSS 订阅', count: '篇文章', minutes: '分钟阅读', docs: '查看全部文档' }
-  : { eyebrow: '1flowbase Engineering Blog', title: 'Enterprise AI Engineering Blog', description: 'The 1flowbase Enterprise AI Engineering Blog shares practical guides for AI teams and FDEs on evaluating self-hosted gateways, composing virtual models, and auditing Agent runs.', paths: 'What are you working on?', read: 'Read article', empty: 'Articles are being prepared.', feed: 'Subscribe via RSS', count: 'articles', minutes: 'min read', docs: 'Browse all documentation' };
+  ? { eyebrow: '1flowbase 工程博客', title: 'AI 网关、MCP 与 Agent 工程实践', description: '围绕 Rust 自托管 AI 网关、LiteLLM 替代、Claude Code / OpenClaw 轨迹分析、虚拟模型工作流与人机协同应用，分享可复现的工程文章。', paths: '你想先解决什么问题？', read: '阅读文章', empty: '文章正在准备中。', feed: '通过 RSS 订阅', count: '篇文章', minutes: '分钟阅读', docs: '查看全部文档' }
+  : { eyebrow: '1flowbase Engineering Blog', title: 'AI Gateway, MCP & Agent Ops Engineering Blog', description: 'Practical guides on single-binary Rust AI gateways, LiteLLM alternatives, Claude Code and OpenClaw tracing, Progressive MCP, and production AI applications.', paths: 'What are you working on?', read: 'Read article', empty: 'Articles are being prepared.', feed: 'Subscribe via RSS', count: 'articles', minutes: 'min read', docs: 'Browse all documentation' };
 const topics = topicOrder.filter(topic => posts.some(post => post.data.topic === topic));
 ---
 <section class="dark-panel blog-hero">

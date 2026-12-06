@@ -7,12 +7,12 @@ import { SITE } from '../../config';
 const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
 const pageUrl = new URL('/blog/', site);
 const posts = (await getCollection('blog', ({ data }) => data.lang === 'en' && !data.draft)).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
-const description = 'The 1flowbase Enterprise AI Engineering Blog shares practical guides for Enterprise AI Platform teams on self-hosted AI Gateways, virtual model workflows, and Agent run audits.';
+const description = 'Engineering guides on self-hosted Rust AI gateways, LiteLLM alternatives, Claude Code and OpenClaw logging, Progressive MCP, and production AI workflows.';
 const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Enterprise AI Engineering Blog',
+    name: '1flowbase Engineering Blog',
     description,
     url: pageUrl,
     inLanguage: 'en',
@@ -27,6 +27,6 @@ const structuredData = [
   },
 ];
 ---
-<BaseLayout title="Enterprise AI Engineering Blog: Gateway & MCP | 1flowbase" description={description} structuredData={structuredData}>
+<BaseLayout title="AI Gateway, MCP & Agent Ops Engineering Blog | 1flowbase" description={description} structuredData={structuredData}>
   <BlogIndex lang="en" posts={posts} />
 </BaseLayout>

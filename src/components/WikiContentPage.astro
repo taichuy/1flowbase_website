@@ -172,6 +172,44 @@ const structuredData = [
 
     <article class="prose-site min-w-0">
       <slot />
+
+      {isGuide && (
+        <aside class="mt-14 rounded-2xl border border-emerald/25 bg-gradient-to-br from-[#f1fbf6] via-white to-[#f0f7fe] p-6 sm:p-8 not-prose">
+          <p class="font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">
+            {lang === 'zh' ? '开源自托管 · Rust + PostgreSQL' : 'Open Source · Rust + PostgreSQL'}
+          </p>
+          <h2 class="mt-2 text-xl font-extrabold tracking-[-0.02em] text-ink sm:text-2xl">
+            {lang === 'zh' ? '觉得这篇教程有用？来 GitHub 给 1flowbase 点个 Star' : 'Found this guide helpful? Star 1flowbase on GitHub'}
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm leading-7 text-muted">
+            {lang === 'zh'
+              ? '1flowbase 采用 Apache-2.0 协议开源免费。前往仓库查看完整源码、提交 Issue 反馈，或一行命令在本地部署体验。'
+              : '1flowbase is 100% open-source under Apache-2.0. Star the repository to track new releases, open an issue, or spin up a self-hosted instance in minutes.'}
+          </p>
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <a
+              class="inline-flex items-center gap-2 rounded-xl bg-[#08231c] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#064e3b]"
+              href={SITE.repository}
+              target="_blank"
+              rel="noreferrer"
+              data-umami-event="github_star_click"
+              data-umami-event-location="docs_cta"
+              data-umami-event-slug={entry.data.slug}
+            >
+              <span>★ {lang === 'zh' ? '前往 GitHub 点 Star' : 'Star on GitHub'}</span>
+              <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs text-emerald-200" data-github-stars hidden><span data-github-stars-value></span></span>
+            </a>
+            <a
+              class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-bold text-ink transition hover:border-emerald/40 hover:text-emerald"
+              href={`${localePath(lang)}#get-started`}
+              data-umami-event="jump_docker_deploy"
+              data-umami-event-location="docs_cta"
+            >
+              <span>{lang === 'zh' ? '一行 Docker 快速部署 →' : '1-Line Docker deploy →'}</span>
+            </a>
+          </div>
+        </aside>
+      )}
     </article>
 
     {isGuide && headings.some((heading) => heading.depth === 2) && (

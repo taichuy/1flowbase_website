@@ -20,8 +20,8 @@ const alternatePath = translation ? localePath(translation.data.lang, `/blog/${t
 const topic = blogTopics[lang][post.data.topic];
 const toc = headings.filter(heading => heading.depth === 2);
 const copy = lang === 'zh'
-  ? { blog: '博客', published: '发布于', updated: '更新于', minutes: '分钟阅读', toc: '本文目录', next: '把这篇文章用于你的项目', nextBody: '从指南里的一个检查项开始，记录你使用的版本和实际结果。', install: '查看安装方式', related: '继续阅读', back: '返回博客', feed: '通过 RSS 订阅' }
-  : { blog: 'Blog', published: 'Published', updated: 'Updated', minutes: 'min read', toc: 'In this article', next: 'Put this guide to work.', nextBody: 'Start with one check from the guide. Record the version you use and the result you actually observe.', install: 'See installation options', related: 'Keep reading', back: 'Back to blog', feed: 'Subscribe via RSS' };
+  ? { blog: '博客', published: '发布于', updated: '更新于', minutes: '分钟阅读', toc: '本文目录', next: '如果这篇实践对你有帮助，欢迎在 GitHub 支持 1flowbase', nextBody: '1flowbase 是基于 Rust 与 PostgreSQL 的开源单二进制 AI Gateway 与 MCP 应用运行时（Apache-2.0）。点一个 Star 持续跟踪新版本，或一行 Docker 命令在本地验证。', starGithub: '前往 GitHub 点 Star', install: '一行 Docker 部署', related: '继续阅读', back: '返回博客', feed: '通过 RSS 订阅' }
+  : { blog: 'Blog', published: 'Published', updated: 'Updated', minutes: 'min read', toc: 'In this article', next: 'Find this useful? Star 1flowbase on GitHub.', nextBody: '1flowbase is an Apache-2.0 single-binary Rust + PostgreSQL AI Gateway and Progressive MCP runtime. Star the repo to follow releases, or self-host locally with one Docker command.', starGithub: 'Star on GitHub', install: '1-Line Docker deploy', related: 'Keep reading', back: 'Back to blog', feed: 'Subscribe via RSS' };
 const homeAnchor = SITE.homeAnchor[lang];
 const structuredData = [{
   '@context': 'https://schema.org', '@type': 'TechArticle', headline: post.data.title,
@@ -53,7 +53,33 @@ const structuredData = [{
     <div class="site-container max-w-3xl py-12 sm:py-16">
       {toc.length > 1 && <nav class="blog-toc" aria-label={copy.toc}><h2>{copy.toc}</h2><ol>{toc.map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav>}
       <div class="prose-site"><slot /></div>
-      <aside class="blog-next-step" aria-labelledby="next-step-title"><span class="eyebrow">{lang === 'zh' ? '下一步' : 'Next step'}</span><h2 id="next-step-title">{copy.next}</h2><p>{copy.nextBody}</p><div class="blog-next-actions"><a class="blog-primary-link" href={localePath(lang, `/docs/${topic.guide ? `${topic.guide}/` : ''}`)}>{topic.next}<Icon name="arrow" /></a><a href={`${localePath(lang)}#get-started`}>{copy.install}<Icon name="arrow" /></a></div></aside>
+      <aside class="blog-next-step" aria-labelledby="next-step-title">
+        <span class="eyebrow">{lang === 'zh' ? '开源支持与实操' : 'Open Source · Apache-2.0'}</span>
+        <h2 id="next-step-title">{copy.next}</h2>
+        <p>{copy.nextBody}</p>
+        <div class="blog-next-actions">
+          <a
+            class="blog-primary-link"
+            href={SITE.repository}
+            target="_blank"
+            rel="noreferrer"
+            data-umami-event="github_star_click"
+            data-umami-event-location="blog_cta"
+            data-umami-event-slug={post.data.slug}
+          >
+            ★ {copy.starGithub} <span data-github-stars hidden>(<span data-github-stars-value></span>)</span>
+            <Icon name="arrowUpRight" />
+          </a>
+          <a
+            href={`${localePath(lang)}#get-started`}
+            data-umami-event="jump_docker_deploy"
+            data-umami-event-location="blog_cta"
+          >
+            {copy.install}<Icon name="arrow" />
+          </a>
+          <a href={localePath(lang, `/docs/${topic.guide ? `${topic.guide}/` : ''}`)}>{topic.next}<Icon name="arrow" /></a>
+        </div>
+      </aside>
       {related.length > 0 && <section class="blog-related" aria-labelledby="related-title"><h2 id="related-title">{copy.related}</h2><div>{related.map(candidate => <a href={`${base}${candidate.data.slug}/`}><span>{blogTopics[lang][candidate.data.topic].title}</span><h3>{candidate.data.title}</h3><Icon name="arrow" /></a>)}</div></section>}
       <div class="blog-bottom-links"><a href={base}>← {copy.back}</a><a href="/rss.xml">{copy.feed}<Icon name="arrowUpRight" /></a></div>
     </div>

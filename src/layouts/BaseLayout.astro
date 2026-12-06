@@ -33,7 +33,7 @@ const pageTitle = title
   ? title.includes(SITE.name)
     ? title
     : `${title} | ${SITE.name}`
-  : `Enterprise AI Platform: Self-Hosted Gateway | ${SITE.name}`;
+  : `${SITE.name} — Self-Hosted Rust AI & MCP Gateway`;
 const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
 const canonical = new URL(Astro.url.pathname, site);
 const englishPath = Astro.url.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';

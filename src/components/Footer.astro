@@ -10,58 +10,87 @@ const { lang } = Astro.props;
 const copy = lang === 'zh'
   ? {
       homeAnchor: SITE.homeAnchor.zh,
-      intro: '1flowbase 是基于 Rust 与 PostgreSQL 的开源企业 AI 应用底座，提供私有化 AI 网关、动态业务表、原生 React TSX 页面、渐进式 MCP 与接口级 RBAC 治理。',
-      product: '平台与方案',
-      resources: '文档与开源资源',
-      homeLink: '企业 AI 应用底座首页',
-      fde: 'FDE 前线部署工程师平台',
-      features: '私有化 AI 网关与应用运行时',
-      useCases: '企业 AI 落地场景',
-      smartRouting: '大模型智能路由教程',
-      blog: '工程实践博客',
+      intro: '1flowbase 是基于 Rust 与 PostgreSQL 的开源自托管 AI 网关、渐进式 MCP 引擎与应用运行时，让 Claude Code、OpenClaw、Codex 与团队业务应用共用同一套安全底座。',
+      product: '核心方案与对比',
+      resources: '文档与开源社区',
+      homeLink: '首页总览',
+      features: '核心功能与规格',
+      litellmAlt: 'Rust 单二进制替代 LiteLLM',
+      agentGateway: 'Claude Code / OpenClaw 统一网关',
+      fde: 'FDE 前线部署交付方案',
+      useCases: '典型落地场景',
+      blog: '工程博客',
       docs: '产品开发文档',
-      license: 'Apache-2.0 许可协议',
+      github: 'GitHub 开源仓库 (★ Star)',
+      releases: '下载最新版本 (Releases)',
       issues: 'GitHub Issues 反馈',
-      source: '官网仓库源码',
+      twitter: 'X (Twitter) 动态',
+      wechat: '微信交流与公众号',
+      license: 'Apache-2.0 许可协议',
       rights: 'Apache-2.0 开源免费，支持私有化自托管。',
     }
   : {
       homeAnchor: SITE.homeAnchor.en,
-      intro: '1flowbase is an open-source, self-hosted Enterprise AI Platform built in Rust and PostgreSQL—unifying AI Gateway routing, dynamic tables, React TSX UIs, Progressive MCP, and RBAC.',
-      product: 'Platform & Solutions',
-      resources: 'Docs & Open Source',
-      homeLink: 'Enterprise AI Platform Home',
-      fde: 'Forward Deployed Engineer Platform',
-      features: 'Self-Hosted AI Gateway & Runtime',
-      useCases: 'Enterprise AI Use Cases',
-      smartRouting: 'Smart LLM Routing Guide',
+      intro: '1flowbase is an open-source, self-hosted Rust & PostgreSQL AI Gateway, Progressive MCP engine, and application runtime for Claude Code, OpenClaw, Codex, and production teams.',
+      product: 'Product & Guides',
+      resources: 'Docs & Community',
+      homeLink: 'Home',
+      features: 'Features & Specifications',
+      litellmAlt: 'Rust Alternative to LiteLLM',
+      agentGateway: 'Claude Code & OpenClaw Gateway',
+      fde: 'Forward-Deployed Engineering (FDE)',
+      useCases: 'Production Use Cases',
       blog: 'Engineering Blog',
-      docs: 'Documentation Directory',
-      license: 'Apache-2.0 License',
+      docs: 'Documentation',
+      github: 'GitHub Repository (★ Star)',
+      releases: 'Latest Releases',
       issues: 'GitHub Issues',
-      source: 'Website Source',
+      twitter: 'X (Twitter)',
+      wechat: 'WeChat Community',
+      license: 'Apache-2.0 License',
       rights: 'Free & open-source under Apache-2.0. Self-hostable.',
     };
 ---
 
 <footer class="relative overflow-hidden border-t border-line bg-white">
-  <div class="site-container relative z-10 grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.7fr_1.15fr_1fr]">
+  <div class="site-container relative z-10 grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1.2fr_1.1fr]">
     <div>
       <a href={localePath(lang)} title={copy.homeAnchor} aria-label={copy.homeAnchor}>
         <Logo />
         <span class="sr-only">{copy.homeAnchor}</span>
       </a>
       <p class="mt-4 max-w-sm text-sm leading-7 text-muted">{copy.intro}</p>
-      <p class="mt-3 text-xs font-bold text-emerald">
-        <a class="hover:underline" href={localePath(lang)} title={copy.homeAnchor}>{copy.homeAnchor} →</a>
-      </p>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <a
+          class="inline-flex items-center gap-2 rounded-full bg-[#08231c] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#064e3b]"
+          href={SITE.repository}
+          target="_blank"
+          rel="noreferrer"
+          data-umami-event="github_star_click"
+          data-umami-event-location="footer_badge"
+        >
+          <span>★ {lang === 'zh' ? 'GitHub 点 Star' : 'Star on GitHub'}</span>
+          <span class="text-emerald-200" data-github-stars hidden><span data-github-stars-value></span></span>
+        </a>
+        <a
+          class="text-xs font-bold text-emerald hover:underline"
+          href="https://x.com/Tacihu2021"
+          target="_blank"
+          rel="noreferrer"
+          data-umami-event="community_click"
+          data-umami-event-channel="twitter"
+        >
+          X / Twitter ↗
+        </a>
+      </div>
     </div>
     <div>
       <h2 class="text-sm font-black text-ink">{copy.product}</h2>
       <ul class="mt-4 grid gap-3 text-sm text-muted">
-        <li><a class="hover:text-emerald" href={localePath(lang)} title={copy.homeAnchor}>{copy.homeLink}</a></li>
-        <li><a class="hover:text-emerald" href={localePath(lang, '/forward-deployed-engineering/')}>{copy.fde}</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/features/')}>{copy.features}</a></li>
+        <li><a class="hover:text-emerald" href={localePath(lang, '/blog/rust-litellm-alternative-ai-mcp-gateway/')}>{copy.litellmAlt}</a></li>
+        <li><a class="hover:text-emerald" href={localePath(lang, '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/')}>{copy.agentGateway}</a></li>
+        <li><a class="hover:text-emerald" href={localePath(lang, '/forward-deployed-engineering/')}>{copy.fde}</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/use-cases/')}>{copy.useCases}</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/blog/')}>{copy.blog}</a></li>
       </ul>
@@ -70,10 +99,22 @@ const copy = lang === 'zh'
       <h2 class="text-sm font-black text-ink">{copy.resources}</h2>
       <ul class="mt-4 grid gap-3 text-sm text-muted">
         <li><a class="hover:text-emerald" href={localePath(lang, '/docs/')}>{copy.docs}</a></li>
-        <li><a class="hover:text-emerald" href={localePath(lang, '/docs/smart-routing/')}>{copy.smartRouting}</a></li>
+        <li>
+          <a
+            class="hover:text-emerald"
+            href={SITE.repository}
+            target="_blank"
+            rel="noreferrer"
+            data-umami-event="github_star_click"
+            data-umami-event-location="footer_list"
+          >
+            {copy.github} ↗
+          </a>
+        </li>
+        <li><a class="hover:text-emerald" href={`${SITE.repository}/releases/latest`} target="_blank" rel="noreferrer">{copy.releases} ↗</a></li>
+        <li><a class="hover:text-emerald" href={SITE.issues} target="_blank" rel="noreferrer">{copy.issues} ↗</a></li>
+        <li><a class="hover:text-emerald" href="https://github.com/taichuy/1flowbase/blob/main/docs/assets/community/wechat.jpg" target="_blank" rel="noreferrer" data-umami-event="community_click" data-umami-event-channel="wechat">{copy.wechat} ↗</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/license/')}>{copy.license}</a></li>
-        <li><a class="hover:text-emerald" href={SITE.issues}>{copy.issues}</a></li>
-        <li><a class="hover:text-emerald" href={SITE.websiteRepository}>{copy.source}</a></li>
       </ul>
     </div>
   </div>
@@ -84,8 +125,8 @@ const copy = lang === 'zh'
   </div>
   <div class="relative z-10 border-t border-line bg-white/90">
     <div class="site-container flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-      <p>© {new Date().getFullYear()} <a class="font-semibold hover:text-emerald" href={localePath(lang)} title={copy.homeAnchor}>{copy.homeAnchor}</a>. {copy.rights}</p>
-      <p>{SITE.license} | Verified {SITE.verifiedDate}</p>
+      <p>© {new Date().getFullYear()} <a class="font-semibold hover:text-emerald" href={localePath(lang)} title={copy.homeAnchor}>1flowbase</a>. {copy.rights}</p>
+      <p>{SITE.license} · Verified {SITE.verifiedDate}</p>
     </div>
   </div>
 </footer>

@@ -19,23 +19,51 @@ const switchHref = alternatePath ?? (path.startsWith('/404')
     ? path.replace(/^\/zh/, '') || '/'
     : `/zh${path === '/' ? '/' : path}`);
 
+const isFeaturesActive = path.startsWith(localePath(lang, '/features/'));
 const isSolutionsActive =
   path.startsWith(localePath(lang, '/use-cases/')) ||
   path.startsWith(localePath(lang, '/forward-deployed-engineering/'));
+const isDocsActive = path.startsWith(localePath(lang, '/docs/'));
 
 const labels = lang === 'zh'
-  ? { templates: '应用模板', solutions: '解决方案', nav: [['博客', '/blog/']], docs: '文档', language: 'EN', menu: '打开导航', close: '关闭导航', navigation: '主导航', home: SITE.homeAnchor.zh, switchLanguage: 'Switch to English' }
-  : { templates: 'Features', solutions: 'Solutions', nav: [['Blog', '/blog/']], docs: 'Docs', language: '中文', menu: 'Open navigation', close: 'Close navigation', navigation: 'Main navigation', home: SITE.homeAnchor.en, switchLanguage: '切换到中文' };
+  ? {
+      templates: '产品功能',
+      solutions: '解决方案',
+      nav: [['博客', '/blog/']],
+      docs: '文档',
+      language: 'EN',
+      menu: '打开导航',
+      close: '关闭导航',
+      navigation: '主导航',
+      home: SITE.homeAnchor.zh,
+      switchLanguage: 'Switch to English',
+      starLabel: 'Star',
+      githubAria: '前往 GitHub 为 1flowbase 点亮 Star',
+    }
+  : {
+      templates: 'Features',
+      solutions: 'Solutions',
+      nav: [['Blog', '/blog/']],
+      docs: 'Docs',
+      language: '中文',
+      menu: 'Open navigation',
+      close: 'Close navigation',
+      navigation: 'Main navigation',
+      home: SITE.homeAnchor.en,
+      switchLanguage: '切换到中文',
+      starLabel: 'Star',
+      githubAria: 'Star 1flowbase on GitHub',
+    };
 ---
 <header class="site-header" data-site-header>
   <div class="site-container header-row">
     <a href={localePath(lang)} aria-label={labels.home} title={labels.home}><Logo /><span class="sr-only">{labels.home}</span></a>
     <nav class="desktop-navigation" aria-label={labels.navigation}>
       <div class="desktop-docs" data-disclosure>
-        <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="desktop-templates-panel" data-disclosure-toggle>
+        <button type="button" class:list={['navigation-toggle', isFeaturesActive && 'is-active-section']} aria-expanded="false" aria-controls="desktop-templates-panel" data-disclosure-toggle>
           {labels.templates}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
         </button>
-        <div id="desktop-templates-panel" class="desktop-docs-panel template-panel" hidden><TemplateNavigation lang={lang} /></div>
+        <div id="desktop-templates-panel" class="desktop-docs-panel solutions-panel" hidden><TemplateNavigation lang={lang} /></div>
       </div>
       <div class="desktop-docs" data-disclosure>
         <button type="button" class:list={['navigation-toggle', isSolutionsActive && 'is-active-section']} aria-expanded="false" aria-controls="desktop-solutions-panel" data-disclosure-toggle>
@@ -45,7 +73,7 @@ const labels = lang === 'zh'
       </div>
       {labels.nav.map(([label, href]) => <a href={localePath(lang, href)} aria-current={path.startsWith(localePath(lang, href)) ? 'page' : undefined}>{label}</a>)}
       <div class="desktop-docs" data-disclosure>
-        <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="desktop-docs-panel" data-disclosure-toggle>
+        <button type="button" class:list={['navigation-toggle', isDocsActive && 'is-active-section']} aria-expanded="false" aria-controls="desktop-docs-panel" data-disclosure-toggle>
           {labels.docs}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
         </button>
         <div id="desktop-docs-panel" class="desktop-docs-panel" hidden><DocsNavigation lang={lang} /></div>
@@ -53,9 +81,19 @@ const labels = lang === 'zh'
     </nav>
     <div class="header-actions">
       <a class="language-link" href={switchHref} aria-label={labels.switchLanguage} lang={lang === 'zh' ? 'en' : 'zh-CN'}>{labels.language}</a>
-      <a class="github-icon-link desktop-github" href={SITE.repository} target="_blank" rel="noreferrer" aria-label={lang === 'zh' ? '在 GitHub 查看 1flowbase 仓库' : 'View 1flowbase on GitHub'} title="1flowbase on GitHub">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.63 0c2.15-1.46 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.27-5.15 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" /></svg>
-        <span class="github-star-badge" data-github-stars hidden><span data-github-stars-value></span></span>
+      <a
+        class="github-star-pill"
+        href={SITE.repository}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={labels.githubAria}
+        title={labels.githubAria}
+        data-umami-event="github_star_click"
+        data-umami-event-location="header"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="gh-pill-icon"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.63 0c2.15-1.46 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.27-5.15 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" /></svg>
+        <span class="gh-pill-label">{labels.starLabel}</span>
+        <span class="gh-pill-count" data-github-stars hidden>★ <span data-github-stars-value></span></span>
       </a>
       <button type="button" class="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-navigation" aria-label={labels.menu} data-open-label={labels.menu} data-close-label={labels.close}>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path class="menu-lines" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-cross" d="m6 6 12 12M6 18 18 6"/></svg>
@@ -77,16 +115,26 @@ const labels = lang === 'zh'
         <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="mobile-docs-panel" data-disclosure-toggle>{labels.docs}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg></button>
         <div id="mobile-docs-panel" hidden><DocsNavigation lang={lang} /></div>
       </div>
-      <a class="github-link mobile-github" href={SITE.repository} target="_blank" rel="noreferrer">GitHub <span data-github-stars hidden>★ <span data-github-stars-value></span></span><svg aria-hidden="true" viewBox="0 0 16 16" class="navigation-arrow"><path d="M4 12 12 4M4 4h8v8" /></svg></a>
+      <a
+        class="github-link mobile-github"
+        href={SITE.repository}
+        target="_blank"
+        rel="noreferrer"
+        data-umami-event="github_star_click"
+        data-umami-event-location="mobile_menu"
+      >
+        {lang === 'zh' ? '前往 GitHub 点 Star' : 'Star on GitHub'} <span data-github-stars hidden>★ <span data-github-stars-value></span></span>
+        <svg aria-hidden="true" viewBox="0 0 16 16" class="navigation-arrow"><path d="M4 12 12 4M4 4h8v8" /></svg>
+      </a>
     </nav>
   </div>
-    <nav class="navigation-fallback site-container flex flex-wrap gap-4 py-4 text-sm font-semibold" aria-label={labels.navigation}>
-      <details><summary>{labels.templates}</summary><TemplateNavigation lang={lang} /></details>
-      <details><summary>{labels.solutions}</summary><SolutionsNavigation lang={lang} /></details>
-      {labels.nav.map(([label, href]) => <a href={localePath(lang, href)}>{label}</a>)}
-      <a href={localePath(lang, '/docs/')}>{labels.docs}</a>
-      <a href={SITE.repository}>GitHub</a>
-    </nav>
+  <nav class="navigation-fallback site-container flex flex-wrap gap-4 py-4 text-sm font-semibold" aria-label={labels.navigation}>
+    <a href={localePath(lang, '/features/')}>{labels.templates}</a>
+    <a href={localePath(lang, '/use-cases/')}>{labels.solutions}</a>
+    {labels.nav.map(([label, href]) => <a href={localePath(lang, href)}>{label}</a>)}
+    <a href={localePath(lang, '/docs/')}>{labels.docs}</a>
+    <a href={SITE.repository}>GitHub</a>
+  </nav>
 </header>
 
 <script>
@@ -118,39 +166,58 @@ const labels = lang === 'zh'
   const header = document.querySelector<HTMLElement>('[data-site-header]')!;
   const mobileToggle = header.querySelector<HTMLButtonElement>('.mobile-menu-toggle')!;
   const toggles = [...header.querySelectorAll<HTMLButtonElement>('[aria-controls]')];
+  const hoverOpenedAt = new WeakMap<HTMLButtonElement, number>();
+  const pinnedOpen = new WeakSet<HTMLButtonElement>();
+
   const setExpanded = (toggle: HTMLButtonElement, expanded: boolean) => {
     toggle.setAttribute('aria-expanded', String(expanded));
     document.getElementById(toggle.getAttribute('aria-controls')!)!.hidden = !expanded;
+    if (!expanded) pinnedOpen.delete(toggle);
     if (toggle === mobileToggle) toggle.setAttribute('aria-label', expanded ? toggle.dataset.closeLabel! : toggle.dataset.openLabel!);
   };
   const closeAll = () => toggles.forEach(toggle => setExpanded(toggle, false));
   const desktopHover = window.matchMedia('(min-width: 960px) and (hover: hover) and (pointer: fine)');
+
   header.querySelectorAll<HTMLElement>('.desktop-navigation [data-disclosure]').forEach(disclosure => {
     const toggle = disclosure.querySelector<HTMLButtonElement>('[data-disclosure-toggle]')!;
     disclosure.addEventListener('pointerenter', event => {
       if (!desktopHover.matches || event.pointerType === 'touch') return;
       toggles.filter(button => button !== toggle && button !== mobileToggle).forEach(button => setExpanded(button, false));
-      setExpanded(toggle, true);
+      if (toggle.getAttribute('aria-expanded') !== 'true') {
+        hoverOpenedAt.set(toggle, Date.now());
+        setExpanded(toggle, true);
+      }
     });
     disclosure.addEventListener('pointerleave', event => {
       if (!desktopHover.matches || event.pointerType === 'touch') return;
-      if (!disclosure.contains(document.activeElement)) setExpanded(toggle, false);
+      if (!pinnedOpen.has(toggle) && !disclosure.contains(document.activeElement)) setExpanded(toggle, false);
     });
     disclosure.addEventListener('focusout', event => {
       if (event.relatedTarget instanceof Node && !disclosure.contains(event.relatedTarget) && !disclosure.matches(':hover')) setExpanded(toggle, false);
     });
   });
+
   toggles.forEach(toggle => toggle.addEventListener('click', () => {
-    const expanded = toggle.getAttribute('aria-expanded') !== 'true';
-    if (expanded && toggle !== mobileToggle) toggles.filter(button => button !== toggle && button !== mobileToggle).forEach(button => setExpanded(button, false));
+    const isCurrentlyOpen = toggle.getAttribute('aria-expanded') === 'true';
+    const openedJustNowByHover = Date.now() - (hoverOpenedAt.get(toggle) ?? 0) < 450;
+    // If desktop hover just opened the dropdown as the user moved in to click it, pin it open instead of slamming it shut.
+    if (isCurrentlyOpen && toggle !== mobileToggle && desktopHover.matches && openedJustNowByHover && !pinnedOpen.has(toggle)) {
+      pinnedOpen.add(toggle);
+      return;
+    }
+    const expanded = !isCurrentlyOpen;
+    if (expanded && toggle !== mobileToggle) {
+      toggles.filter(button => button !== toggle && button !== mobileToggle).forEach(button => setExpanded(button, false));
+      pinnedOpen.add(toggle);
+    }
     setExpanded(toggle, expanded);
     if (toggle === mobileToggle && !expanded) header.querySelectorAll<HTMLButtonElement>('[data-disclosure-toggle]').forEach(button => setExpanded(button, false));
   }));
+
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     const open = toggles.filter(toggle => toggle.getAttribute('aria-expanded') === 'true');
     if (!open.length) return;
-    // Close the nested disclosure first; another Escape closes mobile navigation.
     const toggle = open.find(button => button !== mobileToggle) ?? mobileToggle;
     setExpanded(toggle, false);
     toggle.focus();

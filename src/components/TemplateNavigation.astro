@@ -1,13 +1,61 @@
 ---
-import { type Locale } from '../config';
+import { type Locale, localePath } from '../config';
+
 const { lang } = Astro.props as { lang: Locale };
-// Populate destinations when the application URLs are available.
-const links: { label: string; href?: string }[] = lang === 'zh'
-  ? [{ label: 'LLM聚合网关' }, { label: '个人笔记' }, { label: '更多' }]
-  : [{ label: 'LLM Gateway' }, { label: 'Personal Notes' }, { label: 'More' }];
+
+const groups =
+  lang === 'zh'
+    ? [
+        {
+          title: '核心运行时能力',
+          links: [
+            ['核心功能与技术规格', '三协议 AI 网关、PostgreSQL 动态表、React TSX 与渐进式 MCP', '/features/'],
+            ['架构与生态选型对比', '对比 LiteLLM、Dify、NocoBase 与 Langfuse 的真实边界', '/#comparison'],
+            ['一键 Docker / 原生部署', '单二进制 Rust 编译，Linux / macOS / Windows 几分钟跑通', '/#get-started'],
+          ],
+        },
+        {
+          title: '热门场景与替代方案',
+          links: [
+            ['Rust 单二进制替代 LiteLLM', '零 Python 依赖链，Apache-2.0 开源安全自托管网关', '/blog/rust-litellm-alternative-ai-mcp-gateway/'],
+            ['Claude Code / OpenClaw / Codex 网关', '统一多模型路由、三级轨迹日志、Token 账单与 4 元工具 MCP', '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/'],
+          ],
+        },
+      ]
+    : [
+        {
+          title: 'Core Runtime Capabilities',
+          links: [
+            ['Features & Specifications', '3-protocol AI Gateway, PostgreSQL tables, React TSX & Progressive MCP', '/features/'],
+            ['Compare vs. LiteLLM, Dify & Langfuse', 'Clear architectural boundaries and when to combine them', '/#comparison'],
+            ['Self-Hosted Quick Start', 'Single Rust binary & Docker Compose with PostgreSQL 18', '/#get-started'],
+          ],
+        },
+        {
+          title: 'High-Intent Guides',
+          links: [
+            ['Rust Alternative to LiteLLM', 'Single-binary AI & MCP gateway without Python supply-chain overhead', '/blog/rust-litellm-alternative-ai-mcp-gateway/'],
+            ['Claude Code, OpenClaw & Codex Gateway', '3-tier PostgreSQL traces, Token BOM & 4-tool Progressive MCP', '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/'],
+          ],
+        },
+      ];
 ---
-<div class="template-navigation">
-  {links.map(({ label, href }) => href
-    ? <a class="docs-navigation-link" href={href}><span>{label}</span></a>
-    : <span class="docs-navigation-link template-link-pending" aria-disabled="true"><span>{label}</span></span>)}
+
+<div class="docs-navigation">
+  {groups.map((group) => (
+    <div class="docs-navigation-group">
+      <p class="docs-navigation-heading">{group.title}</p>
+      {group.links.map(([title, description, href]) => (
+        <a class="docs-navigation-link" href={localePath(lang, href)}>
+          <span>
+            {title}
+            <svg aria-hidden="true" viewBox="0 0 16 16" class="navigation-arrow">
+              <path d="M4 12 12 4M4 4h8v8" />
+            </svg>
+          </span>
+          <small>{description}</small>
+        </a>
+      ))}
+    </div>
+  ))}
 </div>

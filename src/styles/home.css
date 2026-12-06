@@ -5,6 +5,7 @@
   --home-line: #e2efea;
   background: #ffffff;
   color: var(--home-ink);
+  overflow-x: clip;
 }
 
 .runtime-home svg {
@@ -108,17 +109,37 @@
   width: min(1240px, calc(100% - 2.5rem));
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(40px, 5.2vw, 72px);
+  gap: clamp(32px, 4.8vw, 68px);
   align-items: center;
-  padding-top: clamp(32px, 4vw, 48px);
-  padding-bottom: clamp(48px, 6vw, 76px);
+  padding-top: clamp(28px, 3.6vw, 44px);
+  padding-bottom: clamp(44px, 5.5vw, 72px);
+}
+
+.hero-copy,
+.hero-visual-col {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #cce7dc;
+  background: rgb(255 255 255 / 92%);
+  font-size: 12px;
+  font-weight: 700;
+  color: #065f46;
 }
 
 .hero-copy h1 {
-  margin: 0 0 22px;
-  font-size: clamp(38px, 4.3vw, 56px);
-  font-weight: 790;
-  line-height: 1.14;
+  margin: 0 0 16px;
+  font-size: clamp(32px, 4.1vw, 52px);
+  font-weight: 800;
+  line-height: 1.12;
   letter-spacing: -0.04em;
 }
 
@@ -140,22 +161,22 @@
 }
 
 .hero-subtitle {
-  margin: 0 0 22px;
+  margin: 0 0 14px;
   max-width: 540px;
   font-size: 16.5px;
-  font-weight: 500;
-  line-height: 1.65;
-  color: #355048;
+  font-weight: 560;
+  line-height: 1.6;
+  color: #214037;
   text-wrap: balance;
 }
 
 .hero-lead {
-  margin: 0 0 28px;
-  max-width: 470px;
-  font-size: 15px;
-  line-height: 1.9;
+  margin: 0 0 22px;
+  max-width: 510px;
+  font-size: 14.5px;
+  line-height: 1.78;
   font-weight: 400;
-  color: #5b726a;
+  color: #546d65;
 }
 
 /* Interactive Capability Route Pills synchronized with Right Workbench */
@@ -163,8 +184,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 32px;
+  gap: 8px;
+  margin-top: 22px;
 }
 
 .route-pill {
@@ -387,9 +408,63 @@
 }
 
 .hero-version-note {
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   font-size: 12px;
   color: #627d75;
+}
+
+.hero-star-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+  color: #a7f3d0;
+  font-size: 12.5px;
+  font-weight: 760;
+}
+
+.hero-binary-row {
+  margin-top: 12px;
+  position: relative;
+  z-index: 5;
+}
+
+.binary-picker {
+  display: inline-block;
+  position: relative;
+}
+
+.binary-picker > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #047857;
+  cursor: pointer;
+  list-style: none;
+  padding: 3px 0;
+}
+
+.binary-picker > summary::-webkit-details-marker {
+  display: none;
+}
+
+.binary-picker > summary:hover {
+  color: #064e3b;
+  text-decoration: underline;
+}
+
+.binary-picker > summary svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.16s ease;
+}
+
+.binary-picker[open] > summary svg {
+  transform: rotate(180deg);
 }
 
 /* 3. ARCHITECTURE */
@@ -837,6 +912,51 @@
 }
 
 @media (max-width: 680px) {
+  .hero-split {
+    width: calc(100% - 1.5rem);
+    padding-top: 22px;
+    padding-bottom: 36px;
+    gap: 24px;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(28px, 8vw, 36px);
+    margin-bottom: 12px;
+  }
+
+  .hero-subtitle {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .hero-lead {
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .hero-actions {
+    width: 100%;
+  }
+
+  .hero-actions .button-primary,
+  .hero-actions .button-secondary {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0 16px;
+  }
+
+  .route-pill {
+    max-width: 100%;
+    font-size: 12px;
+    padding: 6px 11px 6px 8px;
+    flex-wrap: wrap;
+  }
+
+  .download-menu {
+    width: min(calc(100vw - 2rem), 300px);
+  }
+
   .os-cards {
     grid-template-columns: 1fr;
   }

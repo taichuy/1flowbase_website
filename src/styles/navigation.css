@@ -7,11 +7,15 @@
 .language-link:hover { color: var(--color-emerald); background: white; }
 .github-link { align-items: center; justify-content: center; gap: .65rem; border-radius: 999px; padding: .7rem 1.1rem; background: var(--color-night); color: white; font-size: .875rem; font-weight: 700; }
 .github-link:hover { background: var(--color-forest); }
-.github-icon-link { position: relative; flex-shrink: 0; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-right: .5rem; border-radius: 50%; color: var(--color-ink); }
-.github-icon-link:hover { color: var(--color-emerald); background: white; }
-.github-icon-link:focus-visible { outline: 2px solid var(--color-emerald); outline-offset: 4px; }
-.github-icon-link > svg { width: 1.9rem; height: 1.9rem; }
-.github-star-badge { position: absolute; top: -.1rem; right: -.65rem; display: inline-flex; align-items: center; justify-content: center; gap: .2rem; min-width: 1.6rem; padding: .12rem .4rem; border: 1px solid var(--color-line); border-radius: 999px; background: white; color: var(--color-ink); box-shadow: 0 2px 5px rgb(0 0 0 / 10%); font-size: .7rem; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.github-star-pill { display: inline-flex; align-items: center; gap: .45rem; padding: .48rem .85rem; border-radius: 999px; background: var(--color-night); color: #ffffff; font-size: .82rem; font-weight: 700; line-height: 1; white-space: nowrap; box-shadow: 0 4px 12px rgb(4 61 49 / 14%); transition: background 150ms ease, transform 150ms ease; }
+.github-star-pill:hover { background: var(--color-forest); transform: translateY(-1px); }
+.github-star-pill:focus-visible { outline: 2px solid var(--color-emerald); outline-offset: 3px; }
+.gh-pill-icon { width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
+.gh-pill-count { display: inline-flex; align-items: center; gap: .2rem; padding: .22rem .48rem; margin-left: .1rem; border-radius: 999px; background: rgb(255 255 255 / 14%); font-size: .74rem; font-weight: 750; color: #a7f3d0; }
+@media (max-width: 480px) {
+  .gh-pill-label { display: none; }
+  .github-star-pill { padding: .45rem .65rem; }
+}
 .navigation-toggle { display: flex; align-items: center; justify-content: space-between; gap: .5rem; cursor: pointer; color: inherit; font: inherit; }
 .navigation-toggle svg { width: .8rem; height: .8rem; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform 160ms ease; }
 .navigation-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }

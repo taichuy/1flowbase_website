@@ -38,11 +38,11 @@ const commands = [
 ];
 
 const binaries = [
+  ['windows', 'x64', 'Windows · x64', '1flowbase-windows-x64.zip'],
   ['macos', 'arm64', 'macOS · Apple Silicon (arm64)', '1flowbase-macos-arm64.tar.gz'],
   ['macos', 'x64', 'macOS · Intel (x64)', '1flowbase-macos-x64.tar.gz'],
   ['linux', 'x64', 'Linux · x64', '1flowbase-linux-x64.tar.gz'],
   ['linux', 'arm64', 'Linux · arm64', '1flowbase-linux-arm64.tar.gz'],
-  ['windows', 'x64', 'Windows · x64', '1flowbase-windows-x64.zip'],
 ] as const;
 
 const chipIcons = ['route', 'database', 'layout'];
@@ -68,72 +68,6 @@ const chipIcons = ['route', 'database', 'layout'];
           {c.leadBold}{c.leadBody}
         </p>
 
-        <!-- Primary Conversion Actions: GitHub Star + 1-Line Docker Self-Host -->
-        <div class="hero-actions">
-          <a
-            class="button-primary hero-github-cta"
-            href={SITE.repository}
-            target="_blank"
-            rel="noreferrer"
-            data-umami-event="github_star_click"
-            data-umami-event-location="hero"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="gh-mini">
-              <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.63 0c2.15-1.46 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.27-5.15 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" />
-            </svg>
-            <span>{c.primary}</span>
-            <span class="hero-star-pill" data-github-stars hidden>★ <span data-github-stars-value></span></span>
-          </a>
-
-          <a
-            class="button-secondary"
-            href="#get-started"
-            data-umami-event="jump_docker_deploy"
-            data-umami-event-location="hero"
-          >
-            <span>{c.secondary}</span>
-            <Icon name="arrow" />
-          </a>
-        </div>
-
-        <!-- Compact Native Binary Picker (avoids blind 160MB auto-downloads on first click or mobile) -->
-        <div class="hero-binary-row">
-          <details class="binary-picker" data-download-selector>
-            <summary>
-              <span data-download-label>{zh ? '或下载单二进制安装包（macOS / Linux / Windows）' : 'Or download native binary (macOS · Linux · Windows)'}</span>
-              <Icon name="chevronDown" />
-            </summary>
-            <div class="download-menu">
-              <p>{zh ? '选择系统和处理器（约 160–200 MB，含单二进制运行时）' : 'Choose OS & architecture (~160–200 MB single binary)'}</p>
-              {binaries.map(([os, arch, label, filename]) => (
-                <a
-                  href={`https://github.com/taichuy/1flowbase/releases/latest/download/${filename}`}
-                  data-download-os={os}
-                  data-download-arch={arch}
-                  data-umami-event="download_binary_click"
-                  data-umami-event-os={os}
-                  data-umami-event-arch={arch}
-                >
-                  <span>{label}</span>
-                  <Icon name="arrow" />
-                </a>
-              ))}
-              <a
-                class="all-releases"
-                href="https://github.com/taichuy/1flowbase/releases/latest"
-                target="_blank"
-                rel="noreferrer"
-                data-umami-event="github_releases_click"
-                data-umami-event-location="hero_picker"
-              >
-                {zh ? '查看 GitHub Releases 与校验说明' : 'View GitHub Releases & changelog'} ↗
-              </a>
-            </div>
-          </details>
-        </div>
-
-        <p class="hero-version-note">{c.versionNote}</p>
-
         <!-- Interactive scenario pills synchronized 1:1 with the right workbench tabs -->
         <div class="hero-route-pills" role="group" aria-label={zh ? '点击切换右侧界面示例' : 'Switch interactive workbench preview'}>
           {c.heroChips.map(([left, right], idx) => (
@@ -152,6 +86,64 @@ const chipIcons = ['route', 'database', 'layout'];
             </button>
           ))}
         </div>
+
+        <!-- Preserved dual install buttons: Local binary split button + Docker deploy -->
+        <div class="hero-actions">
+          <div class="local-download">
+            <a
+              class="button-primary download-main"
+              href="https://github.com/taichuy/1flowbase/releases/latest"
+              data-local-install
+              data-umami-event="download_binary_click"
+              data-umami-event-location="hero_main"
+            >
+              <span data-download-label>{c.primary}</span>
+            </a>
+            <details class="download-selector" data-download-selector>
+              <summary aria-label={zh ? '选择其他系统安装包' : 'Choose another platform'}>
+                <Icon name="chevronDown" />
+              </summary>
+              <div class="download-menu">
+                <p>{zh ? '选择系统和处理器' : 'Choose your system and processor'}</p>
+                {binaries.map(([os, arch, label, filename]) => (
+                  <a
+                    href={`https://github.com/taichuy/1flowbase/releases/latest/download/${filename}`}
+                    data-download-os={os}
+                    data-download-arch={arch}
+                    data-umami-event="download_binary_click"
+                    data-umami-event-os={os}
+                    data-umami-event-arch={arch}
+                  >
+                    <span>{label}</span>
+                    <Icon name="arrow" />
+                  </a>
+                ))}
+                <a
+                  class="all-releases"
+                  href="https://github.com/taichuy/1flowbase/releases/latest"
+                  target="_blank"
+                  rel="noreferrer"
+                  data-umami-event="github_releases_click"
+                  data-umami-event-location="hero_picker"
+                >
+                  {zh ? '查看全部发行版本' : 'View all releases'} ↗
+                </a>
+              </div>
+            </details>
+          </div>
+
+          <a
+            class="button-secondary"
+            href="#get-started"
+            data-umami-event="jump_docker_deploy"
+            data-umami-event-location="hero"
+          >
+            <span>{c.secondary}</span>
+            <Icon name="arrow" />
+          </a>
+        </div>
+
+        <p class="hero-version-note">{c.versionNote}</p>
       </div>
 
       <div class="hero-visual-col">
@@ -369,10 +361,25 @@ const chipIcons = ['route', 'database', 'layout'];
 </div>
 
 <script>
+  const installLink = document.querySelector<HTMLAnchorElement>('[data-local-install]');
   const downloadSelector = document.querySelector<HTMLDetailsElement>('[data-download-selector]');
-  if (downloadSelector) {
+  if (installLink && downloadSelector) {
+    const isZh = document.querySelector('.runtime-home')?.getAttribute('data-locale') === 'zh';
+    let matched = false;
+    installLink.addEventListener('click', (event) => {
+      if (!matched) {
+        event.preventDefault();
+        downloadSelector.open = true;
+        downloadSelector.querySelector<HTMLElement>('summary')?.focus();
+      }
+    });
     document.addEventListener('click', (event) => {
-      if (event.target instanceof Node && !downloadSelector.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !downloadSelector.contains(event.target) &&
+        event.target !== installLink &&
+        !installLink.contains(event.target)
+      ) {
         downloadSelector.open = false;
       }
     });
@@ -382,6 +389,45 @@ const chipIcons = ['route', 'database', 'layout'];
         downloadSelector.querySelector<HTMLElement>('summary')?.focus();
       }
     });
+    void (async () => {
+      const ua = navigator.userAgent;
+      const uaData = (
+        navigator as Navigator & {
+          userAgentData?: {
+            platform?: string;
+            getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string; bitness?: string }>;
+          };
+        }
+      ).userAgentData;
+      const platform = uaData?.platform || navigator.platform || ua;
+      const mobile = /Android|iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(platform) && navigator.maxTouchPoints > 1);
+      const os = mobile ? '' : /Win/i.test(platform) ? 'windows' : /Mac/i.test(platform) ? 'macos' : /Linux/i.test(platform) ? 'linux' : '';
+      let arch = '';
+      try {
+        const hints = await uaData?.getHighEntropyValues?.(['architecture', 'bitness']);
+        if (hints?.bitness === '64') {
+          if (/arm/i.test(hints.architecture ?? '')) arch = 'arm64';
+          else if (/x86/i.test(hints.architecture ?? '')) arch = 'x64';
+        }
+      } catch {
+        /* Browser does not expose processor hints. */
+      }
+      if (!arch && (os === 'linux' || os === 'windows')) {
+        const systemInfo = `${platform} ${ua}`;
+        if (/aarch64|arm64/i.test(systemInfo)) arch = 'arm64';
+        else if (/x86_64|x64|amd64|win64|wow64/i.test(systemInfo)) arch = 'x64';
+      }
+      const match = downloadSelector.querySelector<HTMLAnchorElement>(`[data-download-os="${os}"][data-download-arch="${arch}"]`);
+      const label = installLink.querySelector<HTMLElement>('[data-download-label]');
+      if (match && label) {
+        const system = match.querySelector('span')?.textContent ?? '';
+        installLink.href = match.href;
+        label.textContent = isZh ? `下载 ${system}` : `Download ${system}`;
+        matched = true;
+      } else if (label) {
+        label.textContent = isZh ? '本地安装' : 'Local install';
+      }
+    })();
   }
 
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {

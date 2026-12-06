@@ -58,15 +58,172 @@ summary:focus-visible {
   margin-inline: auto;
 }
 
+.wiki-surface {
+  background:
+    radial-gradient(circle at 82% 0%, rgb(100 227 177 / 10%), transparent 30rem),
+    linear-gradient(180deg, #fafefd 0%, #ffffff 14rem, #ffffff 100%);
+  border-bottom: 1px solid #e5f0eb;
+}
+
 .docs-reader-width,
 .docs-reader-shell {
-  width: min(1720px, calc(100% - 3rem));
+  width: min(1440px, calc(100% - 3rem));
   margin-inline: auto;
 }
 
 .docs-reader-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+}
+
+.wiki-standalone-shell {
+  width: min(1040px, calc(100% - 3rem));
+  margin-inline: auto;
+}
+
+.wiki-standalone-single {
+  width: min(780px, calc(100% - 3rem));
+}
+
+.wiki-standalone-with-toc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .wiki-standalone-with-toc {
+    grid-template-columns: minmax(0, 740px) 13.5rem;
+    justify-content: space-between;
+    align-items: start;
+    gap: 3rem;
+  }
+}
+
+.wiki-article-header {
+  margin-bottom: 2rem;
+}
+
+.wiki-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--color-muted);
+}
+
+.wiki-breadcrumb a {
+  color: var(--color-muted);
+  transition: color 140ms ease;
+}
+
+.wiki-breadcrumb a:hover {
+  color: var(--color-emerald);
+}
+
+.wiki-breadcrumb-sep {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  opacity: 0.5;
+}
+
+.wiki-article-title {
+  margin: 0.9rem 0 0;
+  color: var(--color-ink);
+  font-size: clamp(1.7rem, 2.5vw, 2.25rem);
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+
+:lang(zh-CN) .wiki-article-title {
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+.wiki-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-top: 1.25rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid #e5f0eb;
+}
+
+.wiki-meta-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
+.wiki-category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: #ecfdf5;
+  padding: 0.22rem 0.68rem;
+  color: #047857;
+  font-size: 0.73rem;
+  font-weight: 680;
+  box-shadow: inset 0 0 0 1px rgb(7 150 103 / 16%);
+}
+
+.wiki-category-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 999px;
+  background: #079667;
+}
+
+.wiki-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+
+.wiki-meta-sep {
+  opacity: 0.45;
+}
+
+.wiki-source-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid #d7e6df;
+  border-radius: 0.6rem;
+  background: #fafdfc;
+  padding: 0.38rem 0.72rem;
+  color: #29443c;
+  font-size: 0.76rem;
+  font-weight: 620;
+  line-height: 1.2;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.wiki-source-btn:hover {
+  border-color: rgb(7 150 103 / 42%);
+  background: #effbf5;
+  color: #047857;
+}
+
+.wiki-toc-link.is-active {
+  border-left-color: #079667;
+  color: #047857;
+  font-weight: 650;
 }
 
 .docs-page-title {
@@ -78,13 +235,13 @@ summary:focus-visible {
 
 @media (min-width: 1024px) {
   .docs-reader-shell {
-    grid-template-columns: 17rem minmax(0, 1fr);
-    gap: clamp(2rem, 3vw, 3.5rem);
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: clamp(2rem, 3vw, 3.25rem);
     transition: grid-template-columns 180ms ease;
   }
 
   .docs-reader-shell[data-sidebar-collapsed] {
-    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-columns: 2.75rem minmax(0, 1fr);
   }
 
   .docs-reader-shell[data-sidebar-collapsed] [data-sidebar-label],
@@ -99,11 +256,11 @@ summary:focus-visible {
 
 @media (min-width: 1280px) {
   .docs-reader-shell {
-    grid-template-columns: 17rem minmax(0, 1fr) 15rem;
+    grid-template-columns: 16rem minmax(0, 1fr) 13.5rem;
   }
 
   .docs-reader-shell[data-sidebar-collapsed] {
-    grid-template-columns: 3rem minmax(0, 1fr) 15rem;
+    grid-template-columns: 2.75rem minmax(0, 1fr) 13.5rem;
   }
 }
 
@@ -208,26 +365,41 @@ summary:focus-visible {
 }
 
 .prose-site {
-  color: #314a43;
-  font-size: 1.075rem;
-  line-height: 1.8;
+  color: #2c443d;
+  font-size: 1.02rem;
+  line-height: 1.82;
+}
+
+.prose-site > :first-child {
+  margin-top: 0;
 }
 
 .prose-site h2,
-.prose-site h3 {
+.prose-site h3,
+.prose-site h4 {
   color: #08231c;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
 .prose-site h2 {
-  margin: 3.5rem 0 1rem;
-  font-size: 2rem;
+  margin: 2.65rem 0 0.95rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e7f1ed;
+  font-size: 1.42rem;
+  font-weight: 740;
 }
 
 .prose-site h3 {
-  margin: 2.25rem 0 0.75rem;
-  font-size: 1.35rem;
+  margin: 2rem 0 0.7rem;
+  font-size: 1.16rem;
+  font-weight: 700;
+}
+
+.prose-site h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.02rem;
+  font-weight: 680;
 }
 
 .prose-site p,
@@ -236,63 +408,108 @@ summary:focus-visible {
 .prose-site pre,
 .prose-site blockquote,
 .prose-site table {
-  margin-block: 1.2rem;
+  margin-block: 1.15rem;
+}
+
+.prose-site strong {
+  color: #08231c;
+  font-weight: 660;
 }
 
 .prose-site ul,
 .prose-site ol {
-  padding-left: 1.5rem;
+  padding-left: 1.45rem;
+}
+
+.prose-site ul {
+  list-style-type: disc;
+}
+
+.prose-site ul ul {
+  list-style-type: circle;
+  margin-block: 0.45rem;
+}
+
+.prose-site ol {
+  list-style-type: decimal;
+}
+
+.prose-site li::marker {
+  color: #079667;
+  font-weight: 600;
 }
 
 .prose-site li + li {
   margin-top: 0.45rem;
 }
 
+.prose-site hr {
+  border: 0;
+  border-top: 1px solid #e3eee9;
+  margin-block: 2.25rem;
+}
+
 .prose-site a {
-  color: #087b58;
-  font-weight: 650;
+  color: #077b58;
+  font-weight: 620;
   text-decoration: underline;
   text-decoration-color: rgb(7 150 103 / 32%);
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+}
+
+.prose-site a:hover {
+  color: #045b42;
+  text-decoration-color: #079667;
 }
 
 .prose-site code:not(pre code) {
   border: 1px solid #dce9e4;
-  border-radius: 0.4rem;
-  background: #edf6f2;
-  padding: 0.12rem 0.35rem;
-  color: #075c45;
+  border-radius: 0.375rem;
+  background: #eff7f4;
+  padding: 0.1rem 0.38rem;
+  color: #065a44;
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.875em;
 }
 
 .prose-site pre {
   overflow-x: auto;
   border: 1px solid #183a31;
-  border-radius: 1rem;
+  border-radius: 0.9rem;
   background: #061c17;
-  padding: 1.25rem;
+  padding: 1.15rem 1.25rem;
   color: #d8f9eb;
   font-family: var(--font-mono);
-  font-size: 0.9rem;
-  line-height: 1.7;
+  font-size: 0.875rem;
+  line-height: 1.68;
 }
 
 .prose-site blockquote {
-  border-left: 3px solid #64e3b1;
+  border-left: 3px solid #079667;
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: #f4fbf8;
   margin-left: 0;
-  padding: 0.25rem 0 0.25rem 1.25rem;
-  color: #3e5a52;
+  padding: 0.75rem 1.15rem;
+  color: #355249;
+}
+
+.prose-site blockquote > :first-child {
+  margin-top: 0;
+}
+
+.prose-site blockquote > :last-child {
+  margin-bottom: 0;
 }
 
 .prose-site img {
   display: block;
   max-width: 100%;
   height: auto;
-  margin-block: 1.75rem;
+  margin-block: 1.65rem;
   border: 1px solid #dce9e4;
-  border-radius: 1rem;
-  box-shadow: 0 20px 55px rgb(4 61 49 / 8%);
+  border-radius: 0.9rem;
+  box-shadow: 0 18px 46px rgb(4 61 49 / 7%);
 }
 
 .prose-site table {
@@ -301,21 +518,25 @@ summary:focus-visible {
   overflow-x: auto;
   border-spacing: 0;
   border-collapse: collapse;
-  font-size: 0.95rem;
+  font-size: 0.93rem;
 }
 
 .prose-site th,
 .prose-site td {
   border: 1px solid #dce9e4;
-  padding: 0.7rem 0.85rem;
+  padding: 0.65rem 0.85rem;
   text-align: left;
   vertical-align: top;
 }
 
 .prose-site th {
-  background: #edf6f2;
+  background: #eff7f4;
   color: #08231c;
-  font-weight: 750;
+  font-weight: 700;
+}
+
+.prose-site tbody tr:nth-child(even) td {
+  background: #fafdfc;
 }
 
 @media (max-width: 640px) {
@@ -324,8 +545,10 @@ summary:focus-visible {
   }
 
   .docs-reader-width,
-  .docs-reader-shell {
-    width: min(100% - 1.25rem, 1720px);
+  .docs-reader-shell,
+  .wiki-standalone-shell,
+  .wiki-standalone-single {
+    width: min(100% - 1.5rem, 1440px);
   }
 
   .section-shell {

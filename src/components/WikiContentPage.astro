@@ -39,27 +39,93 @@ function extractSummary(markdown: string | undefined, fallback: string): string 
   return cleaned.length > 155 ? `${cleaned.slice(0, 152).trim()}...` : cleaned;
 }
 
+function estimateReadingMinutes(markdown: string | undefined): number {
+  if (!markdown) return 1;
+  const plain = markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*_`~|-]/g, ' ');
+  const cjkChars = (plain.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  const latinWords = (plain.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9]+/g) ?? []).length;
+  const minutes = cjkChars / 350 + latinWords / 220;
+  return Math.max(1, Math.round(minutes));
+}
+
 const { entry, headings } = Astro.props;
 const lang = entry.data.lang as Locale;
 const isGuide = entry.data.kind === 'guide';
+const isWebsiteWiki = entry.data.sourceUrl.includes('/1flowbase_website/wiki');
 const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
+
 const guides = isGuide
   ? (await getCollection('wikiPages', ({ data }) => data.kind === 'guide' && data.lang === lang))
       .sort((a, b) => a.data.categoryOrder - b.data.categoryOrder || a.data.order - b.data.order)
   : [];
 const categories = Array.from(Map.groupBy(guides, (guide) => guide.data.category));
+const currentGuideIndex = isGuide ? guides.findIndex((guide) => guide.data.slug === entry.data.slug) : -1;
+const prevGuide = currentGuideIndex > 0 ? guides[currentGuideIndex - 1] : null;
+const nextGuide = currentGuideIndex >= 0 && currentGuideIndex < guides.length - 1 ? guides[currentGuideIndex + 1] : null;
+
 const alternatePath = entry.data.alternatePath ?? (lang === 'zh' ? '/docs/' : '/zh/docs/');
 const homeAnchor = SITE.homeAnchor[lang];
-const copy = lang === 'zh'
-  ? { docs: '开发文档', license: '开源与社区许可协议', source: '查看原文', sourceLabel: '内容来源', sourceName: '1flowbase 项目 Wiki', sourceHint: '构建时自动同步最新正文', contents: '本文目录', all: '全部文档', collapse: '收起文档目录', expand: '展开文档目录' }
-  : { docs: 'Documentation', license: 'Open-Source & Community License', source: 'View source', sourceLabel: 'Content source', sourceName: '1flowbase Wiki', sourceHint: 'Synced automatically at build time', contents: 'On this page', all: 'All documentation', collapse: 'Collapse documentation', expand: 'Expand documentation' };
+const readMinutes = estimateReadingMinutes(entry.body);
+const tocHeadings = headings.filter((heading) => heading.depth === 2 || (isGuide && heading.depth === 3));
+const hasToc = tocHeadings.length >= 2;
 
-const title = entry.data.title || (isGuide ? copy.docs : copy.license);
+const copy = lang === 'zh'
+  ? {
+      home: '首页',
+      docs: '开发文档',
+      licenseShort: '开源协议',
+      licenseBadge: '开源与社区许可协议',
+      source: '查看 Wiki 原文',
+      syncedFrom: isWebsiteWiki ? '同步自官网 Wiki' : '同步自项目 Wiki',
+      readTime: `约 ${readMinutes} 分钟阅读`,
+      contents: '本页目录',
+      all: '全部文档',
+      browseDocs: '展开文档目录',
+      collapse: '收起文档目录',
+      expand: '展开文档目录',
+      prev: '上一篇',
+      next: '下一篇',
+      backHome: '返回首页',
+    }
+  : {
+      home: 'Home',
+      docs: 'Docs',
+      licenseShort: 'License',
+      licenseBadge: 'Open-Source & Community License',
+      source: 'View on Wiki',
+      syncedFrom: isWebsiteWiki ? 'Synced from Website Wiki' : 'Synced from Project Wiki',
+      readTime: `${readMinutes} min read`,
+      contents: 'On this page',
+      all: 'Documentation',
+      browseDocs: 'Browse documentation',
+      collapse: 'Collapse sidebar',
+      expand: 'Expand sidebar',
+      prev: 'Previous',
+      next: 'Next',
+      backHome: 'Back to Home',
+    };
+
+const categoryAnchors: Record<string, string> = {
+  'Use cases': 'use-cases',
+  '使用场景': 'use-cases',
+  'Evaluation checklists': 'evaluation-checklists',
+  '场景评估清单': 'evaluation-checklists',
+  'Engineering': 'engineering',
+  '工程手册': 'engineering',
+};
+
+const title = entry.data.title || (isGuide ? copy.docs : copy.licenseBadge);
+const badgeLabel = isGuide ? entry.data.category : copy.licenseBadge;
+const categoryAnchor = categoryAnchors[entry.data.category];
 const summary = extractSummary(
   entry.body,
   lang === 'zh'
-    ? `${entry.data.title} — 1flowbase 企业 AI 应用底座官方技术文档。`
-    : `${entry.data.title} — Official technical documentation for the 1flowbase Enterprise AI Platform.`
+    ? `${entry.data.title} — 1flowbase 开源 AI 应用底座官方文档。`
+    : `${entry.data.title} — Official documentation for 1flowbase.`
 );
 const pageUrl = new URL(Astro.url.pathname, site);
 const homeUrl = new URL(localePath(lang), site);
@@ -84,179 +150,364 @@ const structuredData = [
     '@type': 'BreadcrumbList',
     itemListElement: isGuide
       ? [
-          { '@type': 'ListItem', position: 1, name: homeAnchor, item: homeUrl },
+          { '@type': 'ListItem', position: 1, name: copy.home, item: homeUrl },
           { '@type': 'ListItem', position: 2, name: copy.docs, item: docsUrl },
           { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
         ]
       : [
-          { '@type': 'ListItem', position: 1, name: homeAnchor, item: homeUrl },
+          { '@type': 'ListItem', position: 1, name: copy.home, item: homeUrl },
           { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
         ],
   },
 ];
 ---
 
-<BaseLayout lang={lang} title={title} description={summary} type={isGuide ? 'article' : 'website'} alternatePath={alternatePath} hasTranslation={Boolean(entry.data.alternatePath)} structuredData={structuredData}>
-  <section class="border-b border-line bg-white">
-    <div class:list={[isGuide ? 'docs-reader-width' : 'site-container', 'py-10 sm:py-14']}>
-      <nav aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'} class="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
-        <a class="text-emerald hover:underline" href={localePath(lang)} title={homeAnchor}>{homeAnchor}</a>
-        <span aria-hidden="true">/</span>
-        {isGuide && (
-          <>
-            <a class="text-emerald hover:underline" href={localePath(lang, '/docs/')}>{copy.docs}</a>
-            <span aria-hidden="true">/</span>
-          </>
-        )}
-        <span>{title}</span>
-      </nav>
-      <div class:list={['mt-8', isGuide && 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-end lg:gap-12']}>
-        <div class="min-w-0">
-          <p class="font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">{isGuide ? entry.data.category : copy.license}</p>
-          <h1 class:list={['docs-page-title mt-4 text-ink', isGuide ? 'text-[clamp(2.5rem,4vw,4rem)]' : 'max-w-5xl text-[clamp(2.35rem,5.5vw,4.8rem)]']}>{title}</h1>
-        </div>
-        {isGuide ? (
-          <aside class="border-l border-line py-1 pl-5">
-            <p class="font-mono text-[0.65rem] font-black uppercase tracking-[0.12em] text-emerald">{copy.sourceLabel}</p>
-            <p class="mt-3 text-sm font-black text-ink">{copy.sourceName}</p>
-            <p class="mt-1.5 text-xs leading-5 text-muted">{copy.sourceHint}</p>
-            <a class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald hover:text-forest" href={entry.data.sourceUrl} target="_blank" rel="noreferrer">{copy.source} ↗</a>
-          </aside>
-        ) : (
-          <a class="mt-6 inline-flex items-center gap-2 text-sm font-bold text-muted hover:text-emerald" href={entry.data.sourceUrl} target="_blank" rel="noreferrer">{copy.source} ↗</a>
-        )}
-      </div>
-    </div>
-  </section>
-
-  <div class:list={[isGuide ? 'docs-reader-shell' : 'site-container max-w-[940px]', 'py-12 sm:py-16']} data-docs-layout={isGuide ? '' : undefined}>
-    {isGuide && (
-      <aside class="docs-sidebar hidden lg:block">
-        <div class="sticky top-28">
-          <div class="mb-4 flex min-h-9 items-center justify-between gap-2">
-            <p class="text-sm font-black text-ink" data-sidebar-label>{copy.all}</p>
-            <button
-              class="grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-white text-muted transition hover:border-emerald/30 hover:text-emerald"
-              type="button"
-              aria-label={copy.collapse}
-              aria-expanded="true"
-              title={copy.collapse}
-              data-collapse-label={copy.collapse}
-              data-expand-label={copy.expand}
-              data-docs-sidebar-toggle
-            >
-              <svg aria-hidden="true" viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.5]" data-sidebar-toggle-icon><path d="M10 3 5 8l5 5" /></svg>
-            </button>
-          </div>
-          <nav class="grid gap-2 text-sm" aria-label={copy.all} data-sidebar-content>
-            {categories.map(([category, entries]) => {
-              const containsCurrent = entries.some((guide) => guide.data.slug === entry.data.slug);
-              return (
-                <details class="group rounded-xl border border-transparent open:border-line open:bg-white/65" open={containsCurrent}>
-                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3 py-2.5 font-black text-ink hover:bg-white">
-                    <span>{category}</span>
-                    <svg aria-hidden="true" viewBox="0 0 12 12" class="size-3 shrink-0 fill-none stroke-current stroke-[1.5] transition group-open:rotate-180"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
-                  </summary>
-                  <div class="grid gap-1 border-l border-line pb-2 pl-3 pr-2">
-                    {entries.map((guide) => (
-                      <a class:list={['rounded-lg px-2 py-1.5 leading-5 hover:bg-paper hover:text-emerald', guide.data.slug === entry.data.slug ? 'bg-paper font-bold text-emerald' : 'text-muted']} href={localePath(lang, `/docs/${guide.data.slug}/`)}>{guide.data.title}</a>
-                    ))}
-                  </div>
-                </details>
-              );
-            })}
-          </nav>
-        </div>
-      </aside>
-    )}
-
-    <article class="prose-site min-w-0">
-      <slot />
-
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={summary}
+  type={isGuide ? 'article' : 'website'}
+  alternatePath={alternatePath}
+  hasTranslation={Boolean(entry.data.alternatePath)}
+  structuredData={structuredData}
+>
+  <div class="wiki-surface">
+    <div
+      class:list={[
+        isGuide
+          ? 'docs-reader-shell py-8 sm:py-10 lg:py-12'
+          : hasToc
+            ? 'wiki-standalone-shell wiki-standalone-with-toc py-9 sm:py-12 lg:py-14'
+            : 'wiki-standalone-shell wiki-standalone-single py-9 sm:py-12 lg:py-14',
+      ]}
+      data-docs-layout={isGuide ? '' : undefined}
+    >
       {isGuide && (
-        <aside class="mt-14 rounded-2xl border border-emerald/25 bg-gradient-to-br from-[#f1fbf6] via-white to-[#f0f7fe] p-6 sm:p-8 not-prose">
-          <p class="font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">
-            {lang === 'zh' ? '开源自托管 · Rust + PostgreSQL' : 'Open Source · Rust + PostgreSQL'}
-          </p>
-          <h2 class="mt-2 text-xl font-extrabold tracking-[-0.02em] text-ink sm:text-2xl">
-            {lang === 'zh' ? '觉得这篇教程有用？来 GitHub 给 1flowbase 点个 Star' : 'Found this guide helpful? Star 1flowbase on GitHub'}
-          </h2>
-          <p class="mt-2 max-w-2xl text-sm leading-7 text-muted">
-            {lang === 'zh'
-              ? '1flowbase 采用 Apache-2.0 协议开源免费。前往仓库查看完整源码、提交 Issue 反馈，或一行命令在本地部署体验。'
-              : '1flowbase is 100% open-source under Apache-2.0. Star the repository to track new releases, open an issue, or spin up a self-hosted instance in minutes.'}
-          </p>
-          <div class="mt-5 flex flex-wrap items-center gap-3">
-            <a
-              class="inline-flex items-center gap-2 rounded-xl bg-[#08231c] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#064e3b]"
-              href={SITE.repository}
-              target="_blank"
-              rel="noreferrer"
-              data-umami-event="github_star_click"
-              data-umami-event-location="docs_cta"
-              data-umami-event-slug={entry.data.slug}
-            >
-              <span>★ {lang === 'zh' ? '前往 GitHub 点 Star' : 'Star on GitHub'}</span>
-              <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs text-emerald-200" data-github-stars hidden><span data-github-stars-value></span></span>
-            </a>
-            <a
-              class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-bold text-ink transition hover:border-emerald/40 hover:text-emerald"
-              href={`${localePath(lang)}#get-started`}
-              data-umami-event="jump_docker_deploy"
-              data-umami-event-location="docs_cta"
-            >
-              <span>{lang === 'zh' ? '一行 Docker 快速部署 →' : '1-Line Docker deploy →'}</span>
-            </a>
+        <aside class="docs-sidebar hidden lg:block">
+          <div class="sticky top-24">
+            <div class="mb-3 flex min-h-9 items-center justify-between gap-2 border-b border-[#e5f0eb] pb-3">
+              <p class="text-xs font-extrabold uppercase tracking-[0.08em] text-muted" data-sidebar-label>{copy.all}</p>
+              <button
+                class="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-white text-muted transition hover:border-emerald/40 hover:text-emerald"
+                type="button"
+                aria-label={copy.collapse}
+                aria-expanded="true"
+                title={copy.collapse}
+                data-collapse-label={copy.collapse}
+                data-expand-label={copy.expand}
+                data-docs-sidebar-toggle
+              >
+                <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 fill-none stroke-current stroke-[1.75]" data-sidebar-toggle-icon>
+                  <path d="M10 3 5 8l5 5" />
+                </svg>
+              </button>
+            </div>
+            <nav class="grid gap-1.5 text-[13px]" aria-label={copy.all} data-sidebar-content>
+              {categories.map(([category, entries]) => {
+                const containsCurrent = entries.some((guide) => guide.data.slug === entry.data.slug);
+                return (
+                  <details class="group" open={containsCurrent}>
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-2.5 py-2 font-bold text-ink transition hover:bg-[#f1faf6]">
+                      <span>{category}</span>
+                      <svg aria-hidden="true" viewBox="0 0 12 12" class="size-3 shrink-0 fill-none stroke-current stroke-[1.6] text-muted transition group-open:rotate-180">
+                        <path d="m2.5 4.5 3.5 3 3.5-3" />
+                      </svg>
+                    </summary>
+                    <div class="ml-2.5 mt-1 grid gap-0.5 border-l border-[#e3eee9] pl-2.5 pb-2">
+                      {entries.map((guide) => {
+                        const active = guide.data.slug === entry.data.slug;
+                        return (
+                          <a
+                            class:list={[
+                              'rounded-lg px-2.5 py-1.5 leading-5 transition',
+                              active
+                                ? 'bg-[#ecfdf5] font-semibold text-[#047857]'
+                                : 'text-muted hover:bg-[#f5fbf8] hover:text-ink',
+                            ]}
+                            aria-current={active ? 'page' : undefined}
+                            href={localePath(lang, `/docs/${guide.data.slug}/`)}
+                          >
+                            {guide.data.title}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </details>
+                );
+              })}
+            </nav>
           </div>
         </aside>
       )}
-    </article>
 
-    {isGuide && headings.some((heading) => heading.depth === 2) && (
-      <aside class="hidden xl:block">
-        <nav class="sticky top-28 border-l border-line pl-4 text-xs" aria-label={copy.contents}>
-          <p class="mb-3 font-black uppercase tracking-[0.1em] text-ink">{copy.contents}</p>
-          <div class="grid gap-2.5 text-muted">
-            {headings.filter((heading) => heading.depth === 2).map((heading) => <a class="leading-5 hover:text-emerald" href={`#${heading.slug}`}>{heading.text}</a>)}
+      <article class:list={['wiki-article min-w-0', isGuide && 'mx-auto w-full max-w-[780px]']}>
+        {isGuide && (
+          <details class="mb-6 rounded-xl border border-line bg-[#f8fcfa] lg:hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-xs font-bold text-ink">
+              <span class="inline-flex items-center gap-2">
+                <svg aria-hidden="true" viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.6] text-emerald">
+                  <path d="M2.5 4h11M2.5 8h11M2.5 12h7" />
+                </svg>
+                {copy.browseDocs}
+              </span>
+              <span class="font-mono text-[11px] font-semibold text-emerald">{entry.data.category}</span>
+            </summary>
+            <nav class="grid gap-3 border-t border-line px-4 py-3 text-xs" aria-label={copy.all}>
+              {categories.map(([category, entries]) => (
+                <div>
+                  <p class="mb-1.5 font-extrabold text-ink">{category}</p>
+                  <div class="grid gap-1 border-l border-[#dceae4] pl-3">
+                    {entries.map((guide) => {
+                      const active = guide.data.slug === entry.data.slug;
+                      return (
+                        <a
+                          class:list={[
+                            'rounded-md px-2 py-1.5 leading-5',
+                            active ? 'bg-[#ecfdf5] font-semibold text-[#047857]' : 'text-muted hover:text-emerald',
+                          ]}
+                          href={localePath(lang, `/docs/${guide.data.slug}/`)}
+                        >
+                          {guide.data.title}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </nav>
+          </details>
+        )}
+
+        <header class="wiki-article-header">
+          <nav aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'} class="wiki-breadcrumb">
+            <a href={localePath(lang)} title={homeAnchor}>{copy.home}</a>
+            <svg aria-hidden="true" viewBox="0 0 12 12" class="wiki-breadcrumb-sep"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
+            {isGuide ? (
+              <>
+                <a href={localePath(lang, '/docs/')}>{copy.docs}</a>
+                <svg aria-hidden="true" viewBox="0 0 12 12" class="wiki-breadcrumb-sep"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
+                {categoryAnchor ? (
+                  <a href={localePath(lang, `/docs/#${categoryAnchor}`)}>{entry.data.category}</a>
+                ) : (
+                  <span class="text-ink/75">{entry.data.category}</span>
+                )}
+              </>
+            ) : (
+              <span class="text-ink/75">{copy.licenseShort}</span>
+            )}
+          </nav>
+
+          <h1 class="wiki-article-title">{title}</h1>
+
+          <div class="wiki-meta-bar">
+            <div class="wiki-meta-items">
+              <span class="wiki-category-pill">
+                <span class="wiki-category-dot" aria-hidden="true"></span>
+                {badgeLabel}
+              </span>
+              <span class="wiki-meta-item">
+                <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 fill-none stroke-current stroke-[1.6]">
+                  <circle cx="8" cy="8" r="6" />
+                  <path d="M8 4.75V8l2.25 1.5" />
+                </svg>
+                {copy.readTime}
+              </span>
+              <span class="wiki-meta-sep" aria-hidden="true">·</span>
+              <span class="wiki-meta-item">{copy.syncedFrom}</span>
+            </div>
+
+            <a
+              class="wiki-source-btn"
+              href={entry.data.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5 fill-current">
+                <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.63 0c2.15-1.46 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.27-5.15 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" />
+              </svg>
+              <span>{copy.source}</span>
+              <span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+            </a>
           </div>
-        </nav>
-      </aside>
-    )}
+        </header>
+
+        <div class="prose-site wiki-prose">
+          <slot />
+        </div>
+
+        {isGuide && (prevGuide || nextGuide) && (
+          <nav class="mt-12 grid gap-3 border-t border-[#e5f0eb] pt-8 sm:grid-cols-2" aria-label={lang === 'zh' ? '文档上下篇' : 'Pagination'}>
+            {prevGuide ? (
+              <a
+                class="group flex flex-col items-start rounded-xl border border-line bg-[#fafdfc] px-4 py-3.5 transition hover:border-emerald/40 hover:bg-[#f2fbf7]"
+                href={localePath(lang, `/docs/${prevGuide.data.slug}/`)}
+              >
+                <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">← {copy.prev}</span>
+                <span class="mt-1 text-sm font-bold text-ink transition group-hover:text-[#047857]">{prevGuide.data.title}</span>
+              </a>
+            ) : <div />}
+            {nextGuide ? (
+              <a
+                class="group flex flex-col items-end rounded-xl border border-line bg-[#fafdfc] px-4 py-3.5 text-right transition hover:border-emerald/40 hover:bg-[#f2fbf7]"
+                href={localePath(lang, `/docs/${nextGuide.data.slug}/`)}
+              >
+                <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">{copy.next} →</span>
+                <span class="mt-1 text-sm font-bold text-ink transition group-hover:text-[#047857]">{nextGuide.data.title}</span>
+              </a>
+            ) : <div />}
+          </nav>
+        )}
+
+        {isGuide ? (
+          <aside class="mt-10 rounded-2xl border border-emerald/25 bg-gradient-to-br from-[#f1fbf6] via-white to-[#f0f7fe] p-6 sm:p-7">
+            <p class="font-mono text-[11px] font-black uppercase tracking-[0.12em] text-emerald">
+              {lang === 'zh' ? '开源自托管 · Rust + PostgreSQL' : 'Open Source · Rust + PostgreSQL'}
+            </p>
+            <h2 class="mt-2 text-lg font-extrabold tracking-[-0.02em] text-ink sm:text-xl">
+              {lang === 'zh' ? '觉得这篇教程有用？来 GitHub 给 1flowbase 点个 Star' : 'Found this guide helpful? Star 1flowbase on GitHub'}
+            </h2>
+            <p class="mt-2 max-w-2xl text-sm leading-7 text-muted">
+              {lang === 'zh'
+                ? '1flowbase 采用 Apache-2.0 协议开源免费。前往仓库查看完整源码、提交 Issue 反馈，或一行命令在本地部署体验。'
+                : '1flowbase is 100% open-source under Apache-2.0. Star the repository to track new releases, open an issue, or spin up a self-hosted instance in minutes.'}
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <a
+                class="inline-flex items-center gap-2 rounded-xl bg-[#08231c] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#064e3b]"
+                href={SITE.repository}
+                target="_blank"
+                rel="noreferrer"
+                data-umami-event="github_star_click"
+                data-umami-event-location="docs_cta"
+                data-umami-event-slug={entry.data.slug}
+              >
+                <span>★ {lang === 'zh' ? '前往 GitHub 点 Star' : 'Star on GitHub'}</span>
+                <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs text-emerald-200" data-github-stars hidden>
+                  <span data-github-stars-value></span>
+                </span>
+              </a>
+              <a
+                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-bold text-ink transition hover:border-emerald/40 hover:text-emerald"
+                href={`${localePath(lang)}#get-started`}
+                data-umami-event="jump_docker_deploy"
+                data-umami-event-location="docs_cta"
+              >
+                <span>{lang === 'zh' ? '一行 Docker 快速部署 →' : '1-Line Docker deploy →'}</span>
+              </a>
+            </div>
+          </aside>
+        ) : (
+          <footer class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#e5f0eb] pt-6 text-xs font-semibold text-muted">
+            <a class="inline-flex items-center gap-1.5 transition hover:text-emerald" href={localePath(lang)}>
+              <span aria-hidden="true">←</span>
+              <span>{copy.backHome}</span>
+            </a>
+            <a
+              class="inline-flex items-center gap-1.5 transition hover:text-emerald"
+              href={entry.data.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span>{copy.source}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </footer>
+        )}
+      </article>
+
+      {hasToc && (
+        <aside class:list={['wiki-toc-aside hidden', isGuide ? 'xl:block' : 'lg:block']}>
+          <nav class="sticky top-24 text-xs" aria-label={copy.contents} data-wiki-toc>
+            <p class="mb-3 font-extrabold uppercase tracking-[0.08em] text-ink">{copy.contents}</p>
+            <div class="grid border-l border-[#e3eee9]">
+              {tocHeadings.map((heading) => (
+                <a
+                  class:list={[
+                    'wiki-toc-link -ml-px border-l-2 border-transparent py-1.5 leading-5 text-muted transition hover:border-emerald/40 hover:text-ink',
+                    heading.depth === 3 ? 'pl-6 text-[11.5px]' : 'pl-3.5',
+                  ]}
+                  href={`#${heading.slug}`}
+                  data-toc-slug={heading.slug}
+                >
+                  {heading.text}
+                </a>
+              ))}
+            </div>
+          </nav>
+        </aside>
+      )}
+    </div>
   </div>
 </BaseLayout>
 
-{isGuide && (
-  <script>
-    const storageKey = '1flowbase:docs-sidebar-collapsed';
-    document.querySelectorAll<HTMLElement>('[data-docs-layout]').forEach((layout) => {
-      const toggle = layout.querySelector<HTMLButtonElement>('[data-docs-sidebar-toggle]');
-      if (!toggle) return;
+<script>
+  // Collapsible desktop docs sidebar (when present)
+  const storageKey = '1flowbase:docs-sidebar-collapsed';
+  document.querySelectorAll<HTMLElement>('[data-docs-layout]').forEach((layout) => {
+    const toggle = layout.querySelector<HTMLButtonElement>('[data-docs-sidebar-toggle]');
+    if (!toggle) return;
 
-      const render = (collapsed: boolean) => {
-        layout.toggleAttribute('data-sidebar-collapsed', collapsed);
-        toggle.setAttribute('aria-expanded', String(!collapsed));
-        const label = collapsed ? toggle.dataset.expandLabel : toggle.dataset.collapseLabel;
-        if (label) {
-          toggle.setAttribute('aria-label', label);
-          toggle.setAttribute('title', label);
-        }
+    const render = (collapsed: boolean) => {
+      layout.toggleAttribute('data-sidebar-collapsed', collapsed);
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      const label = collapsed ? toggle.dataset.expandLabel : toggle.dataset.collapseLabel;
+      if (label) {
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
+      }
+    };
+
+    try {
+      render(localStorage.getItem(storageKey) === 'true');
+    } catch {
+      render(false);
+    }
+
+    toggle.addEventListener('click', () => {
+      const collapsed = !layout.hasAttribute('data-sidebar-collapsed');
+      render(collapsed);
+      try {
+        localStorage.setItem(storageKey, String(collapsed));
+      } catch {
+        // The control remains functional when storage is unavailable.
+      }
+    });
+  });
+
+  // Scroll-spy highlight for right-hand "On this page" TOC
+  const tocNav = document.querySelector<HTMLElement>('[data-wiki-toc]');
+  if (tocNav) {
+    const links = Array.from(tocNav.querySelectorAll<HTMLAnchorElement>('[data-toc-slug]'));
+    const targets = links
+      .map((link) => {
+        const slug = link.dataset.tocSlug;
+        const el = slug ? document.getElementById(slug) : null;
+        return el ? { link, el } : null;
+      })
+      .filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => Boolean(item));
+
+    if (targets.length > 0) {
+      const setActive = (slug: string) => {
+        links.forEach((link) => {
+          link.classList.toggle('is-active', link.dataset.tocSlug === slug);
+        });
       };
 
-      try {
-        render(localStorage.getItem(storageKey) === 'true');
-      } catch {
-        render(false);
-      }
+      setActive(targets[0].el.id);
 
-      toggle.addEventListener('click', () => {
-        const collapsed = !layout.hasAttribute('data-sidebar-collapsed');
-        render(collapsed);
-        try {
-          localStorage.setItem(storageKey, String(collapsed));
-        } catch {
-          // The control remains functional when storage is unavailable.
-        }
-      });
-    });
-  </script>
-)}
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0) {
+            setActive(visible[0].target.id);
+          }
+        },
+        { rootMargin: '-96px 0px -68% 0px', threshold: 0 }
+      );
+
+      targets.forEach(({ el }) => observer.observe(el));
+    }
+  }
+</script>

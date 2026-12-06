@@ -51,10 +51,10 @@ const categories = Array.from(Map.groupBy(guides, (guide) => guide.data.category
 const alternatePath = entry.data.alternatePath ?? (lang === 'zh' ? '/docs/' : '/zh/docs/');
 const homeAnchor = SITE.homeAnchor[lang];
 const copy = lang === 'zh'
-  ? { docs: '开发文档', license: 'Apache-2.0 许可协议', source: '查看原文', sourceLabel: '内容来源', sourceName: '1flowbase 主项目 Wiki', sourceHint: '构建时自动同步最新教程正文', contents: '本文目录', all: '全部文档', collapse: '收起文档目录', expand: '展开文档目录' }
-  : { docs: 'Documentation', license: 'Apache-2.0 License', source: 'View source', sourceLabel: 'Content source', sourceName: '1flowbase project Wiki', sourceHint: 'The latest guide is synced at build time', contents: 'On this page', all: 'All documentation', collapse: 'Collapse documentation', expand: 'Expand documentation' };
+  ? { docs: '开发文档', license: '开源与社区许可协议', source: '查看原文', sourceLabel: '内容来源', sourceName: '1flowbase 项目 Wiki', sourceHint: '构建时自动同步最新正文', contents: '本文目录', all: '全部文档', collapse: '收起文档目录', expand: '展开文档目录' }
+  : { docs: 'Documentation', license: 'Open-Source & Community License', source: 'View source', sourceLabel: 'Content source', sourceName: '1flowbase Wiki', sourceHint: 'Synced automatically at build time', contents: 'On this page', all: 'All documentation', collapse: 'Collapse documentation', expand: 'Expand documentation' };
 
-const title = isGuide ? entry.data.title : copy.license;
+const title = entry.data.title || (isGuide ? copy.docs : copy.license);
 const summary = extractSummary(
   entry.body,
   lang === 'zh'

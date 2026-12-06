@@ -14,6 +14,7 @@ const siblingMainWiki = path.resolve(repositoryRoot, '../1flowbase.wiki');
 const remoteWebsiteWiki = 'https://github.com/taichuy/1flowbase_website.wiki.git';
 const remoteMainWiki = 'https://github.com/taichuy/1flowbase.wiki.git';
 const mainWikiWeb = 'https://github.com/taichuy/1flowbase/wiki';
+const websiteWikiWeb = 'https://github.com/taichuy/1flowbase_website/wiki';
 const showcasePages = [
   { fileName: 'Website-Home-Showcase.md', lang: 'en' },
   { fileName: 'Website-Home-Showcase-CN.md', lang: 'zh' },
@@ -81,16 +82,18 @@ const splitTableRow = (line) => line.trim().slice(1, -1).split('|').map((cell) =
 
 const parseWikiLink = (cell, label) => {
   if (cell === '—' || cell === '-') return undefined;
-  const match = cell.match(/^\[([^\]]+)\]\((https:\/\/github\.com\/taichuy\/1flowbase\/wiki\/[^)]+)\)$/);
-  if (!match) throw new Error(`${label} must be a Markdown link to the taichuy/1flowbase Wiki, or —`);
+  const match = cell.match(/^\[([^\]]+)\]\((https:\/\/github\.com\/taichuy\/(1flowbase|1flowbase_website)\/wiki\/[^)]+)\)$/);
+  if (!match) throw new Error(`${label} must be a Markdown link to the taichuy/1flowbase or taichuy/1flowbase_website Wiki, or —`);
 
+  const repo = match[3] === '1flowbase_website' ? 'website' : 'main';
   const url = new URL(match[2]);
-  const encodedPage = url.pathname.slice('/taichuy/1flowbase/wiki/'.length);
+  const prefix = `/taichuy/${match[3]}/wiki/`;
+  const encodedPage = url.pathname.slice(prefix.length);
   const sourcePage = decodeURIComponent(encodedPage);
   if (!sourcePage || sourcePage.includes('/') || sourcePage.includes('..')) {
     throw new Error(`${label} has an invalid Wiki page name: ${sourcePage}`);
   }
-  return { directoryTitle: match[1].trim(), sourcePage, sourceUrl: match[2] };
+  return { directoryTitle: match[1].trim(), sourcePage, sourceUrl: match[2], sourceRepo: repo };
 };
 
 const parseDocumentationDirectory = (source) => {
@@ -163,7 +166,7 @@ const routeForPage = (page, anchor = '') => {
   return `${route}${anchor}`;
 };
 
-const rewriteWikiMarkdown = (source, pageBySource) => source.replace(
+const rewriteWikiMarkdown = (source, pageBySource, sourceRepo = 'main') => source.replace(
   /(!?\[[^\]]*\]\()([^\s)]+)(\))/g,
   (match, prefix, destination, suffix) => {
     if (/^(?:https?:|mailto:|#)/.test(destination)) return match;
@@ -173,13 +176,15 @@ const rewriteWikiMarkdown = (source, pageBySource) => source.replace(
     if (isImage && rawPage.startsWith('assets/')) {
       const normalized = path.posix.normalize(rawPage);
       if (normalized.startsWith('../')) throw new Error(`Wiki image escapes assets/: ${destination}`);
-      return `${prefix}/.wiki-content/docs/${normalized}${rawAnchor ? `#${rawAnchor}` : ''}${suffix}`;
+      const assetBase = sourceRepo === 'website' ? '/.wiki-content/' : '/.wiki-content/docs/';
+      return `${prefix}${assetBase}${normalized}${rawAnchor ? `#${rawAnchor}` : ''}${suffix}`;
     }
 
     const sourcePage = decodeURIComponent(rawPage);
-    const importedPage = pageBySource.get(sourcePage);
+    const importedPage = pageBySource.get(`${sourceRepo}:${sourcePage}`) ?? pageBySource.get(`main:${sourcePage}`) ?? pageBySource.get(`website:${sourcePage}`);
     if (importedPage) return `${prefix}${routeForPage(importedPage, rawAnchor ? `#${rawAnchor}` : '')}${suffix}`;
-    return `${prefix}${mainWikiWeb}/${rawPage}${rawAnchor ? `#${rawAnchor}` : ''}${suffix}`;
+    const wikiWeb = sourceRepo === 'website' ? websiteWikiWeb : mainWikiWeb;
+    return `${prefix}${wikiWeb}/${rawPage}${rawAnchor ? `#${rawAnchor}` : ''}${suffix}`;
   },
 );
 
@@ -187,16 +192,20 @@ const prepareWikiPages = async (websiteWikiRoot, mainWikiRoot) => {
   const directoryFile = path.join(websiteWikiRoot, 'Documentation-Directory.md');
   if (!await exists(directoryFile)) throw new Error('Website Wiki is missing required page: Documentation-Directory.md');
   const pages = parseDocumentationDirectory(await readFile(directoryFile, 'utf8'));
-  const pageBySource = new Map(pages.map((page) => [page.sourcePage, page]));
+  const pageBySource = new Map(pages.map((page) => [`${page.sourceRepo}:${page.sourcePage}`, page]));
   const generatedRoot = path.join(websiteWikiRoot, '.website-generated', 'wiki-pages');
 
   for (const page of pages) {
-    const sourceFile = path.join(mainWikiRoot, `${page.sourcePage}.md`);
-    if (!await exists(sourceFile)) throw new Error(`Main Wiki is missing linked page: ${page.sourcePage}.md`);
+    const sourceRoot = page.sourceRepo === 'website' ? websiteWikiRoot : mainWikiRoot;
+    const sourceFile = path.join(sourceRoot, `${page.sourcePage}.md`);
+    if (!await exists(sourceFile)) {
+      const wikiLabel = page.sourceRepo === 'website' ? 'Website Wiki' : 'Main Wiki';
+      throw new Error(`${wikiLabel} is missing linked page: ${page.sourcePage}.md`);
+    }
     const source = await readFile(sourceFile, 'utf8');
     const titleMatch = source.match(/^#\s+(.+?)\s*$/m);
     if (!titleMatch) throw new Error(`${page.sourcePage}.md must contain one level-one page title`);
-    const body = rewriteWikiMarkdown(source.replace(/^#\s+.+?\s*\r?\n+/, ''), pageBySource);
+    const body = rewriteWikiMarkdown(source.replace(/^#\s+.+?\s*\r?\n+/, ''), pageBySource, page.sourceRepo);
     const alternate = pages.find((candidate) => candidate.kind === page.kind && candidate.slug === page.slug && candidate.lang !== page.lang);
     const frontmatter = {
       title: titleMatch[1].trim(),

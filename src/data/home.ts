@@ -106,7 +106,7 @@ export const homeCopy: Record<'zh' | 'en', LocaleHomeCopy> = {
     subtitle: '从零门槛 AI 隐私网关起步，自动采集多端 Agent 日志沉淀结构化记忆，免 Docker 长出专属业务系统。',
     leadBold: '专为 Claude Code、OpenClaw、Codex、Antigravity、OpenCode 开发者与企业 AI 落地团队打造：',
     leadBody:
-      '内置表单模板像 New API/Magpie 一样快速分发并全量存日志，自带 Rust 流式可逆隐私脱敏保护知识库，支持微信直连、事件中心命令行输出与一键导出还原应用模板。',
+      '内置表单模板开箱即用快速分发并全量留存日志，自带 Rust 流式可逆隐私脱敏保护知识库，支持微信直连、事件中心命令行输出与一键导出还原应用模板。',
     heroChips: [
       ['AI 与隐私网关', '表单直连分发 · 工作流即接口 · 流式可逆脱敏'],
       ['原生应用底座', 'Windows 免 Docker · 动态建表 · 一键还原模板'],
@@ -159,9 +159,9 @@ export const homeCopy: Record<'zh' | 'en', LocaleHomeCopy> = {
         link: ['阅读 Claude Code / OpenClaw / Codex 统一网关与渐进式 MCP 实战', '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/'],
       },
       apps: {
-        eyebrow: 'RUST 原生免 DOCKER 低代码 · 模板一键导出还原',
-        title: '借鉴 NocoBase 区块理念，用 Rust 单包原生运行并一键导出业务模板',
-        desc: '传统 Node/Docker 低代码在 Windows 本地往往吃掉数 GB 内存并受困 WSL2 卡顿。1flowbase 采用 Rust 原生编译，Windows/macOS/Linux 双击即跑；动态建表自动出 API，原生 React TSX 区块在线热改不重启，非标业务系统还可一键导出模板包在其他环境瞬间还原。',
+        eyebrow: 'RUST 单二进制原生低代码 · 模板一键导出还原',
+        title: '全平台单包原生直跑，在线热改业务系统并一键导出模板',
+        desc: '后端基于 Rust 原生编译，Windows、macOS 与 Linux 均可单包直接运行；在线动态建表自动开放 OpenAPI 接口，原生 React TSX 区块修改实时生效不重启，搭建好的非标业务系统还支持一键导出模板包，在新环境秒级还原复用。',
         tabs: ['开箱即用 Wiki 知识库与日榜', '标书规则审校与逐页解析', '跨 Agent 每日研发日报'],
         link: ['进入 1flowbase 应用模板与企业解决方案库', '/templates/'],
       },
@@ -376,9 +376,9 @@ export const homeCopy: Record<'zh' | 'en', LocaleHomeCopy> = {
         link: ['Read the Claude Code, OpenClaw & Codex unified gateway guide', '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/'],
       },
       apps: {
-        eyebrow: 'NATIVE ZERO-DOCKER RUST RUNTIME · 1-CLICK PORTABLE TEMPLATES',
-        title: 'Govern Vibe-Coded & Low-Code Business Apps Without Heavy Docker Overhead',
-        desc: 'Run one native Rust binary on Windows, macOS, or Linux (no 4 GB Docker/WSL2 RAM tax) or deploy via Docker in your VPC. Create physical PostgreSQL tables, hot-edit React 19 TSX blocks without restarts, and export any custom app as a 1-click restorable template.',
+        eyebrow: 'NATIVE RUST APP FOUNDATION · 1-CLICK PORTABLE TEMPLATES',
+        title: 'Run Natively Across Platforms, Edit Live Without Restarts, and Export Templates',
+        desc: 'Compiled natively in Rust for Windows, macOS, and Linux (plus Docker for server VPCs). Create physical PostgreSQL tables with instant OpenAPI CRUD, hot-edit React 19 TSX blocks without restarts, and package any custom business app into a 1-click restorable template.',
         tabs: ['Live Wiki & GitHub Digest', 'Bid Document Compliance Audit', 'Automated Agent Daily Reports'],
         link: ['Browse all turnkey Templates & Production Solutions', '/templates/'],
       },

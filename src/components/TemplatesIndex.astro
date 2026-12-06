@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, localePath, type Locale } from '../config';
+import { templatesHubCopy, templateSolutions } from '../data/templates';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const hub = templatesHubCopy[lang];
+const items = templateSolutions[lang];
+const renderInline = (s: string) =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-ink">$1</strong>')
+    .replace(/`([^`]+)`/g, '<code class="rounded bg-[#e8f5ef] px-1.5 py-0.5 font-mono text-[0.86em] text-[#064e3b]">$1</code>');
+const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
+const pageUrl = new URL(localePath(lang, '/templates/'), site);
+const alternatePath = lang === 'zh' ? '/templates/' : '/zh/templates/';
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: hub.title,
+    description: hub.description,
+    url: pageUrl,
+    inLanguage: zh ? 'zh-CN' : 'en',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.homeAnchor[lang], item: new URL(localePath(lang), site) },
+      { '@type': 'ListItem', position: 2, name: zh ? '模板与解决方案' : 'Templates', item: pageUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={hub.metaTitle}
+  description={hub.description}
+  alternatePath={alternatePath}
+  hasTranslation={true}
+  structuredData={structuredData}
+>
+  <section class="dark-panel border-b border-line">
+    <div class="site-container relative z-10 py-14 sm:py-20">
+      <nav aria-label={zh ? '面包屑导航' : 'Breadcrumb'} class="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
+        <a class="text-emerald hover:underline" href={localePath(lang)}>{SITE.homeAnchor[lang]}</a>
+        <span aria-hidden="true">/</span>
+        <span>{zh ? '模板与解决方案' : 'Templates & Solutions'}</span>
+      </nav>
+
+      <p class="mt-7 font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">{hub.eyebrow}</p>
+      <h1 class="docs-page-title mt-3 max-w-4xl text-[clamp(2.2rem,4.8vw,3.5rem)] text-ink">{hub.title}</h1>
+      <p class="mt-4 max-w-3xl text-base leading-8 text-muted" set:html={renderInline(hub.subtitle)} />
+
+      <div class="mt-8 flex flex-wrap gap-2" role="tablist" aria-label={zh ? '按场景筛选模板' : 'Filter templates by scenario'} data-tpl-filters>
+        {hub.categories.map(([id, label], idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-tpl-filter={id}
+            class="tpl-filter-btn"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16">
+    <div class="site-container">
+      <div class="grid gap-6 md:grid-cols-2" data-tpl-grid>
+        {items.map((item) => (
+          <article
+            class="group flex flex-col justify-between rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_12px_36px_rgb(4_61_49_/_5%)] transition hover:-translate-y-0.5 hover:border-emerald/40"
+            data-tpl-card={item.category}
+          >
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="rounded-full bg-[#ecfdf5] px-3 py-1 text-[11px] font-extrabold text-[#047857]">
+                  {item.categoryLabel}
+                </span>
+                <span class="font-mono text-[11px] font-bold text-muted">{item.deployTime}</span>
+              </div>
+
+              <h2 class="mt-4 text-xl font-extrabold leading-snug tracking-tight text-ink group-hover:text-emerald">
+                <a href={localePath(lang, `/templates/${item.slug}/`)}>{item.title}</a>
+              </h2>
+              <p class="mt-2.5 text-sm leading-7 text-muted">{item.subtitle}</p>
+
+              <div class="mt-5 grid grid-cols-3 gap-2.5 rounded-xl border border-[#e3f1eb] bg-[#f7fcfa] p-3">
+                {item.kpis.map(([val, lbl]) => (
+                  <div>
+                    <strong class="block text-sm font-extrabold text-[#064e3b]">{val}</strong>
+                    <span class="mt-0.5 block text-[11px] leading-4 text-muted">{lbl}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                {item.modules.map((mod) => (
+                  <span class="rounded-md border border-line bg-[#fafefd] px-2.5 py-0.5 text-[11px] font-semibold text-[#3a5c52]">
+                    {mod}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between border-t border-[#edf5f2] pt-4">
+              <span class="text-xs font-medium text-muted">{item.targetAudience}</span>
+              <a
+                class="inline-flex shrink-0 items-center gap-1 text-sm font-extrabold text-emerald hover:text-forest"
+                href={localePath(lang, `/templates/${item.slug}/`)}
+              >
+                {zh ? '查看完整方案' : 'View solution'} →
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <aside class="mt-14 rounded-2xl border border-emerald/25 bg-gradient-to-br from-[#effaf5] via-white to-[#f2f8ff] p-7 sm:p-9">
+        <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div class="max-w-2xl">
+            <span class="font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">
+              {zh ? '持续发布新模板 · APACHE-2.0 社区版' : 'GROWING TEMPLATE ECOSYSTEM · APACHE-2.0'}
+            </span>
+            <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink">{hub.ctaTitle}</h2>
+            <p class="mt-2 text-sm leading-7 text-muted">{hub.ctaBody}</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a
+              class="inline-flex items-center gap-2 rounded-xl bg-[#08231c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#064e3b]"
+              href={SITE.repository}
+              target="_blank"
+              rel="noreferrer"
+              data-umami-event="github_star_click"
+              data-umami-event-location="templates_hub"
+            >
+              <span>★ {zh ? '前往 GitHub 点 Star' : 'Star on GitHub'}</span>
+              <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs text-emerald-200" data-github-stars hidden>
+                <span data-github-stars-value></span>
+              </span>
+            </a>
+            <a
+              class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-emerald/40 hover:text-emerald"
+              href={localePath(lang, '/alternatives/')}
+            >
+              {zh ? '查看竞品对比矩阵 →' : 'Explore Comparisons →'}
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const filterBar = document.querySelector<HTMLElement>('[data-tpl-filters]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-tpl-card]'));
+  if (filterBar && cards.length) {
+    const btns = Array.from(filterBar.querySelectorAll<HTMLButtonElement>('[data-tpl-filter]'));
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.tplFilter ?? 'all';
+        btns.forEach((b) => {
+          b.setAttribute('aria-selected', String(b === btn));
+        });
+        cards.forEach((card) => {
+          card.hidden = cat !== 'all' && card.dataset.tplCard !== cat;
+        });
+      });
+    });
+  }
+</script>
+
+<style>
+  .tpl-filter-btn {
+    border-radius: 999px;
+    border: 1px solid #d4e6df;
+    background: #ffffff;
+    color: #4b675f;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .tpl-filter-btn:hover {
+    border-color: #079667;
+    color: #079667;
+  }
+
+  .tpl-filter-btn[aria-selected='true'] {
+    border-color: #08231c;
+    background: #08231c;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgb(8 35 28 / 16%);
+  }
+</style>

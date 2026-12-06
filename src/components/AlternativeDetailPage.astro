@@ -1,0 +1,261 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, localePath, type Locale } from '../config';
+import { alternativesByLocale, type AlternativeComparison } from '../data/alternatives';
+
+interface Props {
+  lang: Locale;
+  item: AlternativeComparison;
+}
+
+const { lang, item } = Astro.props;
+const zh = lang === 'zh';
+const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
+const pageUrl = new URL(localePath(lang, `/alternatives/${item.slug}/`), site);
+const hasTranslation = Boolean(item.pairedSlug);
+const alternatePath = item.pairedSlug
+  ? (zh ? `/alternatives/${item.pairedSlug}/` : `/zh/alternatives/${item.pairedSlug}/`)
+  : (zh ? '/alternatives/' : '/zh/alternatives/');
+const related = alternativesByLocale[lang].filter((c) => c.slug !== item.slug).slice(0, 3);
+const renderInline = (s: string) =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-ink">$1</strong>')
+    .replace(/`([^`]+)`/g, '<code class="rounded bg-[#e8f5ef] px-1.5 py-0.5 font-mono text-[0.86em] text-[#064e3b]">$1</code>');
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: item.title,
+    description: item.description,
+    url: pageUrl,
+    inLanguage: zh ? 'zh-CN' : 'en',
+    author: { '@type': 'Organization', name: '1flowbase', url: site },
+    publisher: { '@type': 'Organization', name: '1flowbase', url: site },
+    mainEntityOfPage: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.homeAnchor[lang], item: new URL(localePath(lang), site) },
+      { '@type': 'ListItem', position: 2, name: zh ? '选型对比' : 'Alternatives', item: new URL(localePath(lang, '/alternatives/'), site) },
+      { '@type': 'ListItem', position: 3, name: `vs. ${item.competitorName}`, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: item.faqs.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={item.metaTitle}
+  description={item.description}
+  type="article"
+  alternatePath={alternatePath}
+  hasTranslation={hasTranslation}
+  structuredData={structuredData}
+>
+  <header class="dark-panel border-b border-line">
+    <div class="site-container relative z-10 py-12 sm:py-16">
+      <nav aria-label={zh ? '面包屑导航' : 'Breadcrumb'} class="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
+        <a class="text-emerald hover:underline" href={localePath(lang)}>{SITE.homeAnchor[lang]}</a>
+        <span aria-hidden="true">/</span>
+        <a class="text-emerald hover:underline" href={localePath(lang, '/alternatives/')}>
+          {zh ? '选型对比' : 'Alternatives'}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span>vs. {item.competitorName}</span>
+      </nav>
+
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        <span class="rounded-full bg-[#dcfce7] px-3 py-1 text-xs font-extrabold text-[#15803d]">{item.badge}</span>
+        <span class="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-muted">
+          {zh ? `核对日期：${SITE.verifiedDate}` : `Verified ${SITE.verifiedDate}`}
+        </span>
+      </div>
+
+      <h1 class="docs-page-title mt-4 max-w-4xl text-[clamp(2rem,4.3vw,3.1rem)] text-ink">{item.title}</h1>
+      <p class="mt-4 max-w-3xl text-base leading-8 text-muted">{item.subtitle}</p>
+    </div>
+  </header>
+
+  <div class="site-container py-12 sm:py-16">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+      <article class="min-w-0 space-y-12">
+        <!-- Honest Verdict Split -->
+        <section class="grid gap-5 md:grid-cols-2">
+          <div class="rounded-2xl border border-line bg-white p-6">
+            <span class="font-mono text-xs font-black uppercase tracking-[0.1em] text-muted">
+              {zh ? `何时优先选 ${item.competitorName}` : `When ${item.competitorName} Wins`}
+            </span>
+            <ul class="mt-4 space-y-3 text-sm leading-7 text-muted">
+              {item.whenCompetitorWins.map((line) => (
+                <li class="flex gap-2">
+                  <span class="shrink-0 text-muted">•</span>
+                  <span set:html={renderInline(line)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="rounded-2xl border border-emerald/35 bg-[#f2fbf7] p-6">
+            <span class="font-mono text-xs font-black uppercase tracking-[0.1em] text-emerald">
+              {zh ? '何时 1flowbase 是更好选择' : 'When 1flowbase Wins'}
+            </span>
+            <ul class="mt-4 space-y-3 text-sm leading-7 text-[#1d3f35]">
+              {item.whenOneFlowWins.map((line) => (
+                <li class="flex gap-2">
+                  <span class="shrink-0 font-bold text-emerald">✓</span>
+                  <span set:html={renderInline(line)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <!-- Full Architecture Matrix -->
+        <section>
+          <span class="eyebrow">{zh ? '多维度实测对照表' : 'ARCHITECTURE COMPARISON MATRIX'}</span>
+          <h2 class="section-title">{zh ? `1flowbase vs. ${item.competitorName} 核心能力对比` : `1flowbase vs. ${item.competitorName}`}</h2>
+          <div class="mt-5 overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
+            <table class="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr class="border-b border-line bg-[#f4fbf8] text-xs font-extrabold uppercase tracking-wide text-[#3b5b52]">
+                  <th class="px-5 py-3.5">{item.matrixHeaders[0]}</th>
+                  <th class="px-5 py-3.5">{item.matrixHeaders[1]}</th>
+                  <th class="px-5 py-3.5 text-emerald">{item.matrixHeaders[2]}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#edf5f2]">
+                {item.matrixRows.map(([dim, comp, one]) => (
+                  <tr>
+                    <td class="px-5 py-4 font-bold text-ink">{dim}</td>
+                    <td class="px-5 py-4 text-muted" set:html={renderInline(comp)} />
+                    <td class="px-5 py-4 font-semibold text-[#065f46] bg-[#f7fdf9]" set:html={renderInline(one)} />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Concrete Migration / Coexistence Solution -->
+        <section>
+          <span class="eyebrow">{zh ? '附 1flowbase 落地与协同解决方案' : 'MIGRATION & COEXISTENCE SOLUTION'}</span>
+          <h2 class="section-title">{item.solutionTitle}</h2>
+          <p class="mt-4 text-base leading-8 text-[#314a43]" set:html={renderInline(item.solutionSummary)} />
+
+          <div class="mt-6 space-y-4">
+            {item.solutionSteps.map(([stTitle, stBody]) => (
+              <div class="rounded-2xl border border-line bg-white p-6">
+                <h3 class="text-base font-extrabold text-ink" set:html={renderInline(stTitle)} />
+                <p class="mt-2 text-sm leading-7 text-muted" set:html={renderInline(stBody)} />
+              </div>
+            ))}
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            {item.recommendedTemplates.map(([lbl, href]) => (
+              <a
+                class="inline-flex items-center gap-1.5 rounded-xl border border-emerald/30 bg-[#effbf5] px-4 py-2.5 text-sm font-bold text-[#065f46] transition hover:bg-[#dcfce7]"
+                href={href}
+              >
+                {lbl}
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <!-- FAQ -->
+        <section>
+          <h2 class="text-2xl font-extrabold tracking-tight text-ink">{zh ? '选型常见问题' : 'Comparison FAQ'}</h2>
+          <div class="mt-5 space-y-3">
+            {item.faqs.map(([q, a], idx) => (
+              <details class="rounded-2xl border border-line bg-white p-5" open={idx === 0}>
+                <summary class="cursor-pointer list-none font-extrabold text-ink" set:html={renderInline(q)} />
+                <p class="mt-3 text-sm leading-7 text-muted" set:html={renderInline(a)} />
+              </details>
+            ))}
+          </div>
+        </section>
+      </article>
+
+      <!-- Sticky GitHub Star & Deploy Sidebar -->
+      <aside class="lg:sticky lg:top-24 space-y-5">
+        <div class="rounded-2xl border border-emerald/30 bg-gradient-to-b from-[#effbf5] via-white to-white p-6 shadow-[0_18px_45px_rgb(4_61_49_/_8%)]">
+          <span class="font-mono text-[11px] font-black uppercase tracking-[0.12em] text-emerald">
+            {zh ? '单二进制 RUST · APACHE-2.0' : 'SINGLE-BINARY RUST · APACHE-2.0'}
+          </span>
+          <h2 class="mt-2 text-lg font-extrabold leading-snug text-ink">
+            {zh ? '觉得思路靠谱？先点个 Star 防丢' : 'Worth Keeping on Your Radar?'}
+          </h2>
+          <p class="mt-2 text-xs leading-6 text-muted">{item.starHook}</p>
+
+          <div class="mt-5 grid gap-2.5">
+            <a
+              class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#08231c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#064e3b]"
+              href={SITE.repository}
+              target="_blank"
+              rel="noreferrer"
+              data-umami-event="github_star_click"
+              data-umami-event-location="alternative_sidebar"
+              data-umami-event-slug={item.slug}
+            >
+              <span>★ {zh ? '前往 GitHub 点 Star' : 'Star on GitHub'}</span>
+              <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs text-emerald-200" data-github-stars hidden>
+                <span data-github-stars-value></span>
+              </span>
+            </a>
+            <a
+              class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:border-emerald/40 hover:text-emerald"
+              href={`${SITE.repository}/releases/latest`}
+              target="_blank"
+              rel="noreferrer"
+              data-umami-event="download_binary_click"
+              data-umami-event-location="alternative_sidebar"
+            >
+              {zh ? '下载原生安装包 (Win/Mac/Linux) ↗' : 'Download Native Binary ↗'}
+            </a>
+            <a
+              class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-[#f8fcfa] px-4 py-2.5 text-xs font-bold text-emerald transition hover:bg-[#ecfdf5]"
+              href={`${localePath(lang)}#get-started`}
+            >
+              {zh ? '一行 Docker 部署 →' : '1-Line Docker Deploy →'}
+            </a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-line bg-white p-5">
+          <h3 class="text-xs font-black uppercase tracking-[0.1em] text-muted">
+            {zh ? '其他竞品选型对比' : 'Other Comparisons'}
+          </h3>
+          <ul class="mt-3 space-y-2.5">
+            {related.map((rel) => (
+              <li>
+                <a
+                  class="block rounded-xl border border-transparent bg-[#f8fcfa] p-3 text-xs transition hover:border-emerald/30 hover:bg-white"
+                  href={localePath(lang, `/alternatives/${rel.slug}/`)}
+                >
+                  <span class="font-bold text-emerald">vs. {rel.competitorName}</span>
+                  <strong class="mt-1 block font-extrabold leading-snug text-ink">{rel.badge}</strong>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

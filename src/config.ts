@@ -5,8 +5,8 @@ export const SITE = {
     zh: 'Rust AI 网关',
   },
   homeAnchor: {
-    en: '1flowbase — Self-Hosted Rust AI & MCP Gateway',
-    zh: '1flowbase — Rust 开源自托管 AI 网关与 MCP 应用底座',
+    en: '1flowbase — Self-Hosted Rust AI Gateway, Agent Memory & App Runtime',
+    zh: '1flowbase — Rust 开源 AI 网关、结构化组织记忆与应用底座',
   },
   repository: 'https://github.com/taichuy/1flowbase',
   websiteRepository: 'https://github.com/taichuy/1flowbase_website',
@@ -17,9 +17,9 @@ export const SITE = {
   wiki: 'https://github.com/taichuy/1flowbase/wiki',
   issues: 'https://github.com/taichuy/1flowbase/issues',
   license: 'Apache-2.0',
-  verifiedDate: '2026-12-06',
+  verifiedDate: '2026-12-07',
   defaultDescription:
-    '1flowbase is an Apache-2.0, single-binary Rust and PostgreSQL AI Gateway, Progressive MCP engine, and app runtime for Claude Code, OpenClaw, Codex, and production teams.',
+    '1flowbase is an Apache-2.0 single-binary Rust and PostgreSQL AI & privacy-masking gateway, cross-agent context store, and low-code app runtime for Claude Code, OpenClaw, Codex, Antigravity, and production teams.',
 } as const;
 
 export type Locale = 'en' | 'zh';

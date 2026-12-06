@@ -1,12 +1,127 @@
 ---
-import { getCollection, render } from 'astro:content';
-import WikiContentPage from '../components/WikiContentPage.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
 
-const [entry] = await getCollection('wikiPages', ({ data }) => data.kind === 'license' && data.lang === 'en');
-if (!entry) throw new Error('English license content is missing');
-const { Content, headings } = await render(entry);
+const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
+const pageUrl = new URL('/license/', site);
+const title = 'Open Source & Community License | 1flowbase';
+const description =
+  '1flowbase Community Edition is open-sourced under Apache-2.0 for personal, internal, and commercial use, with clear brand attribution guidelines and future commercial roadmap notes.';
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: pageUrl,
+    inLanguage: 'en',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.homeAnchor.en, item: site },
+      { '@type': 'ListItem', position: 2, name: 'License', item: pageUrl },
+    ],
+  },
+];
 ---
 
-<WikiContentPage entry={entry} headings={headings}>
-  <Content />
-</WikiContentPage>
+<BaseLayout
+  lang="en"
+  title={title}
+  description={description}
+  alternatePath="/zh/license/"
+  hasTranslation={true}
+  structuredData={structuredData}
+>
+  <section class="border-b border-line bg-white">
+    <div class="site-container py-12 sm:py-16">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
+        <a class="text-emerald hover:underline" href="/">{SITE.homeAnchor.en}</a>
+        <span aria-hidden="true">/</span>
+        <span>License</span>
+      </nav>
+      <p class="mt-7 font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">
+        APACHE-2.0 · COMMUNITY EDITION
+      </p>
+      <h1 class="docs-page-title mt-3 max-w-4xl text-[clamp(2.1rem,4.5vw,3.4rem)] text-ink">
+        1flowbase Open-Source &amp; Community License Overview
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-8 text-muted">
+        1flowbase Community Edition is open-sourced under the <strong class="text-ink">Apache License 2.0</strong>. You can self-host, modify, and use it in personal, internal team, and commercial environments.
+      </p>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a
+          class="inline-flex items-center gap-2 rounded-xl bg-[#08231c] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#064e3b]"
+          href={`${SITE.repository}/blob/main/LICENSE`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Read Full Apache-2.0 LICENSE on GitHub ↗
+        </a>
+        <a
+          class="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-bold text-ink transition hover:border-emerald/40 hover:text-emerald"
+          href={SITE.repository}
+          target="_blank"
+          rel="noreferrer"
+          data-umami-event="github_star_click"
+          data-umami-event-location="license_hero"
+        >
+          ★ Star 1flowbase on GitHub ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="site-container max-w-[940px] py-12 sm:py-16">
+    <div class="grid gap-6">
+      <section class="rounded-2xl border border-line bg-white p-6 sm:p-8 shadow-sm">
+        <span class="font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">01 · OPEN-SOURCE CORE</span>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink">Apache-2.0 Core Permissions</h2>
+        <p class="mt-3 text-sm leading-7 text-muted">
+          The open-source 1flowbase repository and official community plugins released under Apache-2.0 grant you broad rights to use, reproduce, modify, and deploy self-hosted instances—including inside commercial organizations and client environments—subject to the standard Apache-2.0 license terms.
+        </p>
+        <ul class="mt-4 grid gap-2.5 text-sm leading-7 text-[#314a43]">
+          <li>• <strong>Commercial use permitted:</strong> Run the Community Edition for personal projects, internal enterprise AI infrastructure, or commercial applications.</li>
+          <li>• <strong>Self-hosted ownership:</strong> Your API keys, PostgreSQL conversation history, structured memory tables, and business records stay 100% on your own hardware.</li>
+          <li>• <strong>Standard attribution:</strong> Retain copyright, license, and NOTICE files when redistributing or creating derivative works, and clearly mark modified files.</li>
+        </ul>
+      </section>
+
+      <section class="rounded-2xl border border-emerald/25 bg-[#f4fbf8] p-6 sm:p-8">
+        <span class="font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">02 · COMMUNITY BRAND &amp; ATTRIBUTION</span>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink">Community Edition Brand Guidelines</h2>
+        <p class="mt-3 text-sm leading-7 text-[#314a43]">
+          To support long-term sustainable open-source maintenance, our Community Edition guidelines ask users to respect 1flowbase brand identity:
+        </p>
+        <ul class="mt-4 grid gap-2.5 text-sm leading-7 text-[#314a43]">
+          <li>• <strong>Preserve official branding:</strong> Outside of configurable options exposed in System Settings, please keep the <strong>1flowbase logo, copyright notice, and official links</strong> visible in Community Edition deployments.</li>
+          <li>• <strong>No impersonation:</strong> The Apache-2.0 license does not grant trademark rights. Please do not present a modified build or hosted service as an officially endorsed or operated 1flowbase offering.</li>
+          <li>• <strong>White-labeling &amp; custom branding:</strong> Organizations requiring white-label branding removal will be served through future commercial licensing options.</li>
+        </ul>
+      </section>
+
+      <section class="rounded-2xl border border-line bg-white p-6 sm:p-8 shadow-sm">
+        <span class="font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">03 · COMMERCIAL ROADMAP</span>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink">Future Commercial Packages &amp; Multi-Tenancy</h2>
+        <p class="mt-3 text-sm leading-7 text-muted">
+          1flowbase is focused first on building a rock-solid open-source Community Edition and growing the developer &amp; template ecosystem.
+        </p>
+        <ul class="mt-4 grid gap-2.5 text-sm leading-7 text-[#314a43]">
+          <li>• <strong>Planned commercial capabilities:</strong> Advanced enterprise capabilities—such as full <strong>multi-tenancy</strong>, dedicated commercial plugins, white-label authorization, and SLA technical support—will be offered under separate commercial licenses once released.</li>
+          <li>• <strong>Not yet launched:</strong> Commercial tiers and multi-tenant packages are not currently on sale; when introduced, their exact scope and terms will be governed by a separate commercial agreement without retroactively revoking Apache-2.0 rights on already-released open-source versions.</li>
+        </ul>
+      </section>
+
+      <section class="rounded-2xl border border-line bg-white/80 p-6 sm:p-8">
+        <h2 class="text-lg font-extrabold text-ink">Disclaimer &amp; Compliance</h2>
+        <p class="mt-2 text-sm leading-7 text-muted">
+          Consistent with Apache-2.0, the software is provided "AS IS", without warranties or conditions of any kind. Users are solely responsible for ensuring lawful deployment, data governance, and upstream LLM compliance in their own environments. Questions about licensing or future commercial authorization? Reach out via{' '}
+          <a class="font-bold text-emerald hover:underline" href={SITE.issues} target="_blank" rel="noreferrer">GitHub Issues ↗</a>.
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,15 @@
+---
+import TemplateDetailPage from '../../../components/TemplateDetailPage.astro';
+import { templateSolutions } from '../../../data/templates';
+
+export function getStaticPaths() {
+  return templateSolutions.zh.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props;
+---
+
+<TemplateDetailPage lang="zh" item={item} />

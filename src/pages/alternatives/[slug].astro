@@ -1,0 +1,15 @@
+---
+import AlternativeDetailPage from '../../components/AlternativeDetailPage.astro';
+import { alternativesByLocale } from '../../data/alternatives';
+
+export function getStaticPaths() {
+  return alternativesByLocale.en.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props;
+---
+
+<AlternativeDetailPage lang="en" item={item} />

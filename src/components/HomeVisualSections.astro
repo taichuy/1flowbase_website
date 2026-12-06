@@ -12,16 +12,23 @@ const c = homeCopy[lang];
 const s = c.sections;
 
 const agents = [
-  ['Claude Code', '#d97757', 'C'],
-  ['OpenClaw', '#0f766e', '⚡'],
-  ['Codex', '#3b82f6', '◎'],
-  ['DeepSeek Harness', '#2563eb', 'D'],
-  ['Gemini CLI', '#0ea5e9', '✦'],
-  ['OpenCode', '#111827', '▣'],
-  ['Cursor', '#0f172a', '⌘'],
-  [zh ? '微信私聊通讯' : 'WeChat IM', '#07c160', '微'],
-  ['WebMCP / MCP', '#059669', 'M'],
-];
+  ['Claude Code', '#d97757', 'C', true],
+  ['OpenClaw', '#0f766e', '⚡', true],
+  ['Codex', '#3b82f6', '◎', true],
+  ['Google Antigravity', '#0284c7', '✦', true],
+  ['WorkBuddy', '#7c3aed', 'W', true],
+  ['DeepSeek Harness', '#2563eb', 'D', true],
+  ['OpenCode', '#111827', '▣', true],
+  ['Pi (Roadmap)', '#94a3b8', 'π', false],
+] as const;
+
+const imChannels = [
+  [zh ? '微信 · 已支持' : 'WeChat · Live', '#07c160', '微', true],
+  [zh ? '飞书 · 即将支持' : 'Feishu · Soon', '#94a3b8', '飞', false],
+  ['Telegram · Soon', '#94a3b8', 'TG', false],
+  ['Discord · Soon', '#94a3b8', 'DC', false],
+  [zh ? '钉钉 · 即将支持' : 'DingTalk · Soon', '#94a3b8', '钉', false],
+] as const;
 
 const models = [
   ['DeepSeek', '#2563eb'],
@@ -38,39 +45,57 @@ const models = [
 const collectors = [
   {
     name: 'Claude Code',
-    ver: 'v0.1.1',
+    ver: 'v0.1.x',
     tone: 'claude',
     glyph: '✳',
-    desc: zh ? 'Claude Code 生命周期会话采集包' : 'Native Claude Code lifecycle collector',
-    action: zh ? '下载采集 CLI' : 'Download CLI',
+    desc: zh ? 'Claude Code 生命周期会话采集，告别 30 天清理' : 'Claude Code hook collector—keep sessions past 30d',
+    action: zh ? '官方插件已上线' : 'Official Collector',
     ready: true,
   },
   {
     name: 'Codex',
-    ver: 'v0.4.1',
+    ver: 'v0.4.x',
     tone: 'openai',
     glyph: '◎',
-    desc: zh ? 'Codex 原生客户端三级日志采集器' : 'Native Codex 3-tier trajectory collector',
-    action: zh ? '下载采集 CLI' : 'Download CLI',
+    desc: zh ? 'Codex 原生 Hook 三级日志增量采集器' : 'Native Codex 3-tier trajectory collector',
+    action: zh ? '官方插件已上线' : 'Official Collector',
+    ready: true,
+  },
+  {
+    name: 'Google Antigravity',
+    ver: 'v0.1.x',
+    tone: 'sky',
+    glyph: '✦',
+    desc: zh ? 'Antigravity 研发会话与工具调用无侵入归档' : 'Antigravity session & tool-call collector',
+    action: zh ? '官方插件已上线' : 'Official Collector',
+    ready: true,
+  },
+  {
+    name: 'WorkBuddy',
+    ver: 'v0.1.x',
+    tone: 'violet',
+    glyph: 'W',
+    desc: zh ? 'WorkBuddy 办公与项目协作对话同步入库' : 'WorkBuddy conversation sync collector',
+    action: zh ? '官方插件已上线' : 'Official Collector',
     ready: true,
   },
   {
     name: 'DeepSeek Harness',
-    ver: 'v0.1.1',
+    ver: 'v0.1.x',
     tone: 'deepseek',
     glyph: 'D',
-    desc: zh ? 'DSH Cordis 运行轨迹同步采集器' : 'DeepSeek Harness Cordis collector',
-    action: zh ? '安装到 1flowbase' : 'Install Package',
-    ready: false,
+    desc: zh ? 'DSH Cordis 运行轨迹与轮次事件采集器' : 'DeepSeek Harness Cordis collector',
+    action: zh ? '官方插件已上线' : 'Official Collector',
+    ready: true,
   },
   {
     name: 'OpenCode',
-    ver: 'v0.1.1',
+    ver: 'v0.1.x',
     tone: 'dark',
     glyph: '▣',
-    desc: zh ? 'OpenCode 本地会话无侵入归档包' : 'Native OpenCode session collector',
-    action: zh ? '安装到 1flowbase' : 'Install Package',
-    ready: false,
+    desc: zh ? 'OpenCode V1/V2 本地会话无侵入归档包' : 'Native OpenCode session collector',
+    action: zh ? '官方插件已上线' : 'Official Collector',
+    ready: true,
   },
 ];
 
@@ -214,8 +239,18 @@ const mcpSteps = zh
   <div class="site-container">
     <p class="strip-label">{c.agentStripTitle}</p>
     <div class="brand-chip-row">
-      {agents.map(([name, color, glyph]) => (
-        <span class="brand-chip">
+      {agents.map(([name, color, glyph, live]) => (
+        <span class:list={['brand-chip', !live && 'is-soon']}>
+          <i style={`background:${color}`}>{glyph}</i>
+          {name}
+        </span>
+      ))}
+    </div>
+
+    <p class="strip-label mt-strip">{c.imStripTitle}</p>
+    <div class="brand-chip-row">
+      {imChannels.map(([name, color, glyph, live]) => (
+        <span class:list={['brand-chip', live ? 'is-live-im' : 'is-soon']}>
           <i style={`background:${color}`}>{glyph}</i>
           {name}
         </span>
@@ -348,10 +383,103 @@ const mcpSteps = zh
 </section>
 
 <!-- =======================================================================
-     MODULE 2: BACKEND EXTENSION — WORKFLOWS, EVENT CENTER & WECHAT IM
-     (Merges Event Hooks + API Extension Nodes + WeChat /paipan Slash Trigger)
+     MODULE 1B: STREAMING REVERSIBLE PRIVACY MASKING (/settings/privacy-masking)
      ======================================================================= -->
-<section class="vis-section bg-mint">
+<section class="vis-section bg-mint" id="privacy-masking">
+  <div class="site-container">
+    <div class="vis-intro">
+      <span class="vis-eyebrow">{s.privacy.eyebrow}</span>
+      <h2>{s.privacy.title}</h2>
+      <p>{s.privacy.desc}</p>
+    </div>
+
+    <div class="ui-replica privacy-stage" data-tabs data-ui-mock="true">
+      <div class="replica-bar">
+        <div class="ext-tab-pills" role="tablist" aria-label={s.privacy.title}>
+          <button type="button" role="tab" aria-selected="true" tabindex="0" data-tab="0">
+            {zh ? '双向流式还原模式（推荐）' : 'Reversible SSE Restore'}
+          </button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="1">
+            {zh ? '严格永久脱敏模式（零还原）' : 'Fail-Closed Strict Redaction'}
+          </button>
+        </div>
+        <span class="saved-pill">/settings/privacy-masking · Rust Kernel</span>
+      </div>
+
+      <div class="priv-panel" data-panel="0">
+        <div class="priv-grid">
+          <div class="priv-col">
+            <span class="priv-step-tag">{zh ? '1. 出网前拦截（原文 + MCP 参数）' : '1. Outbound Interception (Prompt + MCP)'}</span>
+            <div class="priv-box raw">
+              {zh
+                ? '结合知识库记录，给客户 李明（138-0013-8000 / liming@corp.cn）整理「天枢二期」合同风险，并校验接口密钥 sk-live-98a4f2。'
+                : 'Using internal wiki records, summarize contract risks for Alice Chen (alice@corp.io / +1-415-555-0199) on Project-Orion and verify sk-live-98a4f2.'}
+            </div>
+            <div class="priv-rules">
+              <span>✓ {zh ? '手机号' : 'Phone'}</span>
+              <span>✓ {zh ? '邮箱' : 'Email'}</span>
+              <span>✓ {zh ? 'API 密钥' : 'Secret Key'}</span>
+              <span>✓ {zh ? '自定义词：天枢二期' : 'Custom: Project-Orion'}</span>
+            </div>
+          </div>
+
+          <div class="priv-col">
+            <span class="priv-step-tag warn">{zh ? '2. 发往外部大模型（仅见占位符）' : '2. Sent to External LLM (Masked Wire)'}</span>
+            <div class="priv-box masked">
+              {zh
+                ? '结合知识库记录，给客户 {{NAME_2c4f8a10}}（{{PHONE_3d1b7e40}} / {{EMAIL_8f2a9c1b}}）整理「{{TERM_4a9d2b11}}」合同风险，并校验接口密钥 {{SECRET_7c2e1f90}}。'
+                : 'Using internal wiki records, summarize contract risks for {{NAME_2c4f8a10}} ({{EMAIL_8f2a9c1b}} / {{PHONE_3d1b7e40}}) on {{TERM_4a9d2b11}} and verify {{SECRET_7c2e1f90}}.'}
+            </div>
+            <div class="priv-meta-line">
+              <code>HMAC-SHA256 Base32 · Stage1(agent_flow) → Stage2(provider)</code>
+            </div>
+          </div>
+
+          <div class="priv-col">
+            <span class="priv-step-tag ok">{zh ? '3. SSE 流式返回无感还原 + 零明文审计' : '3. LIFO Stream Restore + Zero-Plaintext Audit'}</span>
+            <div class="priv-box restored">
+              {zh
+                ? '已完成「天枢二期」合同核查：建议通知 李明（liming@corp.cn）补充第 4.2 条 SLA，并立即轮换密钥 sk-live-98a4f2。'
+                : 'Completed Project-Orion review: notify Alice Chen (alice@corp.io) to amend Clause 4.2 SLA and rotate key sk-live-98a4f2 immediately.'}
+            </div>
+            <div class="priv-meta-line ok">
+              <code>privacy_masking_logs: masked_snippet only · 0 plaintext persisted</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="priv-panel" data-panel="1" hidden>
+        <div class="priv-strict-banner">
+          <div>
+            <strong>{zh ? 'Strict Fail-Closed 模式：restore_output = false' : 'Strict Fail-Closed Mode: restore_output = false'}</strong>
+            <p>
+              {zh
+                ? '在极高合规场景下关闭输出还原：上游返回内容、运行快照（flow_runs / node_run_details）与审计日志全程原子改写为脱敏占位符，任何环节编译或改写失败立即中断调用，绝不裸奔出网。'
+                : 'Disable output restoration for high-compliance workspaces: upstream responses, persisted flow_runs snapshots, and audit logs are atomically rewritten in PostgreSQL before any provider call starts.'}
+            </p>
+          </div>
+          <span class="saved-pill">PostgreSQL Atomic Rewrite ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="compact-3grid">
+      {s.privacy.cards.map(([title, body]) => (
+        <div class="c-cell">
+          <h3>{title}</h3>
+          <p>{body}</p>
+        </div>
+      ))}
+    </div>
+    <p class="vis-context-link"><a href={localePath(lang, s.privacy.link[1])}>{s.privacy.link[0]} →</a></p>
+  </div>
+</section>
+
+<!-- =======================================================================
+     MODULE 2: BACKEND EXTENSION — WORKFLOWS, EVENT CENTER CLI & WECHAT IM
+     ======================================================================= -->
+<section class="vis-section bg-white">
   <div class="site-container">
     <div class="vis-intro">
       <span class="vis-eyebrow">{s.superagent.eyebrow}</span>
@@ -391,24 +519,24 @@ const mcpSteps = zh
           </div>
           <div class="ev-row">
             <div>
-              <strong class="teal-text">{zh ? '紫微/八字排盘请求（微信指令）' : 'communication.command.paipan'}</strong>
-              <small>communication_commands · {zh ? '自定义聊天事件触发工作流' : 'WeChat slash command event'}</small>
+              <strong class="teal-text">{zh ? '微信 /ask 检索关系型知识库与历史会话' : 'communication.command.ask'}</strong>
+              <small>communication_commands · {zh ? '聊天指令直连结构化上下文' : 'WeChat slash command → Postgres Wiki'}</small>
             </div>
-            <span class="ev-tag">{zh ? '指令订阅' : 'IM Event'}</span>
+            <span class="ev-tag">{zh ? '微信指令' : 'IM Event'}</span>
             <span class="ui-switch on" aria-hidden="true"><i></i></span>
           </div>
           <div class="ev-row">
             <div>
-              <strong class="teal-text">{zh ? '敏感删除接口前置合规校验' : 'table.record.delete.before'}</strong>
-              <small>{zh ? '接口请求执行前 · 校验审批状态与备份留痕' : 'Pre-request hook · audit & guard'}</small>
+              <strong class="teal-text">{zh ? '事件中心触发命令行巡检并回传输出' : 'event.cli.gateway_health_check'}</strong>
+              <small>{zh ? '事件中心命令行输出 · 实时抓取服务状态并写入通知表' : 'Event Center CLI output · capture stdout to notify hub'}</small>
             </div>
-            <span class="ev-tag">{zh ? '请求前拦截' : 'Before API'}</span>
+            <span class="ev-tag">{zh ? '命令行输出' : 'CLI Output'}</span>
             <span class="ui-switch on" aria-hidden="true"><i></i></span>
           </div>
           <div class="ev-row">
             <div>
-              <strong class="teal-text">{zh ? '00:10 每日工作报告与日榜更新' : 'cron.daily.engineering_report'}</strong>
-              <small>scheduled_tasks · {zh ? '定时聚合会话日志与仓库动态' : 'Scheduled workflow job'}</small>
+              <strong class="teal-text">{zh ? '00:10 每日研发日报、日程提醒与积分结算' : 'cron.daily.engineering_report'}</strong>
+              <small>scheduled_tasks · {zh ? '联动通知中心、日历时间与积分账本' : 'Syncs notifications, calendar & credits'}</small>
             </div>
             <span class="ev-tag">Cron</span>
             <span class="ui-switch on" aria-hidden="true"><i></i></span>
@@ -438,44 +566,50 @@ const mcpSteps = zh
         </div>
       </div>
 
-      <!-- Right: WeChat Communication Hub + /paipan Live Chat Replica (105330486 + 112003026) -->
+      <!-- Right: WeChat Live + Roadmap IM Channels + Event CLI Output Replica -->
       <div class="ui-replica wechat-card">
         <div class="replica-bar">
           <div class="wx-status">
             <span class="wx-dot"></span>
-            <strong>{zh ? '通讯中心 · 微信私聊与自定义指令' : 'Communication Hub · WeChat Slash Commands'}</strong>
+            <strong>{zh ? '通讯中心 · 微信已连接与多渠道规划' : 'IM Hub · WeChat Live & Roadmap'}</strong>
           </div>
-          <span class="saved-pill">{zh ? '已连接微信' : 'WeChat Live'}</span>
+          <div class="im-mini-bar" aria-label={zh ? '聊天渠道状态' : 'Channel status'}>
+            <span class="im-on">{zh ? '微信' : 'WeChat'}</span>
+            <span class="im-off">{zh ? '飞书' : 'Feishu'}</span>
+            <span class="im-off">TG</span>
+            <span class="im-off">Discord</span>
+            <span class="im-off">{zh ? '钉钉' : 'DingTalk'}</span>
+          </div>
         </div>
 
         <div class="wx-cmd-strip">
-          <span><code>/new</code> {zh ? '新会话' : 'Reset'}</span>
+          <span class="active"><code>/ask</code> {zh ? '查知识库' : 'Query Wiki'}</span>
+          <span><code>/ops</code> {zh ? '命令行输出' : 'CLI Event'}</span>
+          <span><code>/report</code> {zh ? '查日报' : 'Daily Digest'}</span>
           <span><code>/model</code> {zh ? '切模型' : 'Model'}</span>
-          <span class="active"><code>/paipan</code> {zh ? '触发排盘流' : 'Workflow'}</span>
-          <span><code>/report</code> {zh ? '查日报' : 'Report'}</span>
         </div>
 
         <div class="wx-chat-window">
           <div class="wx-bubble-user">
             {zh
-              ? '/paipan --birth=2026-11-11 --time=13:09 --gender=男 --city=湛江市'
-              : '/report --date=2026-10-13 --workspace=1flowbase-gateway'}
+              ? '/ask 近 7 天支付回调超时的根因是什么？附带执行网关健康巡检命令'
+              : '/ask Summarize last 7d webhook timeout root causes & run gateway CLI check'}
           </div>
 
           <div class="wx-bubble-bot">
-            <strong>{zh ? '【事件已唤醒工作流并返回精简结论】' : '[Workflow Triggered & Executed]'}</strong>
+            <strong>{zh ? '【已检索 Postgres 组织记忆 + 事件中心命令行输出】' : '[Queried Postgres Context + Event Center CLI Output]'}</strong>
             <ul>
               {zh ? (
                 <>
-                  <li>• 出生地点：广东省 湛江市（110.36°E, 21.27°N）</li>
-                  <li>• 真太阳时校准：2026-11-11 12:46:26（JS 节点精确换算）</li>
-                  <li>• 完整排盘报告已写入数据表，可随时在网页端查看 ↗</li>
+                  <li>• 知识库命中：12-03 Claude Code 会话与 Issue #2681 记录上游 429 触发超时</li>
+                  <li>• 隐私脱敏：已自动替换 2 处客户回调域名与密钥，外部模型零明文接触</li>
+                  <li>• CLI 回执：<code>$ gateway-health --24h → 0 errors · p95 1.42s · 429 auto-recovered (6/6)</code></li>
                 </>
               ) : (
                 <>
-                  <li>• Aggregated 154 Codex runs &amp; ~200 gateway trace summaries</li>
-                  <li>• Verified 3 completed issues (#2408) with commit hashes</li>
-                  <li>• Saved to Daily Reports table—tap to open web view ↗</li>
+                  <li>• Context hit: Dec 3 Claude Code + Codex traces linked upstream 429 retry spikes</li>
+                  <li>• Privacy guard: 2 client webhook hosts masked outbound &amp; restored via SSE</li>
+                  <li>• CLI stdout: <code>$ gateway-health --24h → 0 errors · p95 1.42s · 429 recovered (6/6)</code></li>
                 </>
               )}
             </ul>
@@ -499,7 +633,7 @@ const mcpSteps = zh
 <!-- =======================================================================
      MODULE 3: PROGRESSIVE MCP ENGINE (4-Step Interactive Discovery & Pagination)
      ======================================================================= -->
-<section class="vis-section bg-white">
+<section class="vis-section bg-mint">
   <div class="site-container">
     <div class="vis-intro">
       <span class="vis-eyebrow">{s.mcpChat.eyebrow}</span>
@@ -594,7 +728,7 @@ const mcpSteps = zh
      Tab 1: 标书规则检测与逐页解析 (104402526.png + 104723919.png)
      Tab 2: 每日报告 · Daily Reports (132fbe57...jpeg)
      ======================================================================= -->
-<section class="vis-section bg-mint" id="templates">
+<section class="vis-section bg-white" id="templates">
   <div class="site-container">
     <div class="vis-intro">
       <span class="vis-eyebrow">{s.apps.eyebrow}</span>
@@ -816,6 +950,17 @@ const mcpSteps = zh
         </div>
       </div>
     </div>
+    <div class="template-export-strip" data-ui-mock="true">
+      <div class="tes-left">
+        <strong>📦 {zh ? '非标业务应用 · 支持一键导出模板与秒级还原' : 'Portable App Templates · 1-Click Export & Restore'}</strong>
+        <span>{zh ? '内置通知中心、日历时间、积分额度、动态表与 React 区块打包导出（/settings/backups），跨机器一键复刻' : 'Export tables, workflows, React TSX blocks, notifications, calendar & credits via /settings/backups and restore anywhere'}</span>
+      </div>
+      <div class="tes-pills">
+        <span>Rust {zh ? '原生免 Docker' : 'Zero-Docker Native'}</span>
+        <span>{zh ? '实时改不重启' : 'Zero-Restart Edits'}</span>
+        <span>.zip {zh ? '模板一键还原' : '1-Click Restore'}</span>
+      </div>
+    </div>
     <p class="vis-context-link"><a href={localePath(lang, s.apps.link[1])}>{s.apps.link[0]} →</a></p>
   </div>
 </section>
@@ -824,7 +969,7 @@ const mcpSteps = zh
      MODULE 5: MULTI-USER GOVERNANCE — ENDPOINT RBAC & USER QUOTA LEDGER
      (2-Tab Replica of 113843864.png + 113733636.png)
      ======================================================================= -->
-<section class="vis-section bg-white">
+<section class="vis-section bg-mint">
   <div class="site-container">
     <div class="vis-intro">
       <span class="vis-eyebrow">{s.governance.eyebrow}</span>
@@ -1049,6 +1194,20 @@ const mcpSteps = zh
     font-size: 12.5px;
   }
 
+  .brand-chip.is-live-im {
+    border-color: #86efac;
+    background: #f0fdf4;
+    color: #14532d;
+  }
+
+  .brand-chip.is-soon {
+    opacity: 0.56;
+    filter: grayscale(100%);
+    background: #f8fafc;
+    border-style: dashed;
+    color: #64748b;
+  }
+
   .model-dot {
     width: 8px;
     height: 8px;
@@ -1179,7 +1338,7 @@ const mcpSteps = zh
 
   .collector-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
 
@@ -1213,6 +1372,8 @@ const mcpSteps = zh
 
   .cp-ico.tone-claude { background: #fff1eb; color: #d97757; }
   .cp-ico.tone-openai { background: #ecfdf5; color: #059669; }
+  .cp-ico.tone-sky { background: #e0f2fe; color: #0284c7; }
+  .cp-ico.tone-violet { background: #f3e8ff; color: #7c3aed; }
   .cp-ico.tone-deepseek { background: #eff6ff; color: #2563eb; }
   .cp-ico.tone-dark { background: #f1f5f9; color: #0f172a; }
 
@@ -2503,10 +2664,189 @@ const mcpSteps = zh
     white-space: nowrap;
   }
 
+  /* Privacy Masking Visual Stage */
+  .priv-panel {
+    padding: 18px 20px 20px;
+  }
+
+  .priv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .priv-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .priv-step-tag {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 11px;
+    font-weight: 740;
+  }
+
+  .priv-step-tag.warn {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .priv-step-tag.ok {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .priv-box {
+    flex: 1;
+    padding: 13px 14px;
+    border-radius: 12px;
+    border: 1px solid #e2eee9;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #1f3b33;
+    word-break: break-word;
+  }
+
+  .priv-box.raw { background: #fff7f7; border-color: #fecaca; }
+  .priv-box.masked { background: #fffbeb; border-color: #fde68a; font-family: var(--font-mono); font-size: 11.5px; }
+  .priv-box.restored { background: #f0fdf4; border-color: #bbf7d0; }
+
+  .priv-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .priv-rules span {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #f1f7f4;
+    color: #36574e;
+    font-size: 11px;
+    font-weight: 660;
+  }
+
+  .priv-meta-line code {
+    display: block;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font: 600 10.5px/1.4 var(--font-mono);
+  }
+
+  .priv-meta-line.ok code {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+  }
+
+  .priv-strict-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #f4fbf8;
+    border: 1px solid #cce8dc;
+  }
+
+  .priv-strict-banner strong {
+    display: block;
+    font-size: 14px;
+    color: #08231c;
+    margin-bottom: 4px;
+  }
+
+  .priv-strict-banner p {
+    margin: 0;
+    max-width: 720px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #47665d;
+  }
+
+  .im-mini-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .im-mini-bar span {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .im-mini-bar .im-on {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+  }
+
+  .im-mini-bar .im-off {
+    background: #f1f5f9;
+    color: #94a3b8;
+    border: 1px dashed #cbd5e1;
+  }
+
+  .template-export-strip {
+    margin-top: 18px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid #cde7dc;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .tes-left strong {
+    display: block;
+    font-size: 14px;
+    color: #08231c;
+    margin-bottom: 3px;
+  }
+
+  .tes-left span {
+    font-size: 12.5px;
+    color: #4f6b63;
+  }
+
+  .tes-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .tes-pills span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
   @media (max-width: 960px) {
     .collector-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .priv-grid,
     .event-router-pair,
     .mcp-panel-split,
     .bid-audit-layout,

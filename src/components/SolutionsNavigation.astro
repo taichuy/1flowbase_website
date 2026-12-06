@@ -7,35 +7,37 @@ const groups =
   lang === 'zh'
     ? [
         {
-          title: '解决方案与场景',
+          title: '业务落地与通讯方案',
           links: [
+            ['微信直连与事件命令行自动化', '微信已点亮 + 飞书/TG/Discord/钉钉规划 + 命令行输出', '/templates/wechat-ai-assistant-event-cli/'],
             ['企业 AI 落地场景总览', '从统一网关入口到受控业务应用的五大路径', '/use-cases/'],
-            ['FDE 前线部署交付方案', '深入客户隔离内网极速交付可复用生产系统', '/forward-deployed-engineering/'],
+            ['FDE 企业内网现场交付方案', '深入隔离内网快速交付可复用的生产 AI 系统', '/forward-deployed-engineering/'],
           ],
         },
         {
-          title: '典型架构实践',
+          title: '中文生态选型对比',
           links: [
-            ['单接口多模型智能路由', '主节点按任务自动路由子模型工具循环', '/docs/smart-routing/'],
-            ['Fusion 多模型交叉核验', '多分支并行评审封装为单一虚拟模型', '/docs/fusion-workflow/'],
-            ['三级轨迹与成本复盘', '汇聚网关与端侧 CLI 会话持续评测优化', '/docs/token-bom/'],
+            ['对比 New API / Sub2API / Magpie', '同样填表简单分发，多出全量日志、脱敏与工作流接口', '/alternatives/new-api-sub2api-magpie/'],
+            ['对比 NocoBase（Windows 免 Docker）', 'Rust 单包原生跨平台低代码 + 内置 AI 网关与记忆库', '/alternatives/nocobase/'],
+            ['对比 Dify / claude-mem & Mem0', '超越聊天框与散落文件，关系型数据库生长业务系统', '/alternatives/'],
           ],
         },
       ]
     : [
         {
-          title: 'Solutions & Scenarios',
+          title: 'Production Solutions',
           links: [
+            ['IM Assistant & Event CLI', 'WeChat live + Feishu/TG/Discord/DingTalk roadmap + CLI output', '/templates/wechat-ai-assistant-event-cli/'],
             ['Enterprise AI Use Cases', 'Five production paths from shared ingress to governed apps', '/use-cases/'],
             ['FDE Field Delivery', 'Ship reusable AI systems inside private client VPCs in days', '/forward-deployed-engineering/'],
           ],
         },
         {
-          title: 'Architecture Playbooks',
+          title: 'Architecture Comparisons',
           links: [
-            ['Smart LLM Routing', 'Route specialized tasks to tool-loop branch models behind one API', '/docs/smart-routing/'],
-            ['Multi-Model Fusion', 'Run parallel model verification behind one virtual model', '/docs/fusion-workflow/'],
-            ['Trajectory & Token BOM', 'Audit 3-tier PostgreSQL logs and optimize Agent spend', '/docs/token-bom/'],
+            ['1flowbase vs. LiteLLM', 'Zero-PyPI single-binary Rust security, PII masking & MCP', '/alternatives/litellm-security-alternative/'],
+            ['1flowbase vs. Bifrost & Portkey', 'Beyond stateless proxying to Postgres memory & live apps', '/alternatives/bifrost-portkey/'],
+            ['vs. claude-mem, Mem0, NocoBase & Retool', 'Browse all honest late-2026 comparisons', '/alternatives/'],
           ],
         },
       ];

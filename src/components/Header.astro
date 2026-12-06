@@ -19,9 +19,12 @@ const switchHref = alternatePath ?? (path.startsWith('/404')
     ? path.replace(/^\/zh/, '') || '/'
     : `/zh${path === '/' ? '/' : path}`);
 
-const isFeaturesActive = path.startsWith(localePath(lang, '/features/'));
+const isFeaturesActive =
+  path.startsWith(localePath(lang, '/features/')) ||
+  path.startsWith(localePath(lang, '/templates/'));
 const isSolutionsActive =
   path.startsWith(localePath(lang, '/use-cases/')) ||
+  path.startsWith(localePath(lang, '/alternatives/')) ||
   path.startsWith(localePath(lang, '/forward-deployed-engineering/'));
 const isDocsActive = path.startsWith(localePath(lang, '/docs/'));
 

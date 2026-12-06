@@ -20,6 +20,28 @@ const CORE_PAGES = [
   { route: '/zh/blog/rust-litellm-alternative-ai-mcp-gateway/', file: 'zh/blog/rust-litellm-alternative-ai-mcp-gateway/index.html', lang: 'zh-CN', keyword: 'LiteLLM', maxTokenCoverage: 6.5 },
   { route: '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/', file: 'blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/index.html', lang: 'en', keyword: 'Claude Code', maxTokenCoverage: 6.5 },
   { route: '/zh/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/', file: 'zh/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/index.html', lang: 'zh-CN', keyword: 'Claude Code', maxTokenCoverage: 6.5 },
+  { route: '/templates/', file: 'templates/index.html', lang: 'en', keyword: '1flowbase', maxTokenCoverage: 6.5 },
+  { route: '/zh/templates/', file: 'zh/templates/index.html', lang: 'zh-CN', keyword: '1flowbase', maxTokenCoverage: 6.5 },
+  { route: '/templates/ai-gateway-form-router/', file: 'templates/ai-gateway-form-router/index.html', lang: 'en', keyword: 'AI Gateway', maxTokenCoverage: 6.5 },
+  { route: '/zh/templates/ai-gateway-form-router/', file: 'zh/templates/ai-gateway-form-router/index.html', lang: 'zh-CN', keyword: '网关', maxTokenCoverage: 6.5 },
+  { route: '/templates/enterprise-ai-privacy-gateway/', file: 'templates/enterprise-ai-privacy-gateway/index.html', lang: 'en', keyword: 'Privacy', maxTokenCoverage: 6.5 },
+  { route: '/zh/templates/enterprise-ai-privacy-gateway/', file: 'zh/templates/enterprise-ai-privacy-gateway/index.html', lang: 'zh-CN', keyword: '脱敏', maxTokenCoverage: 6.5 },
+  { route: '/templates/cross-agent-memory-wiki/', file: 'templates/cross-agent-memory-wiki/index.html', lang: 'en', keyword: 'PostgreSQL', maxTokenCoverage: 6.5 },
+  { route: '/zh/templates/cross-agent-memory-wiki/', file: 'zh/templates/cross-agent-memory-wiki/index.html', lang: 'zh-CN', keyword: 'PostgreSQL', maxTokenCoverage: 6.5 },
+  { route: '/templates/wechat-ai-assistant-event-cli/', file: 'templates/wechat-ai-assistant-event-cli/index.html', lang: 'en', keyword: 'WeChat', maxTokenCoverage: 6.5 },
+  { route: '/zh/templates/wechat-ai-assistant-event-cli/', file: 'zh/templates/wechat-ai-assistant-event-cli/index.html', lang: 'zh-CN', keyword: '微信', maxTokenCoverage: 6.5 },
+  { route: '/alternatives/', file: 'alternatives/index.html', lang: 'en', keyword: '1flowbase', maxTokenCoverage: 6.5 },
+  { route: '/zh/alternatives/', file: 'zh/alternatives/index.html', lang: 'zh-CN', keyword: '1flowbase', maxTokenCoverage: 6.5 },
+  { route: '/alternatives/litellm-security-alternative/', file: 'alternatives/litellm-security-alternative/index.html', lang: 'en', keyword: 'LiteLLM', maxTokenCoverage: 6.5, singleLocale: true },
+  { route: '/alternatives/bifrost-portkey/', file: 'alternatives/bifrost-portkey/index.html', lang: 'en', keyword: 'Bifrost', maxTokenCoverage: 6.5, singleLocale: true },
+  { route: '/alternatives/claude-mem-mem0/', file: 'alternatives/claude-mem-mem0/index.html', lang: 'en', keyword: 'PostgreSQL', maxTokenCoverage: 6.5 },
+  { route: '/alternatives/nocobase-retool/', file: 'alternatives/nocobase-retool/index.html', lang: 'en', keyword: 'NocoBase', maxTokenCoverage: 6.5, singleLocale: true },
+  { route: '/zh/alternatives/new-api-sub2api-magpie/', file: 'zh/alternatives/new-api-sub2api-magpie/index.html', lang: 'zh-CN', keyword: 'New API', maxTokenCoverage: 6.5, singleLocale: true },
+  { route: '/zh/alternatives/nocobase/', file: 'zh/alternatives/nocobase/index.html', lang: 'zh-CN', keyword: 'NocoBase', maxTokenCoverage: 6.5, singleLocale: true },
+  { route: '/zh/alternatives/dify/', file: 'zh/alternatives/dify/index.html', lang: 'zh-CN', keyword: 'Dify', maxTokenCoverage: 6.5, singleLocale: true },
+  { route: '/zh/alternatives/claude-mem-mem0/', file: 'zh/alternatives/claude-mem-mem0/index.html', lang: 'zh-CN', keyword: 'PostgreSQL', maxTokenCoverage: 6.5 },
+  { route: '/license/', file: 'license/index.html', lang: 'en', keyword: 'Apache', maxTokenCoverage: 6.5 },
+  { route: '/zh/license/', file: 'zh/license/index.html', lang: 'zh-CN', keyword: 'Apache', maxTokenCoverage: 6.5 },
 ];
 
 function decodeEntities(str) {
@@ -182,7 +204,8 @@ function checkPage(cfg, seenDescriptions) {
   if (canonical !== expectedCanonical) {
     issues.push(`Canonical "${canonical}" !== expected "${expectedCanonical}"`);
   }
-  for (const reqHl of ['en', 'zh-CN', 'x-default']) {
+  const reqHls = cfg.singleLocale ? [cfg.lang, 'x-default'] : ['en', 'zh-CN', 'x-default'];
+  for (const reqHl of reqHls) {
     if (!hreflangs.has(reqHl)) issues.push(`Missing hreflang="${reqHl}"`);
   }
 
@@ -250,6 +273,17 @@ if (!fs.existsSync(sitemapPath)) {
 } else {
   const sm = fs.readFileSync(sitemapPath, 'utf8');
   for (const required of [
+    '/templates/',
+    '/zh/templates/',
+    '/templates/enterprise-ai-privacy-gateway/',
+    '/zh/templates/enterprise-ai-privacy-gateway/',
+    '/templates/cross-agent-memory-wiki/',
+    '/zh/templates/cross-agent-memory-wiki/',
+    '/alternatives/',
+    '/zh/alternatives/',
+    '/alternatives/litellm-security-alternative/',
+    '/zh/alternatives/new-api-sub2api-magpie/',
+    '/zh/alternatives/nocobase/',
     '/blog/rust-litellm-alternative-ai-mcp-gateway/',
     '/zh/blog/rust-litellm-alternative-ai-mcp-gateway/',
     '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/',

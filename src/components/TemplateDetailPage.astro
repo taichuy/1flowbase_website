@@ -1,0 +1,346 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, localePath, type Locale } from '../config';
+import { templateSolutions, type TemplateSolution } from '../data/templates';
+
+interface Props {
+  lang: Locale;
+  item: TemplateSolution;
+}
+
+const { lang, item } = Astro.props;
+const zh = lang === 'zh';
+const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
+const pageUrl = new URL(localePath(lang, `/templates/${item.slug}/`), site);
+const alternatePath = lang === 'zh' ? `/templates/${item.slug}/` : `/zh/templates/${item.slug}/`;
+const related = templateSolutions[lang].filter((candidate) => candidate.slug !== item.slug).slice(0, 3);
+const renderInline = (s: string) =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-ink">$1</strong>')
+    .replace(/`([^`]+)`/g, '<code class="rounded bg-[#e8f5ef] px-1.5 py-0.5 font-mono text-[0.86em] text-[#064e3b]">$1</code>');
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: item.title,
+    description: item.description,
+    url: pageUrl,
+    inLanguage: zh ? 'zh-CN' : 'en',
+    author: { '@type': 'Organization', name: '1flowbase', url: site },
+    publisher: { '@type': 'Organization', name: '1flowbase', url: site },
+    mainEntityOfPage: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.homeAnchor[lang], item: new URL(localePath(lang), site) },
+      { '@type': 'ListItem', position: 2, name: zh ? '模板与解决方案' : 'Templates', item: new URL(localePath(lang, '/templates/'), site) },
+      { '@type': 'ListItem', position: 3, name: item.title, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: item.faqs.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={item.metaTitle}
+  description={item.description}
+  type="article"
+  alternatePath={alternatePath}
+  hasTranslation={true}
+  structuredData={structuredData}
+>
+  <header class="dark-panel border-b border-line">
+    <div class="site-container relative z-10 py-12 sm:py-16">
+      <nav aria-label={zh ? '面包屑导航' : 'Breadcrumb'} class="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
+        <a class="text-emerald hover:underline" href={localePath(lang)}>{SITE.homeAnchor[lang]}</a>
+        <span aria-hidden="true">/</span>
+        <a class="text-emerald hover:underline" href={localePath(lang, '/templates/')}>
+          {zh ? '模板与解决方案' : 'Templates'}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span>{item.categoryLabel}</span>
+      </nav>
+
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        <span class="rounded-full bg-[#dcfce7] px-3 py-1 text-xs font-extrabold text-[#15803d]">{item.badge}</span>
+        <span class="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-muted">{item.deployTime}</span>
+      </div>
+
+      <h1 class="docs-page-title mt-4 max-w-4xl text-[clamp(2rem,4.3vw,3.15rem)] text-ink">{item.title}</h1>
+      <p class="mt-4 max-w-3xl text-base leading-8 text-muted">{item.subtitle}</p>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        {item.modules.map((mod) => (
+          <span class="rounded-lg border border-emerald/20 bg-white/85 px-3 py-1 text-xs font-bold text-[#064e3b]">
+            {mod}
+          </span>
+        ))}
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-3">
+        {item.kpis.map(([val, lbl]) => (
+          <div class="rounded-2xl border border-line bg-white/90 p-5 shadow-sm">
+            <strong class="block text-2xl font-black tracking-tight text-[#064e3b]">{val}</strong>
+            <span class="mt-1 block text-xs leading-5 text-muted">{lbl}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </header>
+
+  <div class="site-container py-12 sm:py-16">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+      <!-- Main Solution Body -->
+      <article class="min-w-0 space-y-12">
+        <!-- 1. Live Interactive Flow Preview -->
+        <section class="rounded-2xl border border-[#cce7dc] bg-gradient-to-br from-[#f3fcf8] via-white to-[#f5faff] p-6 sm:p-7" data-ui-mock="true">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#e3f1eb]">
+            <div>
+              <span class="font-mono text-[11px] font-black uppercase tracking-[0.12em] text-emerald">
+                {zh ? '方案运转链路 · 实景流程预览' : 'SOLUTION PIPELINE PREVIEW'}
+              </span>
+              <h2 class="mt-1 text-lg font-extrabold text-ink">
+                {zh ? '请求、数据与自动化如何在 1flowbase 内闭环流转' : 'How requests, structured data & automation flow inside 1flowbase'}
+              </h2>
+            </div>
+            <span class="rounded-full bg-[#dcfce7] px-3 py-1 font-mono text-[11px] font-bold text-[#15803d]">
+              Rust + PostgreSQL
+            </span>
+          </div>
+
+          <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {item.flowSteps.map(([step, actor, action, tag], idx) => (
+              <div class="tpl-flow-card relative rounded-xl border border-[#d6ebe2] bg-white p-4" style={`animation-delay:${idx * 0.45}s`}>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="rounded-md bg-[#ecfdf5] px-2 py-0.5 font-mono text-[11px] font-extrabold text-[#047857]">{step}</span>
+                  <span class="rounded-full bg-[#f1f7f4] px-2 py-0.5 text-[10.5px] font-bold text-[#3f5d54]">{tag}</span>
+                </div>
+                <strong class="mt-3 block text-sm font-extrabold text-ink">{actor}</strong>
+                <p class="mt-1.5 text-xs leading-5 text-muted" set:html={renderInline(action)} />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 2. Real Pain Points (Before) -->
+        <section>
+          <span class="eyebrow">{zh ? '为什么传统做法容易卡住' : 'BEFORE · REAL PAIN POINTS'}</span>
+          <h2 class="section-title">{zh ? '团队落地时最常遇到的 3 个真实痛点' : 'Three Real Bottlenecks Teams Hit Today'}</h2>
+          <div class="mt-6 grid gap-4 sm:grid-cols-3">
+            {item.pains.map(([pTitle, pBody], idx) => (
+              <div class="rounded-2xl border border-[#f1e1e1] bg-[#fffafa] p-5">
+                <span class="font-mono text-xs font-black text-[#b91c1c]">0{idx + 1}</span>
+                <h3 class="mt-2 text-base font-extrabold text-ink">{pTitle}</h3>
+                <p class="mt-2 text-sm leading-6 text-muted" set:html={renderInline(pBody)} />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 3. Complete 1flowbase Solution -->
+        <section>
+          <span class="eyebrow">{zh ? '1flowbase 完整解决方案' : 'THE 1FLOWBASE SOLUTION'}</span>
+          <h2 class="section-title">{zh ? '我们的工程解法与架构拆解' : 'Complete Architecture & Implementation Design'}</h2>
+          <p class="mt-4 text-base leading-8 text-[#314a43]" set:html={renderInline(item.solutionIntro)} />
+
+          <div class="mt-6 grid gap-4">
+            {item.solutionPillars.map(([sTitle, sBody], idx) => (
+              <div class="rounded-2xl border border-line bg-white p-6 shadow-sm">
+                <div class="flex items-center gap-3">
+                  <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-[#08231c] font-mono text-xs font-bold text-white">
+                    {idx + 1}
+                  </span>
+                  <h3 class="text-lg font-extrabold text-ink">{sTitle}</h3>
+                </div>
+                <p class="mt-3 text-sm leading-7 text-muted" set:html={renderInline(sBody)} />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 4. Schema & Module Configuration Table -->
+        <section>
+          <h2 class="text-2xl font-extrabold tracking-tight text-ink">{item.schemaTitle}</h2>
+          <div class="mt-5 overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
+            <table class="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr class="border-b border-line bg-[#f4fbf8] text-xs font-extrabold uppercase tracking-wide text-[#3b5b52]">
+                  {item.schemaHeaders.map((h) => <th class="px-5 py-3.5">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#edf5f2]">
+                {item.schemaRows.map(([c1, c2, c3]) => (
+                  <tr>
+                    <td class="px-5 py-4 font-bold text-ink">{c1}</td>
+                    <td class="px-5 py-4 font-mono text-xs text-[#2b4d44]">{c2}</td>
+                    <td class="px-5 py-4 text-muted">{c3}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. Before vs After Table -->
+        <section>
+          <h2 class="text-2xl font-extrabold tracking-tight text-ink">{item.beforeAfterTitle}</h2>
+          <div class="mt-5 overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
+            <table class="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr class="border-b border-line bg-[#f4fbf8] text-xs font-extrabold uppercase tracking-wide text-[#3b5b52]">
+                  <th class="px-5 py-3.5">{zh ? '评估维度' : 'Dimension'}</th>
+                  <th class="px-5 py-3.5">{zh ? '传统做法（Before）' : 'Before'}</th>
+                  <th class="px-5 py-3.5 text-emerald">{zh ? '采用 1flowbase 后（After）' : 'After (1flowbase)'}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#edf5f2]">
+                {item.beforeAfterRows.map(([dim, before, after]) => (
+                  <tr>
+                    <td class="px-5 py-4 font-bold text-ink">{dim}</td>
+                    <td class="px-5 py-4 text-muted">{before}</td>
+                    <td class="px-5 py-4 font-semibold text-[#065f46] bg-[#f7fdf9]">{after}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. Reproducible Setup & 1-Click Template Restore -->
+        <section>
+          <span class="eyebrow">{zh ? '实操落地与一键复用' : 'REPRODUCIBLE SETUP'}</span>
+          <h2 class="section-title">{zh ? '三步在本地或私有服务器跑通这套方案' : 'Deploy & Replicate This Solution in 3 Steps'}</h2>
+          <div class="mt-6 space-y-4">
+            {item.setupSteps.map(([stTitle, stBody, stCode]) => (
+              <div class="rounded-2xl border border-line bg-white p-6">
+                <h3 class="text-base font-extrabold text-ink" set:html={renderInline(stTitle)} />
+                <p class="mt-2 text-sm leading-7 text-muted" set:html={renderInline(stBody)} />
+                {stCode && (
+                  <pre class="mt-3 overflow-x-auto rounded-xl bg-[#071d17] p-4 font-mono text-xs leading-6 text-[#d1fae5]"><code>{stCode}</code></pre>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 7. FAQ -->
+        <section>
+          <h2 class="text-2xl font-extrabold tracking-tight text-ink">{zh ? '常见问题' : 'Frequently Asked Questions'}</h2>
+          <div class="mt-5 space-y-3">
+            {item.faqs.map(([q, a], idx) => (
+              <details class="rounded-2xl border border-line bg-white p-5" open={idx === 0}>
+                <summary class="cursor-pointer list-none font-extrabold text-ink" set:html={renderInline(q)} />
+                <p class="mt-3 text-sm leading-7 text-muted" set:html={renderInline(a)} />
+              </details>
+            ))}
+          </div>
+        </section>
+      </article>
+
+      <!-- Feishu-Inspired Sticky Conversion Sidebar -->
+      <aside class="lg:sticky lg:top-24 space-y-5">
+        <div class="rounded-2xl border border-emerald/30 bg-gradient-to-b from-[#effbf5] via-white to-white p-6 shadow-[0_18px_45px_rgb(4_61_49_/_8%)]">
+          <span class="font-mono text-[11px] font-black uppercase tracking-[0.12em] text-emerald">
+            {zh ? '开源自托管 · APACHE-2.0' : 'OPEN SOURCE · APACHE-2.0'}
+          </span>
+          <h2 class="mt-2 text-lg font-extrabold leading-snug text-ink">
+            {zh ? '收藏这套解决方案，随时部署复用' : 'Bookmark This Solution on GitHub'}
+          </h2>
+          <p class="mt-2 text-xs leading-6 text-muted">{item.starHook}</p>
+
+          <div class="mt-5 grid gap-2.5">
+            <a
+              class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#08231c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#064e3b]"
+              href={SITE.repository}
+              target="_blank"
+              rel="noreferrer"
+              data-umami-event="github_star_click"
+              data-umami-event-location="template_sidebar"
+              data-umami-event-slug={item.slug}
+            >
+              <span>★ {zh ? '前往 GitHub 点 Star' : 'Star on GitHub'}</span>
+              <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs text-emerald-200" data-github-stars hidden>
+                <span data-github-stars-value></span>
+              </span>
+            </a>
+            <a
+              class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:border-emerald/40 hover:text-emerald"
+              href={`${SITE.repository}/releases/latest`}
+              target="_blank"
+              rel="noreferrer"
+              data-umami-event="download_binary_click"
+              data-umami-event-location="template_sidebar"
+            >
+              {zh ? '下载原生单包 (Win/Mac/Linux) ↗' : 'Download Native Binary ↗'}
+            </a>
+            <a
+              class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-[#f8fcfa] px-4 py-2.5 text-xs font-bold text-emerald transition hover:bg-[#ecfdf5]"
+              href={`${localePath(lang)}#get-started`}
+              data-umami-event="jump_docker_deploy"
+              data-umami-event-location="template_sidebar"
+            >
+              {zh ? '一行 Docker 快速部署 →' : '1-Line Docker Deploy →'}
+            </a>
+          </div>
+
+          <p class="mt-4 border-t border-[#e8f2ee] pt-3 text-[11px] leading-5 text-muted">
+            {zh
+              ? '支持在控制台 /settings/backups 导出导入模板 ZIP；社区版允许商用（保留官方标识）。'
+              : 'Portable template ZIP export/restore via /settings/backups. Apache-2.0 Community Edition.'}
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-line bg-white p-5">
+          <h3 class="text-xs font-black uppercase tracking-[0.1em] text-muted">
+            {zh ? '更多场景解决方案' : 'More Solution Templates'}
+          </h3>
+          <ul class="mt-3 space-y-2.5">
+            {related.map((rel) => (
+              <li>
+                <a
+                  class="block rounded-xl border border-transparent bg-[#f8fcfa] p-3 text-xs transition hover:border-emerald/30 hover:bg-white"
+                  href={localePath(lang, `/templates/${rel.slug}/`)}
+                >
+                  <span class="font-bold text-emerald">{rel.categoryLabel}</span>
+                  <strong class="mt-1 block font-extrabold leading-snug text-ink">{rel.title}</strong>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  @keyframes flowCardPulse {
+    0%, 100% { border-color: #d6ebe2; box-shadow: 0 2px 8px rgb(4 61 49 / 3%); }
+    50% { border-color: #34d399; box-shadow: 0 8px 20px rgb(5 150 105 / 10%); }
+  }
+
+  .tpl-flow-card {
+    animation: flowCardPulse 5.2s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tpl-flow-card {
+      animation: none;
+    }
+  }
+</style>

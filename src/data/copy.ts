@@ -318,8 +318,8 @@ export const featuresCopy = {
         '1flowbase compiles into a single Rust binary without a sprawling Python runtime dependency tree, and bundles PostgreSQL 3-tier trace storage, hot workflows, React TSX pages, and 4-tool Progressive MCP in the same runtime.',
       ],
       [
-        'Does 1flowbase cost anything for commercial self-hosting?',
-        'No. 1flowbase is 100% free under Apache-2.0 ($0 software fee, verified 2026-12-06) for commercial and internal enterprise deployments—you only pay for your own compute and upstream LLM API tokens.',
+        'Does 1flowbase allow commercial self-hosting?',
+        'Yes. 1flowbase Community Edition is open-sourced under Apache-2.0 for personal, internal, and commercial self-hosting (outside configurable system settings, please retain the 1flowbase logo and links). Dedicated commercial packages such as multi-tenancy and commercial plugins are planned separately for the future.',
       ],
       [
         'Can Claude Code, OpenClaw, and Codex connect directly?',
@@ -437,8 +437,8 @@ export const featuresCopy = {
         'LiteLLM 侧重 Python 模型代理转发；1flowbase 是单体 Rust 编译的一体化运行时，在三协议网关之上原生融合 PostgreSQL 三级轨迹、动态业务表、热工作流、React TSX 页面与 4 元工具渐进式 MCP。',
       ],
       [
-        '1flowbase 商用私有化需要付费吗？',
-        '不需要，1flowbase 采用 Apache-2.0 协议完全免费开源（核对日期：2026-12-06），允许商业集成与内网私有化交付。',
+        '1flowbase 社区版允许商用私有化吗？',
+        '允许。1flowbase 社区版基于 Apache-2.0 协议开源，可用于个人、企业内部与商业场景（除系统设置允许配置项外，请保留 1flowbase Logo 与官方链接）。多租户、企业商业插件与白标授权将作为未来商业化套餐单独推出。',
       ],
       [
         'Claude Code、OpenClaw 与 Codex 可以直接接入吗？',
@@ -638,8 +638,8 @@ export const useCasesExtraCopy = {
         'Create physical PostgreSQL tables with instant OpenAPI 3.1 CRUD, wrap legacy APIs in hot workflows, and render React TSX pages in one shared runtime.',
       ],
       [
-        'Are there licensing fees for commercial production deployments?',
-        'Zero ($0, verified 2026-12-06). 1flowbase is released under the permissive Apache-2.0 license with no seat or workspace caps.',
+        'Can I use the Community Edition for commercial production deployments?',
+        'Yes. 1flowbase Community Edition is licensed under Apache-2.0 and permits commercial production deployments (please retain the 1flowbase logo and official links outside configurable system settings). Full multi-tenancy and commercial licensing tiers are planned for future release.',
       ],
       [
         'What are the current product boundaries when building complex apps?',
@@ -702,7 +702,7 @@ export const useCasesExtraCopy = {
       ],
       [
         '商业化部署需要支付软件授权费吗？',
-        '不需要，1flowbase 基于 Apache-2.0 协议完全免费开源（核对日期：2026-12-06），支持企业自用与商业驻场交付。',
+        '社区版基于 Apache-2.0 协议开源，允许商业自用与项目交付（除系统设置外请保留 1flowbase Logo 与链接）；多租户、商业插件与白标商业授权属于后续推出的商业化套餐。',
       ],
       [
         '构建复杂业务应用时当前有哪些已知边界？',

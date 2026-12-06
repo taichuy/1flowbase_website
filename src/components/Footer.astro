@@ -10,45 +10,43 @@ const { lang } = Astro.props;
 const copy = lang === 'zh'
   ? {
       homeAnchor: SITE.homeAnchor.zh,
-      intro: '1flowbase 是基于 Rust 与 PostgreSQL 的开源自托管 AI 网关、渐进式 MCP 引擎与应用运行时，让 Claude Code、OpenClaw、Codex 与团队业务应用共用同一套安全底座。',
-      product: '核心方案与对比',
+      intro: '1flowbase 是基于单二进制 Rust 与 PostgreSQL 的开源 AI 应用底座：集表单分发与流式隐私脱敏网关、6 大 Agent 关系型组织记忆、免 Docker 低代码区块与模板一键还原于一体。',
+      product: '模板方案与选型对比',
       resources: '文档与开源社区',
-      homeLink: '首页总览',
-      features: '核心功能与规格',
-      litellmAlt: 'Rust 单二进制替代 LiteLLM',
-      agentGateway: 'Claude Code / OpenClaw 统一网关',
-      fde: 'FDE 前线部署交付方案',
-      useCases: '典型落地场景',
+      templates: '场景模板与解决方案库',
+      privacy: '企业 AI 流式隐私脱敏方案',
+      memory: '6 大 Agent 关系型组织记忆',
+      alternatives: '对比 New API / NocoBase / Dify',
+      features: '核心功能与技术规格',
+      fde: 'FDE 企业内网交付方案',
       blog: '工程博客',
       docs: '产品开发文档',
       github: 'GitHub 开源仓库 (★ Star)',
-      releases: '下载最新版本 (Releases)',
+      releases: '下载原生单包 (Win/Mac/Linux)',
       issues: 'GitHub Issues 反馈',
-      twitter: 'X (Twitter) 动态',
       wechat: '微信交流与公众号',
-      license: 'Apache-2.0 许可协议',
-      rights: 'Apache-2.0 开源免费，支持私有化自托管。',
+      license: '开源与社区许可协议',
+      rights: 'Apache-2.0 社区版开源（允许商用，除系统设置外请保留官方品牌标识）。',
     }
   : {
       homeAnchor: SITE.homeAnchor.en,
-      intro: '1flowbase is an open-source, self-hosted Rust & PostgreSQL AI Gateway, Progressive MCP engine, and application runtime for Claude Code, OpenClaw, Codex, and production teams.',
-      product: 'Product & Guides',
+      intro: '1flowbase is a pure single-binary Rust & PostgreSQL AI privacy gateway, cross-agent context store, and native low-code app runtime with 1-click portable templates.',
+      product: 'Solutions & Comparisons',
       resources: 'Docs & Community',
-      homeLink: 'Home',
+      templates: 'Templates & Solutions Library',
+      privacy: 'Streaming AI Privacy Masking',
+      memory: 'Cross-Agent Postgres Memory',
+      alternatives: 'vs. LiteLLM / Bifrost / NocoBase',
       features: 'Features & Specifications',
-      litellmAlt: 'Rust Alternative to LiteLLM',
-      agentGateway: 'Claude Code & OpenClaw Gateway',
       fde: 'Forward-Deployed Engineering (FDE)',
-      useCases: 'Production Use Cases',
       blog: 'Engineering Blog',
       docs: 'Documentation',
       github: 'GitHub Repository (★ Star)',
-      releases: 'Latest Releases',
+      releases: 'Native Releases (Win/Mac/Linux)',
       issues: 'GitHub Issues',
-      twitter: 'X (Twitter)',
       wechat: 'WeChat Community',
-      license: 'Apache-2.0 License',
-      rights: 'Free & open-source under Apache-2.0. Self-hostable.',
+      license: 'Open-Source & Community License',
+      rights: 'Apache-2.0 Community Edition (commercial use permitted; keep official branding outside system settings).',
     };
 ---
 
@@ -87,18 +85,19 @@ const copy = lang === 'zh'
     <div>
       <h2 class="text-sm font-black text-ink">{copy.product}</h2>
       <ul class="mt-4 grid gap-3 text-sm text-muted">
+        <li><a class="hover:text-emerald" href={localePath(lang, '/templates/')}>{copy.templates}</a></li>
+        <li><a class="hover:text-emerald" href={localePath(lang, '/templates/enterprise-ai-privacy-gateway/')}>{copy.privacy}</a></li>
+        <li><a class="hover:text-emerald" href={localePath(lang, '/templates/cross-agent-memory-wiki/')}>{copy.memory}</a></li>
+        <li><a class="hover:text-emerald" href={localePath(lang, '/alternatives/')}>{copy.alternatives}</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/features/')}>{copy.features}</a></li>
-        <li><a class="hover:text-emerald" href={localePath(lang, '/blog/rust-litellm-alternative-ai-mcp-gateway/')}>{copy.litellmAlt}</a></li>
-        <li><a class="hover:text-emerald" href={localePath(lang, '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/')}>{copy.agentGateway}</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/forward-deployed-engineering/')}>{copy.fde}</a></li>
-        <li><a class="hover:text-emerald" href={localePath(lang, '/use-cases/')}>{copy.useCases}</a></li>
-        <li><a class="hover:text-emerald" href={localePath(lang, '/blog/')}>{copy.blog}</a></li>
       </ul>
     </div>
     <div>
       <h2 class="text-sm font-black text-ink">{copy.resources}</h2>
       <ul class="mt-4 grid gap-3 text-sm text-muted">
         <li><a class="hover:text-emerald" href={localePath(lang, '/docs/')}>{copy.docs}</a></li>
+        <li><a class="hover:text-emerald" href={localePath(lang, '/blog/')}>{copy.blog}</a></li>
         <li>
           <a
             class="hover:text-emerald"
@@ -112,7 +111,6 @@ const copy = lang === 'zh'
           </a>
         </li>
         <li><a class="hover:text-emerald" href={`${SITE.repository}/releases/latest`} target="_blank" rel="noreferrer">{copy.releases} ↗</a></li>
-        <li><a class="hover:text-emerald" href={SITE.issues} target="_blank" rel="noreferrer">{copy.issues} ↗</a></li>
         <li><a class="hover:text-emerald" href="https://github.com/taichuy/1flowbase/blob/main/docs/assets/community/wechat.jpg" target="_blank" rel="noreferrer" data-umami-event="community_click" data-umami-event-channel="wechat">{copy.wechat} ↗</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/license/')}>{copy.license}</a></li>
       </ul>

@@ -13,21 +13,23 @@ const topTabs = zh
   : ['AI Gateway', 'App Foundation', 'GUI & MCP'];
 
 const gwSubTabs = zh
-  ? ['智能路由', 'Fusion 并行', '按模型分发', '轮询 · 重试轮询']
-  : ['Smart Routing', 'Fusion Parallel', 'Model Dispatch', 'Round-Robin & Retry'];
+  ? ['智能路由', 'Fusion 并行', '表单模板分发', '轮询 · 重试', '隐私脱敏']
+  : ['Smart Routing', 'Fusion Parallel', 'Form Template', 'Retry Pool', 'Privacy Masking'];
 
 const gwDescs = zh
   ? [
       '对外暴露单一模型接口；当主节点判断命中某类任务时，内部作为工具调用路由至对应子 LLM，由子 LLM 执行工具循环并回调一次输出结果到客户端。',
       '主模型一次触发多路分支模型并行推理，经汇总节点合并为单一 Tool Result 返回（源自 Fusion 画布）。',
-      '内置 AI 网关工作流模板：按客户端请求的 model 条件分发至对应模型分支，自动互转三大协议。',
+      '内置开箱即用 AI 网关表单模板：零工作流门槛，填表配置模型与映射即可像 New API / Magpie 一样三协议直连分发，并全量留存聊天日志。',
       '模型供应商「主实例 · 聚合视图」：多账号密钥注入同一模型，支持按分组顺序轮询与 429 自动顺延重试。',
+      '内置 Rust 流式可逆隐私脱敏内核（/settings/privacy-masking）：请求出网前自动打码敏感词与 MCP 参数，模型 SSE 返回时毫秒级无感还原，审计零明文落盘。',
     ]
   : [
       'Upstream clients see one model; internally the main LLM invokes a tool to route to a sub-LLM, which runs its tool loop and callbacks once to output to the client.',
       'One tool trigger fans out to parallel branch LLMs and merges through a synthesizer node into one Tool Result.',
-      'Built-in gateway workflow template: branches by requested model ID with automatic 3-protocol translation.',
+      'Turnkey form-based gateway template: zero workflow complexity—add keys and route across 3 protocols in seconds while saving every conversation to Postgres.',
       'Provider Main Instance Aggregation View: pool multiple keys under one model with round-robin & auto-retry.',
+      'In-process Rust Privacy Masking (/settings/privacy-masking): redact PII, secrets & custom terms outbound, restore mid-SSE stream in LIFO order, zero plaintext logged.',
     ];
 ---
 
@@ -446,6 +448,66 @@ const gwDescs = zh
               <span class="src-url">https://openrouter.ai/api/v1</span>
               <span class="inj-lbl">{zh ? '注入主实例' : 'Injected'} <i class="sw-on sm"></i></span>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 4: Rust 流式可逆隐私脱敏 (/settings/privacy-masking) -->
+      <div class="gw-subpanel privacy-mask-panel" data-gw-panel="4" hidden>
+        <div class="pm-shell">
+          <div class="pm-head">
+            <div class="pm-title">
+              <strong>🛡 {zh ? 'Rust 流式可逆隐私脱敏内核' : 'In-Process Rust Privacy Masking'}</strong>
+              <span>/settings/privacy-masking</span>
+            </div>
+            <b class="pm-pill">{zh ? '12 类内置规则 + 自定义敏感词 · 双向还原 ON' : '12 Built-In Rules + Custom Regex · LIFO Restore ON'}</b>
+          </div>
+
+          <div class="pm-flow-grid">
+            <div class="pm-stage">
+              <div class="pm-st-hd"><span>01</span><strong>{zh ? '企业内部原始提问' : 'Internal Raw Prompt'}</strong></div>
+              <p class="pm-code">
+                {zh ? '请核对客户 ' : 'Audit client '}
+                <mark class="pm-raw">zhang@acme.cn</mark>
+                {zh ? ' 在项目 ' : ' on '}
+                <mark class="pm-raw">{zh ? '星河底座' : 'Project-Orion'}</mark>
+                {zh ? ' 中提交的密钥 ' : ' with key '}
+                <mark class="pm-raw">sk-live-98a4f2</mark>
+              </p>
+            </div>
+
+            <div class="pm-arrow" aria-hidden="true">→</div>
+
+            <div class="pm-stage is-masked">
+              <div class="pm-st-hd"><span>02</span><strong>{zh ? '发往外部大模型（已脱敏）' : 'Sent to External LLM (Masked)'}</strong></div>
+              <p class="pm-code">
+                {zh ? '请核对客户 ' : 'Audit client '}
+                <mark class="pm-tok">&#123;&#123;EMAIL_8f2a9c1b&#125;&#125;</mark>
+                {zh ? ' 在项目 ' : ' on '}
+                <mark class="pm-tok">&#123;&#123;TERM_4a9d2b11&#125;&#125;</mark>
+                {zh ? ' 中提交的密钥 ' : ' with key '}
+                <mark class="pm-tok">&#123;&#123;SECRET_7c2e1f90&#125;&#125;</mark>
+              </p>
+            </div>
+
+            <div class="pm-arrow" aria-hidden="true">→</div>
+
+            <div class="pm-stage is-restored">
+              <div class="pm-st-hd"><span>03</span><strong>{zh ? 'SSE 流式返回（毫秒还原）' : 'SSE Stream (LIFO Restored)'}</strong></div>
+              <p class="pm-code">
+                {zh ? '已核验 ' : 'Verified '}
+                <mark class="pm-ok">zhang@acme.cn</mark>
+                {zh ? '（' : ' ('}
+                <mark class="pm-ok">{zh ? '星河底座' : 'Project-Orion'}</mark>
+                {zh ? '），建议轮换密钥并保留审计。' : '), rotate credential & keep audit.'}
+              </p>
+            </div>
+          </div>
+
+          <div class="pm-audit-bar">
+            <span>✓ {zh ? '同步覆盖 MCP / Tool 参数结构' : 'Masks MCP & Tool Schemas'}</span>
+            <span>✓ {zh ? 'SSE 跨分片安全还原' : 'Chunk-Safe SSE Restore'}</span>
+            <b>{zh ? 'privacy_masking_logs 零明文落盘' : 'Zero Plaintext in Audit DB'}</b>
           </div>
         </div>
       </div>
@@ -3943,7 +4005,181 @@ const gwDescs = zh
     text-overflow: ellipsis;
   }
 
+  /* MODE 4: Privacy Masking Panel inside Hero Workbench */
+  .privacy-mask-panel {
+    padding: 12px;
+    background: linear-gradient(160deg, #f4fbf8 0%, #ffffff 60%, #f5f9ff 100%);
+  }
+
+  .pm-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #d5ebe1;
+    background: #ffffff;
+  }
+
+  .pm-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ebf4f0;
+  }
+
+  .pm-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pm-title strong {
+    font-size: 12px;
+    color: #08231c;
+  }
+
+  .pm-title span {
+    font: 600 10px/1.3 var(--font-mono);
+    color: #059669;
+    background: #ecfdf5;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  .pm-pill {
+    font-size: 10px;
+    font-weight: 700;
+    color: #065f46;
+    background: #dcfce7;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .pm-flow-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1.1fr auto 1fr;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  .pm-stage {
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1px solid #e2eee9;
+    background: #fafefd;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pm-stage.is-masked {
+    border-color: #f59e0b;
+    background: #fffbeb;
+    animation: pmPulse 3.2s ease-in-out infinite;
+  }
+
+  .pm-stage.is-restored {
+    border-color: #34d399;
+    background: #ecfdf5;
+  }
+
+  @keyframes pmPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(245 158 11 / 0%); }
+    50% { box-shadow: 0 0 0 3px rgb(245 158 11 / 16%); }
+  }
+
+  .pm-st-hd {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    color: #08231c;
+  }
+
+  .pm-st-hd span {
+    font: 700 9.5px/1 var(--font-mono);
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #e6f4ee;
+    color: #047857;
+  }
+
+  .pm-code {
+    margin: 0;
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: #334e46;
+    word-break: break-word;
+  }
+
+  .pm-raw {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+  }
+
+  .pm-tok {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  .pm-ok {
+    background: #d1fae5;
+    color: #065f46;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  .pm-arrow {
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #059669;
+    font-size: 13px;
+  }
+
+  .pm-audit-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #f4faf7;
+    font-size: 10.5px;
+    color: #3f5d54;
+  }
+
+  .pm-audit-bar b {
+    color: #047857;
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+
   @media (max-width: 820px) {
+    .pm-flow-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pm-arrow {
+      transform: rotate(90deg);
+    }
     .wb-topbar {
       flex-wrap: wrap;
       height: auto;

@@ -7,35 +7,37 @@ const groups =
   lang === 'zh'
     ? [
         {
-          title: '核心运行时能力',
+          title: '核心运行时与模板库',
           links: [
-            ['核心功能与技术规格', '三协议 AI 网关、PostgreSQL 动态表、React TSX 与渐进式 MCP', '/features/'],
-            ['架构与生态选型对比', '对比 LiteLLM、Dify、NocoBase 与 Langfuse 的真实边界', '/#comparison'],
-            ['一键 Docker / 原生部署', '单二进制 Rust 编译，Linux / macOS / Windows 几分钟跑通', '/#get-started'],
+            ['场景模板与解决方案库', '一模板一方案，支持 /settings/backups 一键导出还原', '/templates/'],
+            ['核心功能与技术规格', '三协议 AI 网关、隐私脱敏、PostgreSQL 动态表与渐进式 MCP', '/features/'],
+            ['一键原生包 / Docker 部署', '单二进制 Rust，Windows / macOS / Linux 免 Docker 直跑', '/#get-started'],
           ],
         },
         {
-          title: '热门场景与替代方案',
+          title: '高频痛点直达方案',
           links: [
-            ['Rust 单二进制替代 LiteLLM', '零 Python 依赖链，Apache-2.0 开源安全自托管网关', '/blog/rust-litellm-alternative-ai-mcp-gateway/'],
-            ['Claude Code / OpenClaw / Codex 网关', '统一多模型路由、三级轨迹日志、Token 账单与 4 元工具 MCP', '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/'],
+            ['企业 AI 流式可逆隐私脱敏', '12 类内置规则 + 自定义敏感词，SSE 跨分片还原、零明文审计', '/templates/enterprise-ai-privacy-gateway/'],
+            ['6 大 Agent 日志与关系型组织记忆', '采集 Claude Code/Codex/Antigravity/WorkBuddy/DSH/OpenCode 沉淀 Wiki', '/templates/cross-agent-memory-wiki/'],
+            ['开箱即用 AI 聚合表单网关', '像 New API/Magpie 一样零门槛填表路由 + 全量存日志', '/templates/ai-gateway-form-router/'],
           ],
         },
       ]
     : [
         {
-          title: 'Core Runtime Capabilities',
+          title: 'Core Runtime & Templates',
           links: [
-            ['Features & Specifications', '3-protocol AI Gateway, PostgreSQL tables, React TSX & Progressive MCP', '/features/'],
-            ['Compare vs. LiteLLM, Dify & Langfuse', 'Clear architectural boundaries and when to combine them', '/#comparison'],
-            ['Self-Hosted Quick Start', 'Single Rust binary & Docker Compose with PostgreSQL 18', '/#get-started'],
+            ['Turnkey Templates & Solutions', 'Portable app templates with 1-click export & restore', '/templates/'],
+            ['Features & Specifications', '3-protocol AI Gateway, Privacy Masking, Postgres & Progressive MCP', '/features/'],
+            ['Native Binary & Docker Setup', 'Zero-Docker Rust binaries for Windows, macOS & Linux', '/#get-started'],
           ],
         },
         {
-          title: 'High-Intent Guides',
+          title: 'High-Intent Solutions',
           links: [
-            ['Rust Alternative to LiteLLM', 'Single-binary AI & MCP gateway without Python supply-chain overhead', '/blog/rust-litellm-alternative-ai-mcp-gateway/'],
-            ['Claude Code, OpenClaw & Codex Gateway', '3-tier PostgreSQL traces, Token BOM & 4-tool Progressive MCP', '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/'],
+            ['Enterprise Streaming Privacy Masking', 'In-process Rust PII redaction with LIFO SSE stream restoration', '/templates/enterprise-ai-privacy-gateway/'],
+            ['Cross-Agent Postgres Memory Wiki', 'Unify 6+ coding agents into structured relational context', '/templates/cross-agent-memory-wiki/'],
+            ['Turnkey Form-Based AI Gateway', 'Proxy-simple routing with 429 failover & full Postgres chat logs', '/templates/ai-gateway-form-router/'],
           ],
         },
       ];

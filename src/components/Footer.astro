@@ -10,27 +10,27 @@ const { lang } = Astro.props;
 const copy = lang === 'zh'
   ? {
       homeAnchor: SITE.homeAnchor.zh,
-      intro: '1flowbase 是基于单二进制 Rust 与 PostgreSQL 的开源 AI 应用底座：集表单分发与流式隐私脱敏网关、6 大 Agent 关系型组织记忆、免 Docker 低代码区块与模板一键还原于一体。',
+      intro: '基于 Rust 与 PostgreSQL 的开源自托管 AI 应用底座，集成多协议模型网关、流式隐私脱敏、多端 Agent 会话归档与业务应用搭建。',
       product: '模板方案与选型对比',
       resources: '文档与开源社区',
       templates: '场景模板与解决方案库',
-      privacy: '企业 AI 流式隐私脱敏方案',
-      memory: '6 大 Agent 关系型组织记忆',
+      privacy: '大模型流式隐私脱敏',
+      memory: '多端 Agent 会话与知识库',
       alternatives: '对比 New API / NocoBase / Dify',
       features: '核心功能与技术规格',
       fde: 'FDE 企业内网交付方案',
       blog: '工程博客',
       docs: '产品开发文档',
       github: 'GitHub 开源仓库 (★ Star)',
-      releases: '下载原生单包 (Win/Mac/Linux)',
+      releases: '下载本地安装包 (Win/Mac/Linux)',
       issues: 'GitHub Issues 反馈',
       wechat: '微信交流与公众号',
       license: '开源与社区许可协议',
-      rights: 'Apache-2.0 社区版开源（允许商用，除系统设置外请保留官方品牌标识）。',
+      rights: '基于 Apache-2.0 协议开源，支持个人与商业场景自托管使用。',
     }
   : {
       homeAnchor: SITE.homeAnchor.en,
-      intro: '1flowbase is a pure single-binary Rust & PostgreSQL AI privacy gateway, cross-agent context store, and native low-code app runtime with 1-click portable templates.',
+      intro: 'An open-source Rust & PostgreSQL AI gateway, streaming PII redaction proxy, cross-agent session store, and native app runtime.',
       product: 'Solutions & Comparisons',
       resources: 'Docs & Community',
       templates: 'Templates & Solutions Library',
@@ -46,7 +46,7 @@ const copy = lang === 'zh'
       issues: 'GitHub Issues',
       wechat: 'WeChat Community',
       license: 'Open-Source & Community License',
-      rights: 'Apache-2.0 Community Edition (commercial use permitted; keep official branding outside system settings).',
+      rights: 'Open-sourced under Apache-2.0 for personal and commercial self-hosted use.',
     };
 ---
 

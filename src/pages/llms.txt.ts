@@ -11,7 +11,7 @@ export function GET({ site }: { site?: URL }) {
 - **Turnkey Form Gateway + Workflow-as-Agent-API**: Built-in form templates let regular users configure multi-protocol routing (OpenAI Chat, OpenAI Responses, Anthropic Messages) and 429 retry pools in seconds—while persisting 100% of conversations in PostgreSQL and allowing power users to publish visual multi-model workflows as drop-in virtual models.
 - **In-Process Rust Streaming Reversible Privacy Masking (\`/settings/privacy-masking\`)**: 12 built-in PII/secret families plus bounded custom regex, covering messages and MCP/tool schemas outbound, chunk-boundary-safe LIFO SSE stream restoration inbound, fail-closed strict mode, and zero-plaintext audit logs (\`privacy_masking_logs\`).
 - **6+ Zero-Proxy Coding Agent Collectors & Structured Relational Organizational Context**: Native hook collectors for Claude Code, Codex, Google Antigravity, WorkBuddy, DeepSeek Harness (DSH), and OpenCode (Pi planned) storing context in structured PostgreSQL tables instead of scattered Markdown files—built for stronger agent exploration, ACID updates, and per-endpoint RBAC.
-- **Native Zero-Docker Rust Low-Code Runtime + IM & Event CLI**: Click-to-run native binaries on Windows, macOS, and Linux (eliminating heavy Docker/WSL2 RAM overhead vs. Node low-code stacks), dynamic PostgreSQL tables, hot-edited React 19 TSX blocks, WeChat live slash commands (Feishu/Telegram/Discord/DingTalk on roadmap), Event Center CLI output, notifications, calendar, credits, and 1-click ZIP template restore (\`/settings/backups\`).
+- **Prebuilt Cross-Platform Rust Runtime + 1-Click Docker + IM & Event CLI**: Precompiled native binaries on Windows, macOS, and Linux plus a 1-command Docker setup (eliminating slow Node/Python build toolchains and dependency trees), dynamic PostgreSQL tables, hot-edited React 19 TSX blocks, WeChat live slash commands (Feishu/Telegram/Discord/DingTalk on roadmap), Event Center CLI output, notifications, calendar, credits, and 1-click ZIP template restore.
 - **Clear Apache-2.0 Community & Commercial Boundary**: Community Edition is Apache-2.0 licensed and allows commercial use (keep 1flowbase logo & official links outside configurable system settings). Full multi-tenancy and commercial plugins are planned separately for the future.
 
 ## Turnkey Solution Templates
@@ -29,10 +29,10 @@ export function GET({ site }: { site?: URL }) {
   - vs. LiteLLM (Zero-PyPI Rust & PII Masking): ${new URL('/alternatives/litellm-security-alternative/', origin)}
   - vs. Bifrost & Portkey (Beyond Proxying): ${new URL('/alternatives/bifrost-portkey/', origin)}
   - vs. claude-mem & Mem0 (Relational Postgres Context): ${new URL('/alternatives/claude-mem-mem0/', origin)}
-  - vs. NocoBase & Retool (Native Zero-Docker Rust Runtime): ${new URL('/alternatives/nocobase-retool/', origin)}
+  - vs. NocoBase & Retool (Prebuilt Rust & 1-Click Docker): ${new URL('/alternatives/nocobase-retool/', origin)}
 - China Ecosystem Comparisons Hub (ZH): ${new URL('/zh/alternatives/', origin)}
   - vs. New API / Sub2API / Magpie: ${new URL('/zh/alternatives/new-api-sub2api-magpie/', origin)}
-  - vs. NocoBase (Windows Zero-Docker Rust): ${new URL('/zh/alternatives/nocobase/', origin)}
+  - vs. NocoBase (Prebuilt Rust & Zero-Build Docker): ${new URL('/zh/alternatives/nocobase/', origin)}
   - vs. Dify: ${new URL('/zh/alternatives/dify/', origin)}
   - vs. claude-mem & Mem0: ${new URL('/zh/alternatives/claude-mem-mem0/', origin)}
 

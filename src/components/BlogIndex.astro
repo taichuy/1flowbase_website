@@ -10,10 +10,36 @@ interface Props { lang: Locale; posts: CollectionEntry<'blog'>[]; }
 const { lang, posts } = Astro.props;
 const homeAnchor = SITE.homeAnchor[lang];
 const copy = lang === 'zh'
-  ? { eyebrow: '1flowbase 工程博客', title: 'AI 网关、MCP 与 Agent 工程实践', description: '围绕 Rust 自托管 AI 网关、LiteLLM 替代、Claude Code / OpenClaw 轨迹分析、虚拟模型工作流与人机协同应用，分享可复现的工程文章。', paths: '你想先解决什么问题？', read: '阅读文章', empty: '文章正在准备中。', feed: '通过 RSS 订阅', count: '篇文章', minutes: '分钟阅读', docs: '查看全部文档' }
-  : { eyebrow: '1flowbase Engineering Blog', title: 'AI Gateway, MCP & Agent Ops Engineering Blog', description: 'Practical guides on single-binary Rust AI gateways, LiteLLM alternatives, Claude Code and OpenClaw tracing, Progressive MCP, and production AI applications.', paths: 'What are you working on?', read: 'Read article', empty: 'Articles are being prepared.', feed: 'Subscribe via RSS', count: 'articles', minutes: 'min read', docs: 'Browse all documentation' };
-const topics = topicOrder.filter(topic => posts.some(post => post.data.topic === topic));
+  ? {
+      eyebrow: '1flowbase 工程博客',
+      title: 'AI 网关、MCP 与 Agent 工程实践',
+      description: '围绕 Rust 自托管 AI 网关架构、多端 Agent 会话沉淀、渐进式 MCP 设计与原生业务应用搭建，记录真实可复现的工程文章。',
+      all: '全部文章',
+      read: '阅读全文',
+      empty: '文章正在准备中。',
+      feed: 'RSS 订阅',
+      count: '篇文章',
+      minutes: '分钟阅读',
+      docs: '浏览开发文档',
+      filterLabel: '按分类筛选文章',
+    }
+  : {
+      eyebrow: '1flowbase Engineering Blog',
+      title: 'AI Gateway, MCP & Agent Ops Engineering Blog',
+      description: 'Deep dives on single-binary Rust AI gateways, cross-agent PostgreSQL tracing, Progressive MCP design, and native full-stack business apps.',
+      all: 'All',
+      read: 'Read article',
+      empty: 'Articles are being prepared.',
+      feed: 'RSS Feed',
+      count: 'articles',
+      minutes: 'min read',
+      docs: 'Browse Documentation',
+      filterLabel: 'Filter articles by topic',
+    };
+const topics = topicOrder.filter((topic) => posts.some((post) => post.data.topic === topic));
+const sortedPosts = [...posts].sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
 ---
+
 <section class="dark-panel blog-hero">
   <div class="site-container relative z-10">
     <nav aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'} class="mb-4 flex flex-wrap items-center gap-2 text-xs font-bold text-white/70">
@@ -24,26 +50,73 @@ const topics = topicOrder.filter(topic => posts.some(post => post.data.topic ===
     <span class="eyebrow">{copy.eyebrow}</span>
     <h1>{copy.title}</h1>
     <p>{copy.description}</p>
-    <div class="blog-hero-links"><span>{posts.length} {copy.count}</span><a href="/rss.xml">{copy.feed}<Icon name="arrowUpRight" /></a><a href={localePath(lang, '/docs/')}>{copy.docs}<Icon name="arrow" /></a></div>
+    <div class="blog-hero-links">
+      <span>{posts.length} {copy.count}</span>
+      <a href="/rss.xml">{copy.feed}<Icon name="arrowUpRight" /></a>
+      <a href={localePath(lang, '/docs/')}>{copy.docs}<Icon name="arrow" /></a>
+    </div>
   </div>
 </section>
+
 <section class="blog-directory">
   <div class="site-container">
-    {posts.length > 0 ? <>
-      <h2 class="blog-path-heading">{copy.paths}</h2>
-      <nav class="blog-paths" aria-label={copy.paths}>
-        {topics.map((topic, index) => <a href={`#${topic}`} class="blog-path-card"><span class="blog-path-number">0{index + 1}</span><strong>{blogTopics[lang][topic].title}</strong><span>{blogTopics[lang][topic].description}</span><Icon name="arrow" /></a>)}
-      </nav>
-      {topics.map(topic => <section class="blog-topic" id={topic} aria-labelledby={`heading-${topic}`}>
-        <div class="blog-topic-heading"><h2 id={`heading-${topic}`}>{blogTopics[lang][topic].title}</h2><a href={localePath(lang, `/docs/${blogTopics[lang][topic].guide ? `${blogTopics[lang][topic].guide}/` : ''}`)}>{blogTopics[lang][topic].next}<Icon name="arrow" /></a></div>
-        <div class="blog-article-grid">{posts.filter(post => post.data.topic === topic).map(post => <article class="blog-article-card">
-          <div class="blog-meta"><time datetime={post.data.publishedAt.toISOString()}>{formatPostDate(post.data.publishedAt, lang)}</time><span>·</span><span>{readingMinutes(post.body)} {copy.minutes}</span></div>
-          <h3><a href={localePath(lang, `/blog/${post.data.slug}/`)}>{post.data.title}</a></h3>
-          <p>{post.data.description}</p>
-          <div class="blog-tags">{post.data.tags.map(tag => <span>{tag}</span>)}</div>
-          <a class="blog-read-link" href={localePath(lang, `/blog/${post.data.slug}/`)} aria-label={`${copy.read}: ${post.data.title}`}>{copy.read}<Icon name="arrow" /></a>
-        </article>)}</div>
-      </section>)}
-    </> : <p>{copy.empty}</p>}
+    {sortedPosts.length > 0 ? (
+      <>
+        <div class="blog-filter-bar" role="tablist" aria-label={copy.filterLabel} data-blog-filters>
+          <button type="button" class="blog-filter-pill is-active" data-topic-filter="all" aria-pressed="true">
+            {copy.all} <span class="blog-filter-count">{sortedPosts.length}</span>
+          </button>
+          {topics.map((topic) => {
+            const count = sortedPosts.filter((post) => post.data.topic === topic).length;
+            return (
+              <button type="button" class="blog-filter-pill" data-topic-filter={topic} aria-pressed="false">
+                {blogTopics[lang][topic].title} <span class="blog-filter-count">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div class="blog-article-grid" data-blog-grid>
+          {sortedPosts.map((post) => (
+            <article class="blog-article-card" data-post-topic={post.data.topic}>
+              <div class="blog-meta">
+                <span class="blog-topic-badge">{blogTopics[lang][post.data.topic].title}</span>
+                <time datetime={post.data.publishedAt.toISOString()}>{formatPostDate(post.data.publishedAt, lang)}</time>
+                <span>·</span>
+                <span>{readingMinutes(post.body)} {copy.minutes}</span>
+              </div>
+              <h3><a href={localePath(lang, `/blog/${post.data.slug}/`)}>{post.data.title}</a></h3>
+              <p>{post.data.description}</p>
+              <div class="blog-tags">{post.data.tags.map((tag) => <span>{tag}</span>)}</div>
+              <a class="blog-read-link" href={localePath(lang, `/blog/${post.data.slug}/`)} aria-label={`${copy.read}: ${post.data.title}`}>
+                {copy.read}<Icon name="arrow" />
+              </a>
+            </article>
+          ))}
+        </div>
+      </>
+    ) : (
+      <p>{copy.empty}</p>
+    )}
   </div>
 </section>
+
+<script>
+  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-topic-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-post-topic]'));
+
+  filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const selected = button.dataset.topicFilter ?? 'all';
+      filterButtons.forEach((btn) => {
+        const active = btn === button;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      cards.forEach((card) => {
+        const match = selected === 'all' || card.dataset.postTopic === selected;
+        card.hidden = !match;
+      });
+    });
+  });
+</script>

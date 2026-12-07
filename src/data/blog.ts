@@ -5,15 +5,63 @@ export type BlogTopic = (typeof topicOrder)[number];
 
 export const blogTopics = {
   en: {
-    gateway: { title: 'Evaluate an AI gateway', description: 'Decide where a shared endpoint fits and test it with one real client.', guide: 'gateway-evaluation', next: 'Run the gateway evaluation checklist', featured: 'self-hosted-ai-gateway-for-small-teams' },
-    workflows: { title: 'Compose models and tools', description: 'Build reusable model behavior and inspect the calls behind it.', guide: 'fusion-workflow', next: 'Explore the Fusion workflow guide', featured: 'workflow-backed-virtual-models' },
-    observability: { title: 'Investigate an AI run', description: 'Connect execution evidence to a review decision and a useful next step.', guide: 'run-review-evaluation', next: 'Run the review-app evaluation checklist', featured: 'from-ai-run-logs-to-review-app' },
-    'field-notes': { title: 'Engineering notes', description: 'Practical notes from building and operating an open-source project.', guide: '', next: 'Explore the documentation', featured: '' },
+    gateway: {
+      title: 'AI Gateway & Architecture',
+      description: 'Single-binary Rust routing, privacy masking, and production self-hosting.',
+      guide: 'smart-routing',
+      next: 'Read Smart Routing & Gateway Manual',
+      featured: 'self-hosted-ai-gateway-for-small-teams',
+    },
+    workflows: {
+      title: 'Multi-Model Workflows',
+      description: 'Compose parallel reviewers and specialized tools into virtual endpoints.',
+      guide: 'fusion-workflow',
+      next: 'Read Fusion Workflow Manual',
+      featured: 'workflow-backed-virtual-models',
+    },
+    observability: {
+      title: 'Agent Observability',
+      description: '3-tier run traces, Token BOM cost attribution, and review tooling.',
+      guide: 'token-bom',
+      next: 'Read Token Cost & Trace Manual',
+      featured: 'from-ai-run-logs-to-review-app',
+    },
+    'field-notes': {
+      title: 'App Building Practice',
+      description: 'Hands-on patterns for PostgreSQL tables, React UI blocks, and MCP.',
+      guide: 'ordered-tree-tables',
+      next: 'Read Data Models & React App Manual',
+      featured: '',
+    },
   },
   zh: {
-    gateway: { title: '评估 AI 网关', description: '判断统一入口是否适合你的应用，再用一个真实客户端验证。', guide: 'gateway-evaluation', next: '按网关评估清单开始验证', featured: 'self-hosted-ai-gateway-for-small-teams' },
-    workflows: { title: '组合模型与工具', description: '把模型行为组织成可复用工作流，查看背后的调用过程。', guide: 'fusion-workflow', next: '继续阅读 Fusion 工作流指南', featured: 'workflow-backed-virtual-models' },
-    observability: { title: '排查一次 AI 运行', description: '把执行证据连接到复盘结论，找到下一步需要验证的改动。', guide: 'run-review-evaluation', next: '按复盘应用清单开始验证', featured: 'from-ai-run-logs-to-review-app' },
-    'field-notes': { title: '工程实践', description: '构建与维护开源项目时的实践记录。', guide: '', next: '探索产品文档', featured: '' },
+    gateway: {
+      title: 'AI 网关与架构',
+      description: 'Rust 单体网关选型、三协议互转、流式脱敏与私有化部署实践。',
+      guide: 'smart-routing',
+      next: '阅读智能路由与网关手册',
+      featured: 'self-hosted-ai-gateway-for-small-teams',
+    },
+    workflows: {
+      title: '多模型工作流',
+      description: '把多模型评审、视觉增强与重试策略封装为标准虚拟模型端点。',
+      guide: 'fusion-workflow',
+      next: '阅读 Fusion 工作流手册',
+      featured: 'workflow-backed-virtual-models',
+    },
+    observability: {
+      title: 'Agent 可观测性',
+      description: '三层调用轨迹留存、Token BOM 成本核算与运行复盘实践。',
+      guide: 'token-bom',
+      next: '阅读 Token 成本与轨迹手册',
+      featured: 'from-ai-run-logs-to-review-app',
+    },
+    'field-notes': {
+      title: '应用搭建实战',
+      description: '围绕 PostgreSQL 数据模型、原生 React 区块与 MCP 协同的工程实践。',
+      guide: 'ordered-tree-tables',
+      next: '阅读数据模型与开发文档',
+      featured: '',
+    },
   },
 } satisfies Record<Locale, Record<BlogTopic, { title: string; description: string; guide: string; next: string; featured: string }>>;

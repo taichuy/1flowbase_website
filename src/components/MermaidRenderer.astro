@@ -1,0 +1,74 @@
+---
+// Lazy client-side Mermaid renderer: zero JS imported unless the current page contains Mermaid blocks.
+---
+
+<style is:global>
+  .mermaid-diagram {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    padding: 1.5rem 1.25rem;
+    border: 1px solid #dceae4;
+    border-radius: 0.9rem;
+    background: #ffffff;
+  }
+
+  .mermaid-diagram svg {
+    max-width: 100%;
+    height: auto;
+  }
+</style>
+
+<script>
+  const selector = 'pre[data-language="mermaid"], pre:has(> code.language-mermaid)';
+
+  async function renderMermaidDiagrams() {
+    const blocks = Array.from(document.querySelectorAll<HTMLPreElement>(selector));
+    if (blocks.length === 0) return;
+
+    const { default: mermaid } = await import('mermaid');
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#ecfdf5',
+        primaryTextColor: '#0f2d25',
+        primaryBorderColor: '#10b981',
+        lineColor: '#4c675f',
+        secondaryColor: '#f4faf7',
+        tertiaryColor: '#ffffff',
+        clusterBkg: '#f8fcfa',
+        clusterBorder: '#b7ddd0',
+        fontFamily: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      },
+      flowchart: {
+        htmlLabels: true,
+        curve: 'basis',
+      },
+    });
+
+    for (let idx = 0; idx < blocks.length; idx++) {
+      const pre = blocks[idx];
+      const source = pre.textContent?.trim() ?? '';
+      if (!source) continue;
+
+      try {
+        const id = `mermaid-diagram-${idx}-${Date.now()}`;
+        const { svg, bindFunctions } = await mermaid.render(id, source);
+        const wrapper = document.createElement('div');
+        wrapper.className = 'mermaid-diagram';
+        wrapper.setAttribute('role', 'img');
+        wrapper.setAttribute('aria-label', 'Mermaid architecture diagram');
+        wrapper.innerHTML = svg;
+        pre.replaceWith(wrapper);
+        bindFunctions?.(wrapper);
+      } catch {
+        // Keep original code block visible if Mermaid fails to parse this diagram
+      }
+    }
+  }
+
+  renderMermaidDiagrams();
+</script>

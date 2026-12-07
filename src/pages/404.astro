@@ -2,13 +2,45 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config';
 ---
-<BaseLayout title="Page not found" noindex>
-  <section class="dark-panel min-h-[65vh]">
+<BaseLayout title="Page not found / 页面未找到" noindex>
+  <section class="dark-panel min-h-[65vh]" data-not-found-page>
     <div class="site-container relative z-10 flex min-h-[65vh] flex-col items-start justify-center py-20">
       <span class="font-mono text-sm font-black text-emerald">404 / route.not_found</span>
-      <h1 class="mt-5 text-6xl font-[760] tracking-[-0.065em] text-white sm:text-8xl">This node is not connected.</h1>
-      <p class="mt-6 max-w-xl text-lg leading-8 text-white/58">The page may have moved, or the workflow never published this route.</p>
-      <a class="mt-8 rounded-full bg-night px-6 py-3.5 text-sm font-black text-[#fff]" href="/" title={SITE.homeAnchor.en}>Return to {SITE.homeAnchor.en} →</a>
+      <h1 class="mt-5 text-5xl font-[760] tracking-[-0.055em] text-white sm:text-7xl" data-nf-title>
+        Page not found.
+      </h1>
+      <p class="mt-6 max-w-xl text-lg leading-8 text-white/62" data-nf-desc>
+        The page may have moved, or this URL is not published yet.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a class="rounded-full bg-night px-6 py-3.5 text-sm font-black text-[#fff]" data-nf-home href="/" title={SITE.homeAnchor.en}>
+          Return to Home →
+        </a>
+        <a class="rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/20" data-nf-docs href="/docs/">
+          Browse Documentation →
+        </a>
+      </div>
     </div>
   </section>
 </BaseLayout>
+
+<script is:inline define:vars={{ zhHomeLabel: `返回 ${SITE.homeAnchor.zh} →`, zhHomeTitle: SITE.homeAnchor.zh }}>
+  if (window.location.pathname.startsWith('/zh/') || window.location.pathname === '/zh') {
+    document.documentElement.lang = 'zh-CN';
+    var titleEl = document.querySelector('[data-nf-title]');
+    var descEl = document.querySelector('[data-nf-desc]');
+    var homeEl = document.querySelector('[data-nf-home]');
+    var docsEl = document.querySelector('[data-nf-docs]');
+    if (titleEl) titleEl.textContent = '页面未找到';
+    if (descEl) descEl.textContent = '你访问的链接可能已迁移，或当前路径尚未发布。';
+    if (homeEl) {
+      homeEl.setAttribute('href', '/zh/');
+      homeEl.setAttribute('title', zhHomeTitle);
+      homeEl.textContent = zhHomeLabel;
+    }
+    if (docsEl) {
+      docsEl.setAttribute('href', '/zh/docs/');
+      docsEl.textContent = '浏览开发文档 →';
+    }
+  }
+</script>

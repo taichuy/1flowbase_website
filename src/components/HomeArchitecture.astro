@@ -25,15 +25,15 @@ interface View {
 
 const heading = zh
   ? {
-      eyebrow: 'ENTERPRISE & FDE ARCHITECTURE',
-      title: '分层看清转化底座：前端业务怎么极速交付，底层治理怎么稳稳托底',
-      subtitle: '同一套私有化自托管底座，向上支撑 FDE 与企业团队极速构建人机协同应用，向下沉淀真实数据、事件流与接口级权限护栏。',
+      eyebrow: '系统分层架构',
+      title: '一套自托管底座：上层灵活搭业务，下层统一管数据与权限',
+      subtitle: '向上支撑研发与交付团队快速构建人机协同应用，向下把会话记录、业务数据表、事件钩子与接口权限收拢在同一套 Rust + PostgreSQL 运行时中。',
       tabs: '切换架构视图',
     }
   : {
-      eyebrow: 'ENTERPRISE & FDE ARCHITECTURE',
-      title: 'Two layered views: rapid field app delivery on top, governed Rust core underneath',
-      subtitle: 'One self-hosted foundation empowering FDEs and enterprise teams to ship AI business apps above while governing data, events, and RBAC below.',
+      eyebrow: 'SYSTEM ARCHITECTURE',
+      title: 'Two Clear Views: Rapid App Delivery on Top, Governed Rust Core Below',
+      subtitle: 'One self-hosted stack that lets teams ship custom AI workflows and UIs above while governing schemas, events, and RBAC below.',
       tabs: 'Switch architecture view',
     };
 
@@ -64,7 +64,7 @@ const views: View[] = zh
           },
           {
             name: '业务应用',
-            role: '从数据长出的系统',
+            role: '基于自有数据搭建',
             tone: 'soft',
             items: [
               ['记忆系统 & 企业 Wiki', '内置知识库模板 · 多会话共享记忆'],
@@ -103,7 +103,7 @@ const views: View[] = zh
           ['插件与内置模板', '供应商协议包 · 开箱应用模板扩展'],
           ['全链路观测与审计', '三级日志证据 · 成本拆分 · 状态变更审计'],
         ],
-        note: '自上而下：人与 Super-agent 经多元渠道访问业务系统；业务系统生长在四大平台能力与私有数据资源之上，权限、空间隔离与额度治理贯穿每一层。',
+        note: '自上而下：团队成员与编程 Agent 通过统一入口访问业务应用；底层共享模型网关、工作流、动态数据表与细粒度权限额度体系。',
       },
       {
         tab: '技术架构',

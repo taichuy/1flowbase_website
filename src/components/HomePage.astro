@@ -2,9 +2,7 @@
 import { SITE, type Locale, localePath } from '../config';
 import { homeCopy } from '../data/home';
 import Icon from './RuntimeIcon.astro';
-import HeroWorkbenchReplica from './HeroWorkbenchReplica.astro';
 import HomeVisualSections from './HomeVisualSections.astro';
-import HomeArchitecture from './HomeArchitecture.astro';
 import '../styles/home.css';
 
 interface Props {
@@ -45,21 +43,22 @@ const binaries = [
   ['linux', 'arm64', 'Linux · arm64', '1flowbase-linux-arm64.tar.gz'],
 ] as const;
 
-const chipIcons = ['route', 'database', 'layout'];
+const jumpIcons = ['route', 'shield', 'database', 'layout'];
 ---
 
 <div class="runtime-home" data-locale={lang}>
-  <!-- 1. HERO: CLEAR POSITIONING + GITHUB STAR & SELF-HOST CTAs + WORKBENCH REPLICA -->
+  <!-- 1. HERO: CLEAN CENTERED POSITIONING + INSTALL CTAs + 4 SELLING-POINT JUMP CARDS -->
   <section class="runtime-hero">
     <div class="hero-ambient-mint" aria-hidden="true"></div>
     <div class="hero-ambient-sky" aria-hidden="true"></div>
 
-    <div class="site-container hero-split">
+    <div class="site-container hero-centered">
       <div class="hero-copy">
         <span class="hero-badge">{c.badge}</span>
 
         <h1>
-          <span class="hero-h1-dark">{c.headlineDark}</span>{lang === 'en' ? ' ' : ''}<span class="hero-h1-accent">{c.headlineAccent}</span>
+          <span class="hero-h1-dark">{c.headlineDark.trim()}</span>
+          <span class="hero-h1-accent">{c.headlineAccent}</span>
         </h1>
 
         <p class="hero-subtitle">{c.subtitle}</p>
@@ -67,25 +66,6 @@ const chipIcons = ['route', 'database', 'layout'];
         <p class="hero-lead">
           {c.leadBold}{c.leadBody}
         </p>
-
-        <!-- Interactive scenario pills synchronized 1:1 with the right workbench tabs -->
-        <div class="hero-route-pills" role="group" aria-label={zh ? '点击切换右侧界面示例' : 'Switch interactive workbench preview'}>
-          {c.heroChips.map(([left, right], idx) => (
-            <button
-              type="button"
-              class:list={['route-pill', idx === 0 && 'is-active']}
-              data-hero-trigger={idx}
-              data-umami-event="hero_tab_switch"
-              data-umami-event-tab={left}
-              aria-pressed={idx === 0 ? 'true' : 'false'}
-            >
-              <span class="rp-ico"><Icon name={chipIcons[idx]} /></span>
-              <b>{left}</b>
-              <i aria-hidden="true">→</i>
-              <em>{right}</em>
-            </button>
-          ))}
-        </div>
 
         <!-- Preserved dual install buttons: Local binary split button + Docker deploy -->
         <div class="hero-actions">
@@ -146,26 +126,34 @@ const chipIcons = ['route', 'database', 'layout'];
         <p class="hero-version-note">{c.versionNote}</p>
       </div>
 
-      <div class="hero-visual-col">
-        <HeroWorkbenchReplica lang={lang} />
-      </div>
+      <!-- 4 Core Selling-Point Quick-Jump Cards -->
+      <nav class="hero-jump-grid" aria-label={zh ? '核心能力导航' : 'Core capabilities'}>
+        {c.heroCards.map(([title, sub, href], idx) => (
+          <a
+            class="hero-jump-card"
+            href={href}
+            data-umami-event="hero_pillar_jump"
+            data-umami-event-pillar={title}
+          >
+            <span class="hjc-top">
+              <span class="hjc-ico"><Icon name={jumpIcons[idx]} /></span>
+              <strong>{title}</strong>
+              <i aria-hidden="true">↓</i>
+            </span>
+            <span>{sub}</span>
+          </a>
+        ))}
+      </nav>
     </div>
   </section>
 
-  <!-- 2. BRAND STRIP + 5 GRAPHICAL UI REPLICA SECTIONS -->
+  <!-- 2. ECOSYSTEM STRIP + 4 FOCUSED CORE CAPABILITY PILLARS -->
   <HomeVisualSections lang={lang} />
 
-  <!-- 3. PRESERVED & UPDATED ARCHITECTURE DUAL-VIEW -->
-  <section class="home-section architecture-section" id="architecture" aria-labelledby="arch-title">
-    <div class="site-container">
-      <HomeArchitecture lang={lang} />
-    </div>
-  </section>
-
-  <!-- 4. CONCISE COMPARISON TABLE -->
+  <!-- 3. STRUCTURED TWO-TIER COMPARISON TABLE -->
   <section class="home-section compare-section" id="comparison">
     <div class="site-container">
-      <div class="section-intro">
+      <div class="section-intro centered">
         <span class="micro-label">{c.comparison.eyebrow}</span>
         <h2>{c.comparison.title}</h2>
         <p>{c.comparison.subtitle}</p>
@@ -181,20 +169,36 @@ const chipIcons = ['route', 'database', 'layout'];
             </tr>
           </thead>
           <tbody>
-            {c.comparison.rows.map(([tool, category, goodAt, inOneFlow]) => (
+            {c.comparison.rows.map((row) => (
               <tr>
                 <td class="tool-cell">
-                  <strong>{tool}</strong>
-                  <span>{category}</span>
+                  <strong>{row.tool}</strong>
+                  <span class="tool-cat-pill">{row.category}</span>
                 </td>
-                <td class="boundary-cell">{goodAt}</td>
-                <td class="solution-cell">{inOneFlow}</td>
+                <td class="boundary-cell">{row.positioning}</td>
+                <td class="solution-cell">
+                  <div class="cmp-tier same-tier">
+                    <span class="cmp-badge same">{row.sameLabel}</span>
+                    <span class="cmp-same-txt">{row.sameText}</span>
+                  </div>
+                  <div class="cmp-tier plus-tier">
+                    <span class="cmp-badge plus">{row.plusLabel}</span>
+                    <ul class="cmp-plus-list">
+                      {row.plusPoints.map((pt) => (
+                        <li set:html={pt} />
+                      ))}
+                    </ul>
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="compare-source-note">{c.comparison.sourceNote}</p>
+      <p class="compare-source-note centered-note">
+        {c.comparison.sourceNote}{' '}
+        <a href={localePath(lang, c.comparison.moreHref)}>{c.comparison.moreLabel} →</a>
+      </p>
     </div>
   </section>
 

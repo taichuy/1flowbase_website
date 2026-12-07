@@ -7,18 +7,11 @@ import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 const cacheRoot = path.join(repositoryRoot, '.cache');
-const cachedWiki = path.join(cacheRoot, '1flowbase-website-wiki');
+const cachedDocs = path.join(cacheRoot, '1flowbase-docs');
 const generatedAssets = path.join(repositoryRoot, 'public', '.wiki-content');
-const siblingWebsiteWiki = path.resolve(repositoryRoot, '../1flowbase_website.wiki');
-const siblingMainWiki = path.resolve(repositoryRoot, '../1flowbase.wiki');
-const remoteWebsiteWiki = 'https://github.com/taichuy/1flowbase_website.wiki.git';
-const remoteMainWiki = 'https://github.com/taichuy/1flowbase.wiki.git';
-const mainWikiWeb = 'https://github.com/taichuy/1flowbase/wiki';
-const websiteWikiWeb = 'https://github.com/taichuy/1flowbase_website/wiki';
-const showcasePages = [
-  { fileName: 'Website-Home-Showcase.md', lang: 'en' },
-  { fileName: 'Website-Home-Showcase-CN.md', lang: 'zh' },
-];
+const siblingDocsRepo = path.resolve(repositoryRoot, '../1flowbase_docs');
+const remoteDocsRepo = 'https://github.com/taichuy/1flowbase_docs.git';
+const docsWebBlobBase = 'https://github.com/taichuy/1flowbase_docs/blob/main';
 
 const exists = async (target) => {
   try {
@@ -31,7 +24,6 @@ const exists = async (target) => {
 
 const readShowcaseSections = (source, fileName) => {
   if (!/^#\s+.+$/m.test(source)) throw new Error(`${fileName} must contain one level-one page title`);
-
   const headings = Array.from(source.matchAll(/^##\s+(.+?)\s*$/gm));
   if (headings.length === 0) throw new Error(`${fileName} must contain at least one level-two slide title`);
 
@@ -51,7 +43,7 @@ const readShowcaseSections = (source, fileName) => {
   });
 };
 
-const toPublishedImage = async (slide, wikiRoot) => {
+const toPublishedImage = async (slide, docsRoot) => {
   if (/^https:\/\//.test(slide.source)) {
     return { title: slide.title, src: slide.source, alt: slide.alt };
   }
@@ -59,216 +51,183 @@ const toPublishedImage = async (slide, wikiRoot) => {
 
   const normalized = path.posix.normalize(slide.source.replace(/^\.\//, '').replace(/^\//, ''));
   if (normalized.startsWith('../') || !normalized.startsWith('assets/')) {
-    throw new Error(`Local Wiki images must stay under assets/: ${slide.source}`);
+    throw new Error(`Showcase images must stay under assets/: ${slide.source}`);
   }
-  if (!await exists(path.join(wikiRoot, normalized))) {
-    throw new Error(`Wiki image does not exist: ${normalized}`);
+  if (!await exists(path.join(docsRoot, normalized))) {
+    throw new Error(`Docs image does not exist: ${normalized}`);
   }
-  return { title: slide.title, src: `/.wiki-content/${normalized}`, alt: slide.alt };
+  // Map assets/showcase/... -> /.wiki-content/showcase/...
+  return { title: slide.title, src: `/.wiki-content/${normalized.slice('assets/'.length)}`, alt: slide.alt };
 };
 
-const parseShowcasePage = async (wikiRoot, { fileName, lang }) => {
-  const filePath = path.join(wikiRoot, fileName);
-  if (!await exists(filePath)) throw new Error(`Website Wiki is missing required page: ${fileName}`);
-
+const parseShowcasePage = async (docsRoot, { relPath, lang }) => {
+  const filePath = path.join(docsRoot, relPath);
+  if (!await exists(filePath)) throw new Error(`1flowbase_docs is missing required showcase file: ${relPath}`);
   const source = await readFile(filePath, 'utf8');
-  const parsedSlides = readShowcaseSections(source, fileName);
+  const parsedSlides = readShowcaseSections(source, relPath);
   const slides = [];
-  for (const slide of parsedSlides) slides.push(await toPublishedImage(slide, wikiRoot));
+  for (const slide of parsedSlides) slides.push(await toPublishedImage(slide, docsRoot));
   return { lang, slides };
 };
 
-const splitTableRow = (line) => line.trim().slice(1, -1).split('|').map((cell) => cell.trim());
-
-const parseWikiLink = (cell, label) => {
-  if (cell === '—' || cell === '-') return undefined;
-  const match = cell.match(/^\[([^\]]+)\]\((https:\/\/github\.com\/taichuy\/(1flowbase|1flowbase_website)\/wiki\/[^)]+)\)$/);
-  if (!match) throw new Error(`${label} must be a Markdown link to the taichuy/1flowbase or taichuy/1flowbase_website Wiki, or —`);
-
-  const repo = match[3] === '1flowbase_website' ? 'website' : 'main';
-  const url = new URL(match[2]);
-  const prefix = `/taichuy/${match[3]}/wiki/`;
-  const encodedPage = url.pathname.slice(prefix.length);
-  const sourcePage = decodeURIComponent(encodedPage);
-  if (!sourcePage || sourcePage.includes('/') || sourcePage.includes('..')) {
-    throw new Error(`${label} has an invalid Wiki page name: ${sourcePage}`);
-  }
-  return { directoryTitle: match[1].trim(), sourcePage, sourceUrl: match[2], sourceRepo: repo };
+const docRoute = (lang, kind, slug) => {
+  const prefix = lang === 'zh' ? '/zh' : '';
+  if (kind === 'license') return `${prefix}/license/`;
+  if (slug === 'intro') return `${prefix}/docs/`;
+  return `${prefix}/docs/${slug}/`;
 };
 
-const parseDocumentationDirectory = (source) => {
-  const pages = [];
-  const categoryCounts = new Map();
-  let section;
-  let category;
-  let categoryOrder = -1;
-  let licenseFound = false;
-
-  for (const line of source.split(/\r?\n/)) {
-    const sectionMatch = line.match(/^##\s+(Tutorials|License)\s*$/);
-    if (sectionMatch) {
-      section = sectionMatch[1].toLowerCase();
-      category = undefined;
-      continue;
+const rewriteDocBody = (source) =>
+  source.replace(/(!\[[^\]]*\]\()([^\s)]+)(\))/g, (match, prefix, dest, suffix) => {
+    if (/^(?:https?:|\/)/.test(dest)) return match;
+    const cleaned = path.posix.normalize(dest.replace(/^\.\.\//, '').replace(/^\.\//, ''));
+    if (cleaned.startsWith('assets/')) {
+      return `${prefix}/.wiki-content/${cleaned.slice('assets/'.length)}${suffix}`;
     }
+    return match;
+  });
 
-    if (section === 'tutorials') {
-      const categoryMatch = line.match(/^###\s+(.+?)\s+\|\s+(.+?)\s*$/);
-      if (categoryMatch) {
-        categoryOrder += 1;
-        category = { en: categoryMatch[1].trim(), zh: categoryMatch[2].trim() };
-        categoryCounts.set(categoryOrder, 0);
-        continue;
-      }
+const prepareDocsPages = async (docsRoot) => {
+  const configFile = path.join(docsRoot, 'docs.config.json');
+  if (!await exists(configFile)) throw new Error('1flowbase_docs is missing docs.config.json');
+  const config = JSON.parse(await readFile(configFile, 'utf8'));
 
-      if (!category || !/^\|\s*`[^`]+`\s*\|/.test(line)) continue;
-      const [rawSlug, zhCell, enCell] = splitTableRow(line);
-      const slug = rawSlug.replace(/^`|`$/g, '');
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`Invalid documentation slug: ${slug}`);
-      if (pages.some((page) => page.kind === 'guide' && page.slug === slug)) throw new Error(`Duplicate documentation slug: ${slug}`);
+  const entries = [];
+  const sectionList = Array.isArray(config.sections)
+    ? config.sections
+    : [{ id: 'guide', title: { zh: '文档', en: 'Docs' }, categories: config.categories ?? [] }];
 
-      const categoryItemOrder = categoryCounts.get(categoryOrder) ?? 0;
-      categoryCounts.set(categoryOrder, categoryItemOrder + 1);
-      for (const [lang, cell] of [['zh', zhCell], ['en', enCell]]) {
-        const link = parseWikiLink(cell, `${slug} ${lang}`);
-        if (link) pages.push({
-          ...link,
-          kind: 'guide',
-          lang,
-          slug,
-          category: category[lang],
-          categoryOrder,
-          order: categoryItemOrder,
-        });
-      }
-    }
+  sectionList.forEach((sec, sectionOrder) => {
+    sec.categories.forEach((cat, categoryOrder) => {
+      cat.items.forEach((item, order) => {
+        if (!item.zh || !item.en) {
+          throw new Error(`docs.config.json item "${item.slug}" must specify both "zh" and "en" files for 1:1 parity`);
+        }
+        for (const lang of ['zh', 'en']) {
+          const relFile = item[lang];
+          const otherLang = lang === 'zh' ? 'en' : 'zh';
+          entries.push({
+            lang,
+            slug: item.slug,
+            kind: 'guide',
+            relFile,
+            section: sec.id,
+            sectionTitle: sec.title[lang],
+            sectionOrder,
+            category: cat.title[lang],
+            categoryOrder,
+            order,
+            hasAlternate: Boolean(item[otherLang]),
+          });
+        }
+      });
+    });
+  });
 
-    if (section === 'license' && /^\|\s*\[[^\]]+\]/.test(line)) {
-      if (licenseFound) throw new Error('Documentation-Directory.md must contain exactly one license row');
-      const [zhCell, enCell] = splitTableRow(line);
-      for (const [lang, cell] of [['zh', zhCell], ['en', enCell]]) {
-        const link = parseWikiLink(cell, `license ${lang}`);
-        if (!link) throw new Error(`The ${lang} license link is required`);
-        pages.push({ ...link, kind: 'license', lang, slug: 'license', category: 'License', categoryOrder: 0, order: 0 });
-      }
-      licenseFound = true;
-    }
+  for (const lang of ['zh', 'en']) {
+    const relFile = config.license?.[lang];
+    if (!relFile) throw new Error(`docs.config.json is missing license.${lang}`);
+    entries.push({
+      lang,
+      slug: 'license',
+      kind: 'license',
+      relFile,
+      section: 'license',
+      sectionTitle: lang === 'zh' ? '许可协议' : 'License',
+      sectionOrder: 0,
+      category: 'License',
+      categoryOrder: 0,
+      order: 0,
+      hasAlternate: true,
+    });
   }
 
-  if (!pages.some((page) => page.kind === 'guide')) throw new Error('Documentation-Directory.md contains no tutorial rows');
-  if (!licenseFound) throw new Error('Documentation-Directory.md is missing its license row');
-  return pages;
-};
+  const generatedRoot = path.join(docsRoot, '.website-generated', 'wiki-pages');
+  for (const page of entries) {
+    const absFile = path.join(docsRoot, page.relFile);
+    if (!await exists(absFile)) throw new Error(`1flowbase_docs is missing file: ${page.relFile}`);
+    const raw = await readFile(absFile, 'utf8');
+    const titleMatch = raw.match(/^#\s+(.+?)\s*$/m);
+    if (!titleMatch) throw new Error(`${page.relFile} must start with a single # Title heading`);
 
-const routeForPage = (page, anchor = '') => {
-  const localePrefix = page.lang === 'zh' ? '/zh' : '';
-  const route = page.kind === 'license' ? `${localePrefix}/license/` : `${localePrefix}/docs/${page.slug}/`;
-  return `${route}${anchor}`;
-};
-
-const rewriteWikiMarkdown = (source, pageBySource, sourceRepo = 'main') => source.replace(
-  /(!?\[[^\]]*\]\()([^\s)]+)(\))/g,
-  (match, prefix, destination, suffix) => {
-    if (/^(?:https?:|mailto:|#)/.test(destination)) return match;
-
-    const isImage = prefix.startsWith('!');
-    const [rawPage, rawAnchor] = destination.split('#', 2);
-    if (isImage && rawPage.startsWith('assets/')) {
-      const normalized = path.posix.normalize(rawPage);
-      if (normalized.startsWith('../')) throw new Error(`Wiki image escapes assets/: ${destination}`);
-      const assetBase = sourceRepo === 'website' ? '/.wiki-content/' : '/.wiki-content/docs/';
-      return `${prefix}${assetBase}${normalized}${rawAnchor ? `#${rawAnchor}` : ''}${suffix}`;
-    }
-
-    const sourcePage = decodeURIComponent(rawPage);
-    const importedPage = pageBySource.get(`${sourceRepo}:${sourcePage}`) ?? pageBySource.get(`main:${sourcePage}`) ?? pageBySource.get(`website:${sourcePage}`);
-    if (importedPage) return `${prefix}${routeForPage(importedPage, rawAnchor ? `#${rawAnchor}` : '')}${suffix}`;
-    const wikiWeb = sourceRepo === 'website' ? websiteWikiWeb : mainWikiWeb;
-    return `${prefix}${wikiWeb}/${rawPage}${rawAnchor ? `#${rawAnchor}` : ''}${suffix}`;
-  },
-);
-
-const prepareWikiPages = async (websiteWikiRoot, mainWikiRoot) => {
-  const directoryFile = path.join(websiteWikiRoot, 'Documentation-Directory.md');
-  if (!await exists(directoryFile)) throw new Error('Website Wiki is missing required page: Documentation-Directory.md');
-  const pages = parseDocumentationDirectory(await readFile(directoryFile, 'utf8'));
-  const pageBySource = new Map(pages.map((page) => [`${page.sourceRepo}:${page.sourcePage}`, page]));
-  const generatedRoot = path.join(websiteWikiRoot, '.website-generated', 'wiki-pages');
-
-  for (const page of pages) {
-    const sourceRoot = page.sourceRepo === 'website' ? websiteWikiRoot : mainWikiRoot;
-    const sourceFile = path.join(sourceRoot, `${page.sourcePage}.md`);
-    if (!await exists(sourceFile)) {
-      const wikiLabel = page.sourceRepo === 'website' ? 'Website Wiki' : 'Main Wiki';
-      throw new Error(`${wikiLabel} is missing linked page: ${page.sourcePage}.md`);
-    }
-    const source = await readFile(sourceFile, 'utf8');
-    const titleMatch = source.match(/^#\s+(.+?)\s*$/m);
-    if (!titleMatch) throw new Error(`${page.sourcePage}.md must contain one level-one page title`);
-    const body = rewriteWikiMarkdown(source.replace(/^#\s+.+?\s*\r?\n+/, ''), pageBySource, page.sourceRepo);
-    const alternate = pages.find((candidate) => candidate.kind === page.kind && candidate.slug === page.slug && candidate.lang !== page.lang);
+    const body = rewriteDocBody(raw.replace(/^#\s+.+?\s*\r?\n+/, ''));
+    const otherLang = page.lang === 'zh' ? 'en' : 'zh';
     const frontmatter = {
       title: titleMatch[1].trim(),
       lang: page.lang,
       slug: page.slug,
       kind: page.kind,
+      section: page.section,
+      sectionTitle: page.sectionTitle,
+      sectionOrder: page.sectionOrder,
       category: page.category,
       categoryOrder: page.categoryOrder,
       order: page.order,
-      sourceUrl: page.sourceUrl,
-      alternatePath: alternate ? routeForPage(alternate) : null,
+      sourceUrl: `${docsWebBlobBase}/${page.relFile}`,
+      alternatePath: page.hasAlternate ? docRoute(otherLang, page.kind, page.slug) : null,
     };
+
     const outputDirectory = path.join(generatedRoot, page.lang);
     await mkdir(outputDirectory, { recursive: true });
-    const metadata = Object.entries(frontmatter).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
-    await writeFile(path.join(outputDirectory, `${page.slug}.md`), `---\n${metadata}\n---\n\n${body.trim()}\n`);
+    const metadata = Object.entries(frontmatter)
+      .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+      .join('\n');
+    await writeFile(path.join(outputDirectory, `${page.slug}.md`), `---\n${metadata}\n---\n\n${body.trim()}\n`, 'utf8');
   }
 
-  return pages;
+  return { entries, config };
 };
 
-const materializeWiki = async (source, destination) => {
+const materializeDocsRepo = async (source, destination) => {
   if (await exists(path.join(source, '.git'))) {
-    await cp(source, destination, { recursive: true });
+    await cp(source, destination, {
+      recursive: true,
+      filter: (src) => path.basename(src) !== '.git',
+    });
     return;
   }
   await execFileAsync('git', ['clone', '--depth', '1', source, destination], {
     cwd: repositoryRoot,
     maxBuffer: 10 * 1024 * 1024,
   });
+  await rm(path.join(destination, '.git'), { recursive: true, force: true });
 };
 
 await mkdir(cacheRoot, { recursive: true });
-const temporaryRoot = await mkdtemp(path.join(cacheRoot, 'website-wiki-sync-'));
-const temporaryWebsiteWiki = path.join(temporaryRoot, 'website-wiki');
-const temporaryMainWiki = path.join(temporaryRoot, 'main-wiki');
+const temporaryRoot = await mkdtemp(path.join(cacheRoot, 'docs-sync-'));
+const temporaryDocs = path.join(temporaryRoot, 'docs-repo');
 const temporaryAssets = path.join(temporaryRoot, 'public-assets');
-const configuredWebsiteSource = process.env.ONEFLOWBASE_WEBSITE_WIKI_SOURCE;
-const configuredMainSource = process.env.ONEFLOWBASE_WIKI_SOURCE;
-const websiteSource = configuredWebsiteSource ?? (await exists(path.join(siblingWebsiteWiki, '.git')) ? siblingWebsiteWiki : remoteWebsiteWiki);
-const mainSource = configuredMainSource ?? (await exists(path.join(siblingMainWiki, '.git')) ? siblingMainWiki : remoteMainWiki);
+const configuredDocsSource = process.env.ONEFLOWBASE_DOCS_SOURCE;
+const docsSource = configuredDocsSource ?? (await exists(path.join(siblingDocsRepo, '.git')) ? siblingDocsRepo : remoteDocsRepo);
 
 try {
-  await Promise.all([
-    materializeWiki(websiteSource, temporaryWebsiteWiki),
-    materializeWiki(mainSource, temporaryMainWiki),
-  ]);
+  await materializeDocsRepo(docsSource, temporaryDocs);
+  const { entries, config } = await prepareDocsPages(temporaryDocs);
 
   const showcases = [];
-  for (const page of showcasePages) showcases.push(await parseShowcasePage(temporaryWebsiteWiki, page));
-  const wikiPages = await prepareWikiPages(temporaryWebsiteWiki, temporaryMainWiki);
-
-  const generatedHome = path.join(temporaryWebsiteWiki, '.website-generated', 'home');
-  await mkdir(generatedHome, { recursive: true });
-  for (const showcase of showcases) {
-    await writeFile(path.join(generatedHome, `showcase-${showcase.lang}.json`), `${JSON.stringify(showcase, null, 2)}\n`);
+  for (const lang of ['en', 'zh']) {
+    const relPath = config.showcase?.[lang];
+    if (relPath) showcases.push(await parseShowcasePage(temporaryDocs, { relPath, lang }));
   }
 
+  const generatedHome = path.join(temporaryDocs, '.website-generated', 'home');
+  await mkdir(generatedHome, { recursive: true });
+  for (const showcase of showcases) {
+    await writeFile(path.join(generatedHome, `showcase-${showcase.lang}.json`), `${JSON.stringify(showcase, null, 2)}\n`, 'utf8');
+  }
+
+  const redirects = config.redirects && typeof config.redirects === 'object' ? config.redirects : {};
+  await writeFile(
+    path.join(temporaryDocs, '.website-generated', 'redirects.json'),
+    `${JSON.stringify(redirects, null, 2)}\n`,
+    'utf8',
+  );
+
   await mkdir(temporaryAssets, { recursive: true });
-  const websiteAssets = path.join(temporaryWebsiteWiki, 'assets');
-  if (await exists(websiteAssets)) await cp(websiteAssets, path.join(temporaryAssets, 'assets'), { recursive: true });
-  const docsAssets = path.join(temporaryMainWiki, 'assets');
-  if (await exists(docsAssets)) await cp(docsAssets, path.join(temporaryAssets, 'docs', 'assets'), { recursive: true });
+  const repoAssets = path.join(temporaryDocs, 'assets');
+  if (await exists(repoAssets)) {
+    await cp(repoAssets, temporaryAssets, { recursive: true });
+  }
 
   const replaceDir = async (source, destination) => {
     await rm(destination, { recursive: true, force: true });
@@ -283,13 +242,11 @@ try {
     }
   };
 
-  await replaceDir(temporaryWebsiteWiki, cachedWiki);
+  await replaceDir(temporaryDocs, cachedDocs);
   await replaceDir(temporaryAssets, generatedAssets);
 
-  const websiteLabel = websiteSource === remoteWebsiteWiki ? remoteWebsiteWiki : path.relative(repositoryRoot, websiteSource);
-  const mainLabel = mainSource === remoteMainWiki ? remoteMainWiki : path.relative(repositoryRoot, mainSource);
-  console.log(`[website-content] synced ${showcases.reduce((count, item) => count + item.slides.length, 0)} showcase slides from ${websiteLabel}`);
-  console.log(`[website-content] synced ${wikiPages.length} documentation and license pages from ${mainLabel}`);
+  const sourceLabel = docsSource === remoteDocsRepo ? remoteDocsRepo : path.relative(repositoryRoot, docsSource);
+  console.log(`[docs-sync] synced ${entries.length} docs & license pages + ${showcases.reduce((n, s) => n + s.slides.length, 0)} showcase slides from ${sourceLabel}`);
 } finally {
   await rm(temporaryRoot, { recursive: true, force: true });
 }

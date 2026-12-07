@@ -3,66 +3,65 @@ import type { Locale } from '../config';
 
 interface Props {
   lang: Locale;
+  mode?: 'gateway' | 'app' | 'mcp';
 }
 
-const { lang } = Astro.props;
+const { lang, mode = 'gateway' } = Astro.props;
 const zh = lang === 'zh';
+const initialScene = mode === 'app' ? 1 : mode === 'mcp' ? 2 : 0;
 
-const topTabs = zh
-  ? ['AI Gateway', '应用底座', 'GUI & MCP']
-  : ['AI Gateway', 'App Foundation', 'GUI & MCP'];
+const modeTitles = {
+  gateway: zh ? '工作流构建专属 MaaS 模型端口' : 'Workflow-as-MaaS Model Endpoints',
+  app: zh ? '在线建表与原生 React 页面构建' : 'Live Schema & Native React TSX Builder',
+  mcp: zh ? 'GUI = MCP = 统一系统接口' : 'GUI = MCP = Unified System API',
+} as const;
 
 const gwSubTabs = zh
-  ? ['智能路由', 'Fusion 并行', '表单模板分发', '轮询 · 重试', '隐私脱敏']
-  : ['Smart Routing', 'Fusion Parallel', 'Form Template', 'Retry Pool', 'Privacy Masking'];
+  ? ['智能路由', 'Fusion 并行', '按模型分发', '轮询 · 重试']
+  : ['Smart Routing', 'Fusion Parallel', 'Model Dispatch', 'Retry Pool'];
 
 const gwDescs = zh
   ? [
-      '对外暴露单一模型接口；当主节点判断命中某类任务时，内部作为工具调用路由至对应子 LLM，由子 LLM 执行工具循环并回调一次输出结果到客户端。',
-      '主模型一次触发多路分支模型并行推理，经汇总节点合并为单一 Tool Result 返回（源自 Fusion 画布）。',
-      '内置开箱即用 AI 网关表单模板：零工作流门槛，填表配置模型与映射即可像 New API / Magpie 一样三协议直连分发，并全量留存聊天日志。',
-      '模型供应商「主实例 · 聚合视图」：多账号密钥注入同一模型，支持按分组顺序轮询与 429 自动顺延重试。',
-      '内置 Rust 流式可逆隐私脱敏内核（/settings/privacy-masking）：请求出网前自动打码敏感词与 MCP 参数，模型 SSE 返回时毫秒级无感还原，审计零明文落盘。',
+      '把编排工作流发布为专属 MaaS 模型端口；主节点按任务类型自动调用对应子模型执行工具循环，再统一返回客户端。',
+      '主模型一次触发多路分支模型并行推理，经汇总节点交叉校验后合并输出为单一标准模型响应。',
+      '既支持免工作流的表单直连，也可按模型名称路由到独立定制处理流，并自动留存全量会话。',
+      '在模型供应商「主实例 · 聚合视图」中把多组渠道与密钥并入同一模型端口，支持顺序轮询与 429 自动故障切换。',
     ]
   : [
-      'Upstream clients see one model; internally the main LLM invokes a tool to route to a sub-LLM, which runs its tool loop and callbacks once to output to the client.',
-      'One tool trigger fans out to parallel branch LLMs and merges through a synthesizer node into one Tool Result.',
-      'Turnkey form-based gateway template: zero workflow complexity—add keys and route across 3 protocols in seconds while saving every conversation to Postgres.',
-      'Provider Main Instance Aggregation View: pool multiple keys under one model with round-robin & auto-retry.',
-      'In-process Rust Privacy Masking (/settings/privacy-masking): redact PII, secrets & custom terms outbound, restore mid-SSE stream in LIFO order, zero plaintext logged.',
+      'Publish visual workflows as dedicated MaaS model endpoints—main LLMs route tasks to specialized sub-models and return one clean answer.',
+      'Trigger multiple parallel branch models in one pass and merge verified results through a synthesis node into a single MaaS endpoint.',
+      'Combine zero-workflow form routing with per-model workflow branching while automatically storing every turn.',
+      'Pool multiple upstream keys and channels under one MaaS model in Aggregate View with round-robin and automatic 429 failover.',
     ];
 ---
 
-<div class="wb-shell" data-ui-mock="true" data-wb-replica data-active-scene="0" data-gw-descs={JSON.stringify(gwDescs)}>
-  <!-- Real 1flowbase top bar with clickable synchronized tabs & authentic UI / AI mode chips -->
+<div
+  class:list={['wb-shell', `wb-mode-${mode}`]}
+  data-ui-mock="true"
+  data-wb-replica
+  data-fixed-scene={String(initialScene)}
+  data-active-scene={String(initialScene)}
+  data-gw-descs={JSON.stringify(gwDescs)}
+>
+  <!-- Authentic 1flowbase top bar tailored to the current selling-point animation -->
   <div class="wb-topbar">
     <div class="wb-brand">
       <img src="/favicon.svg" alt="" width="18" height="18" />
       <strong>1flowbase</strong>
-    </div>
-
-    <div class="wb-nav" role="tablist" aria-label={zh ? '切换首屏核心场景' : 'Switch core capability view'}>
-      {topTabs.map((tab, idx) => (
-        <button
-          type="button"
-          role="tab"
-          class:list={['wb-tab-btn', idx === 0 && 'active']}
-          aria-selected={idx === 0 ? 'true' : 'false'}
-          data-wb-tab={idx}
-        >
-          {tab}
-        </button>
-      ))}
+      <span class="wb-sep" aria-hidden="true">/</span>
+      <span class="wb-scene-title">{modeTitles[mode]}</span>
     </div>
 
     <div class="wb-actions" aria-hidden="true">
-      <span class="wb-mode-chip" data-wb-badge="0">▷ {zh ? '预览' : 'Preview'} · {zh ? '发布' : 'publish'}</span>
-      <span class="wb-mode-chip ui-mode" data-wb-badge="1" hidden>{zh ? '自定义页面' : 'Custom Page'} · <b>TSX</b></span>
-      <span class="wb-mode-chip dual-mode" data-wb-badge="2" hidden>
-        <b class="b-ui">UI</b>
-        <i>·</i>
-        <b class="b-ai">AI · MCP</b>
-      </span>
+      {mode === 'gateway' && <span class="wb-mode-chip">▷ {zh ? '预览' : 'Preview'} · {zh ? '发布' : 'publish'}</span>}
+      {mode === 'app' && <span class="wb-mode-chip ui-mode">{zh ? '自定义页面' : 'Custom Page'} · <b>TSX</b></span>}
+      {mode === 'mcp' && (
+        <span class="wb-mode-chip dual-mode">
+          <b class="b-ui">UI</b>
+          <i>·</i>
+          <b class="b-ai">AI · MCP</b>
+        </span>
+      )}
     </div>
   </div>
 
@@ -73,6 +72,7 @@ const gwDescs = zh
        2: 按模型分发 (image-20261111224458906.png)
        3: 轮询 · 重试轮询 (image-20261111222043915.png + 222108505.png)
        ===================================================================== -->
+  {mode === 'gateway' && (
   <div class="wb-scene" data-wb-panel="0">
     <div class="gw-native-shell">
       <!-- Top Mode Bar -->
@@ -452,66 +452,6 @@ const gwDescs = zh
         </div>
       </div>
 
-      <!-- MODE 4: Rust 流式可逆隐私脱敏 (/settings/privacy-masking) -->
-      <div class="gw-subpanel privacy-mask-panel" data-gw-panel="4" hidden>
-        <div class="pm-shell">
-          <div class="pm-head">
-            <div class="pm-title">
-              <strong>🛡 {zh ? 'Rust 流式可逆隐私脱敏内核' : 'In-Process Rust Privacy Masking'}</strong>
-              <span>/settings/privacy-masking</span>
-            </div>
-            <b class="pm-pill">{zh ? '12 类内置规则 + 自定义敏感词 · 双向还原 ON' : '12 Built-In Rules + Custom Regex · LIFO Restore ON'}</b>
-          </div>
-
-          <div class="pm-flow-grid">
-            <div class="pm-stage">
-              <div class="pm-st-hd"><span>01</span><strong>{zh ? '企业内部原始提问' : 'Internal Raw Prompt'}</strong></div>
-              <p class="pm-code">
-                {zh ? '请核对客户 ' : 'Audit client '}
-                <mark class="pm-raw">zhang@acme.cn</mark>
-                {zh ? ' 在项目 ' : ' on '}
-                <mark class="pm-raw">{zh ? '星河底座' : 'Project-Orion'}</mark>
-                {zh ? ' 中提交的密钥 ' : ' with key '}
-                <mark class="pm-raw">sk-live-98a4f2</mark>
-              </p>
-            </div>
-
-            <div class="pm-arrow" aria-hidden="true">→</div>
-
-            <div class="pm-stage is-masked">
-              <div class="pm-st-hd"><span>02</span><strong>{zh ? '发往外部大模型（已脱敏）' : 'Sent to External LLM (Masked)'}</strong></div>
-              <p class="pm-code">
-                {zh ? '请核对客户 ' : 'Audit client '}
-                <mark class="pm-tok">&#123;&#123;EMAIL_8f2a9c1b&#125;&#125;</mark>
-                {zh ? ' 在项目 ' : ' on '}
-                <mark class="pm-tok">&#123;&#123;TERM_4a9d2b11&#125;&#125;</mark>
-                {zh ? ' 中提交的密钥 ' : ' with key '}
-                <mark class="pm-tok">&#123;&#123;SECRET_7c2e1f90&#125;&#125;</mark>
-              </p>
-            </div>
-
-            <div class="pm-arrow" aria-hidden="true">→</div>
-
-            <div class="pm-stage is-restored">
-              <div class="pm-st-hd"><span>03</span><strong>{zh ? 'SSE 流式返回（毫秒还原）' : 'SSE Stream (LIFO Restored)'}</strong></div>
-              <p class="pm-code">
-                {zh ? '已核验 ' : 'Verified '}
-                <mark class="pm-ok">zhang@acme.cn</mark>
-                {zh ? '（' : ' ('}
-                <mark class="pm-ok">{zh ? '星河底座' : 'Project-Orion'}</mark>
-                {zh ? '），建议轮换密钥并保留审计。' : '), rotate credential & keep audit.'}
-              </p>
-            </div>
-          </div>
-
-          <div class="pm-audit-bar">
-            <span>✓ {zh ? '同步覆盖 MCP / Tool 参数结构' : 'Masks MCP & Tool Schemas'}</span>
-            <span>✓ {zh ? 'SSE 跨分片安全还原' : 'Chunk-Safe SSE Restore'}</span>
-            <b>{zh ? 'privacy_masking_logs 零明文落盘' : 'Zero Plaintext in Audit DB'}</b>
-          </div>
-        </div>
-      </div>
-
       <!-- Native 1flowbase AI chat history footer bar -->
       <div class="gw-log-strip">
         <div class="gls-left">
@@ -528,15 +468,10 @@ const gwDescs = zh
       </div>
     </div>
   </div>
+  )}
 
-  <!-- =====================================================================
-       SCENE 1: 企业化转化底座 & 自定义页面 -> 连贯 4 步真实操作动画（实底零叠影、节奏紧凑）
-       Act 0: 主数据源物理表 + 热发布工作流 API (095705519.png + 104505119.png)
-       Act 1: 开启 UI 设计模式 -> + 添加菜单(新增页面) -> + 创建区块 (TopbarNavigationDesigner.tsx)
-       Act 2: TSX 编辑器流式编写 React + Antd 源码并点击 [运行] (5155c1d0...png)
-       Act 3: 实时编译渲染完整自定义业务页面 (014973...jpeg / 6bc0a7...jpeg)
-       ===================================================================== -->
-  <div class="wb-scene" data-wb-panel="1" hidden>
+  {mode === 'app' && (
+  <div class="wb-scene" data-wb-panel="1">
     <div class="s1-demo-shell">
       <div class="s1-stage" data-s1-stage data-active-act="0">
         <!-- Persistent Inner 1flowbase Frontstage App Bar (authentic UI mode & + 添加菜单 experience) -->
@@ -793,14 +728,10 @@ const gwDescs = zh
       </div>
     </div>
   </div>
+  )}
 
-  <!-- =====================================================================
-       SCENE 2 (2): GUI 与渐进式 MCP -> 动态视窗 · 慢节奏逐节点点亮演进
-       Human → GUI ─┐
-                    ├→ API → AI Gateway / Workflow / Data / React UI → AI Application
-       Agent → MCP ─┘
-       ===================================================================== -->
-  <div class="wb-scene" data-wb-panel="2" hidden>
+  {mode === 'mcp' && (
+  <div class="wb-scene" data-wb-panel="2">
     <div class="s2-cinema-shell">
       <!-- Dynamic Panning Viewport Window (no crowding: wide 1060px world inside clean viewport) -->
       <div class="s2-viewport" data-s2-viewport>
@@ -940,6 +871,7 @@ const gwDescs = zh
       </div>
     </div>
   </div>
+  )}
 </div>
 
 <script>
@@ -1088,12 +1020,6 @@ const gwDescs = zh
 
   document.querySelectorAll<HTMLElement>('[data-wb-replica]').forEach((root) => {
     const gwDescs: string[] = JSON.parse(root.getAttribute('data-gw-descs') || '[]');
-    const heroSection = root.closest('.runtime-hero') ?? document;
-    const leftTriggers = Array.from(heroSection.querySelectorAll<HTMLButtonElement>('[data-hero-trigger]'));
-    const topTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-wb-tab]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-wb-panel]'));
-    const badges = Array.from(root.querySelectorAll<HTMLElement>('[data-wb-badge]'));
-
     const gwBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gw-mode]'));
     const gwPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-gw-panel]'));
     const gwDescEl = root.querySelector<HTMLElement>('[data-gw-desc]');
@@ -1130,10 +1056,15 @@ const gwDescs = zh
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let currentScene = 0;
+    const fixedScene = Number(root.getAttribute('data-fixed-scene') || '0');
+    let currentScene = fixedScene;
     let currentGwMode = 0;
+    let gwHovered = false;
+    let gwPinned = false;
+    let gwLastSwitch = performance.now();
+    const GW_AUTO_MS = 5600;
     let raf = 0;
-    let visible = true;
+    let visible = false;
 
     // Scene 1 brisk 4-act timing & responsive cursor state
     const S1_ACT_MS = 2250; // Snappy 2.25s per step (~9.0s full 4-step journey)
@@ -1644,10 +1575,10 @@ const gwDescs = zh
     const refreshActiveCanvas = () => {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(setupRaf);
-      if (currentScene === 0 && GW_WIRES[currentGwMode]) {
+      if (currentScene === 0) {
         const { wrap, canvas, ctx } = getGwSurface(currentGwMode);
         setupRaf = requestAnimationFrame(() => {
-          resizeSurface(wrap, canvas, ctx);
+          if (GW_WIRES[currentGwMode]) resizeSurface(wrap, canvas, ctx);
           tick(performance.now());
         });
       } else if (currentScene === 1) {
@@ -1664,25 +1595,35 @@ const gwDescs = zh
     };
 
     const tick = (now: number) => {
-      if (currentScene === 0 && GW_WIRES[currentGwMode]) {
-        drawGwWires(now);
+      if (currentScene === 0) {
+        if (!reduced && !gwHovered && !gwPinned && gwBtns.length > 1 && now - gwLastSwitch >= GW_AUTO_MS) {
+          gwLastSwitch = now;
+          const nextMode = (currentGwMode + 1) % gwBtns.length;
+          applyGwMode(nextMode, true);
+          return;
+        }
+        if (GW_WIRES[currentGwMode]) {
+          drawGwWires(now);
+        }
       } else if (currentScene === 1) {
         updateScene1Demo(now);
       } else if (currentScene === 2) {
         drawScene2Parity(now);
       }
 
-      const needsLoop =
-        visible &&
-        !reduced &&
-        ((currentScene === 0 && Boolean(GW_WIRES[currentGwMode])) || currentScene === 1 || currentScene === 2);
+      const needsLoop = visible && !reduced;
       if (needsLoop) {
         raf = requestAnimationFrame(tick);
       }
     };
 
-    const applyGwMode = (mIdx: number) => {
+    const applyGwMode = (mIdx: number, fromAuto = false) => {
       currentGwMode = mIdx;
+      if (!fromAuto) gwLastSwitch = performance.now();
+      if (mIdx === 0) {
+        srStartTime = performance.now();
+        srAppliedKey = '';
+      }
       gwBtns.forEach((b, i) => {
         const active = i === mIdx;
         b.classList.toggle('active', active);
@@ -1694,46 +1635,6 @@ const gwDescs = zh
       if (gwDescEl && gwDescs[mIdx]) {
         gwDescEl.textContent = gwDescs[mIdx];
       }
-      refreshActiveCanvas();
-    };
-
-    const setScene = (index: number) => {
-      currentScene = index;
-      root.setAttribute('data-active-scene', String(index));
-
-      leftTriggers.forEach((btn, i) => {
-        const active = i === index;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-
-      topTabs.forEach((tab, i) => {
-        const active = i === index;
-        tab.classList.toggle('active', active);
-        tab.setAttribute('aria-selected', String(active));
-      });
-
-      panels.forEach((panel, i) => {
-        panel.hidden = i !== index;
-      });
-
-      badges.forEach((b, i) => {
-        b.hidden = i !== index;
-      });
-
-      if (index === 1) {
-        s1PinnedAct = null;
-        s1AppliedAct = -1;
-        s1StartTime = performance.now();
-        s1LastFrame = s1StartTime;
-      } else if (index === 2) {
-        s2PinnedBeat = null;
-        s2AppliedBeat = -1;
-        s2CamX = 0;
-        s2StartTime = performance.now();
-        s2LastFrame = s2StartTime;
-      }
-
       refreshActiveCanvas();
     };
 
@@ -1777,35 +1678,56 @@ const gwDescs = zh
 
     gwBtns.forEach((btn, mIdx) => {
       btn.addEventListener('click', () => {
+        gwPinned = true;
         applyGwMode(mIdx);
       });
     });
 
-    leftTriggers.forEach((btn, idx) => {
-      btn.addEventListener('click', () => setScene(idx));
-      btn.addEventListener('pointerenter', () => setScene(idx));
+    root.addEventListener('pointerenter', () => {
+      gwHovered = true;
+    });
+    root.addEventListener('pointerleave', () => {
+      gwHovered = false;
+      gwPinned = false;
+      gwLastSwitch = performance.now();
     });
 
-    topTabs.forEach((tab, idx) => {
-      tab.addEventListener('click', () => setScene(idx));
+    const ro = new ResizeObserver(() => {
+      if (visible) refreshActiveCanvas();
     });
-
-    const ro = new ResizeObserver(() => refreshActiveCanvas());
     ro.observe(root);
     gwPanels.forEach((p) => ro.observe(p));
 
     const io = new IntersectionObserver(
       (entries) => {
+        const wasVisible = visible;
         visible = Boolean(entries[0]?.isIntersecting);
-        if (!visible) cancelAnimationFrame(raf);
-        else refreshActiveCanvas();
+        if (!visible) {
+          cancelAnimationFrame(raf);
+        } else if (!wasVisible) {
+          const now = performance.now();
+          gwLastSwitch = now;
+          if (currentScene === 1) {
+            s1StartTime = now;
+            s1LastFrame = now;
+          } else if (currentScene === 2) {
+            s2StartTime = now;
+            s2LastFrame = now;
+          }
+          refreshActiveCanvas();
+        }
       },
-      { threshold: 0.05 }
+      { threshold: 0.08 }
     );
     io.observe(root);
 
-    applyGwMode(0);
-    setScene(0);
+    if (currentScene === 0) {
+      applyGwMode(0, true);
+    } else if (currentScene === 1) {
+      updateScene1Demo(performance.now());
+    } else if (currentScene === 2) {
+      drawScene2Parity(performance.now());
+    }
   });
 </script>
 
@@ -1814,13 +1736,34 @@ const gwDescs = zh
     width: 100%;
     max-width: 100%;
     min-width: 0;
+    margin-inline: auto;
     border-radius: 18px;
     border: 1px solid #d2e7df;
     background: #ffffff;
     box-shadow:
-      0 26px 68px rgb(4 61 49 / 9%),
+      0 22px 56px rgb(4 61 49 / 8%),
       0 2px 6px rgb(4 61 49 / 4%);
     overflow: hidden;
+  }
+
+  .wb-shell.wb-mode-gateway,
+  .wb-shell.wb-mode-app {
+    max-width: 920px;
+  }
+
+  .wb-shell.wb-mode-mcp {
+    max-width: 1080px;
+  }
+
+  .wb-sep {
+    color: #9cb5ac;
+    font-weight: 500;
+  }
+
+  .wb-scene-title {
+    color: #3f5d54;
+    font-size: 12px;
+    font-weight: 660;
   }
 
   .wb-topbar {

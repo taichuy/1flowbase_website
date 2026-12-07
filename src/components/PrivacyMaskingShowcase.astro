@@ -1,0 +1,1343 @@
+---
+import type { Locale } from '../config';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+
+const tabs = zh
+  ? [
+      { id: 'logs', label: '脱敏日志' },
+      { id: 'rules', label: '脱敏规则' },
+      { id: 'subjects', label: '脱敏主体' },
+    ]
+  : [
+      { id: 'logs', label: 'Masking Logs' },
+      { id: 'rules', label: 'Masking Rules' },
+      { id: 'subjects', label: 'Subjects' },
+    ];
+
+const tickerSamples = zh
+  ? [
+      {
+        stage: 'OpenAI Key 拦截',
+        raw: 'sk-proj-9a8f2c1b4e7d...',
+        tok: '{{API_KEY_1}}',
+        restored: 'SSE 返回实时还原为 sk-proj-9a8f...',
+      },
+      {
+        stage: '数据库连接串密码',
+        raw: 'postgres://admin:S3cr3tPwd@db:5432',
+        tok: 'postgres://admin:{{PASSWORD_1}}@db:5432',
+        restored: '审计零明文 · 客户端收包自动还原',
+      },
+      {
+        stage: 'PEM / SSH 私钥块',
+        raw: '-----BEGIN OPENSSH PRIVATE KEY-----',
+        tok: '{{PRIVATE_KEY_1}}',
+        restored: '阻止完整私钥出网 · 返回自动恢复',
+      },
+    ]
+  : [
+      {
+        stage: 'API Key Intercept',
+        raw: 'sk-proj-9a8f2c1b4e7d...',
+        tok: '{{API_KEY_1}}',
+        restored: 'Restored live in SSE stream',
+      },
+      {
+        stage: 'Connection Password',
+        raw: 'postgres://admin:S3cr3tPwd@db:5432',
+        tok: 'postgres://admin:{{PASSWORD_1}}@db:5432',
+        restored: 'Zero plaintext stored · client intact',
+      },
+      {
+        stage: 'PEM / SSH Private Key',
+        raw: '-----BEGIN OPENSSH PRIVATE KEY-----',
+        tok: '{{PRIVATE_KEY_1}}',
+        restored: 'Key stays in local VPC boundary',
+      },
+    ];
+
+const builtInRules = zh
+  ? [
+      {
+        name: 'PEM / SSH 私钥块',
+        desc: '匹配完整 PEM、OpenSSH、PGP 私钥文本块。',
+        token: '{{PRIVATE_KEY_..}}',
+        source: '内置 · 密钥与凭据',
+        priority: 10,
+        enabled: true,
+      },
+      {
+        name: '主流云与 AI 厂商 API Key',
+        desc: '匹配 OpenAI/Anthropic(sk-) 、火山方舟(ark-) 、GitHub/GitLab、Google(AIza)...',
+        token: '{{API_KEY_..}}',
+        source: '内置 · 密钥与凭据',
+        priority: 20,
+        enabled: true,
+      },
+      {
+        name: 'JWT 与通道令牌',
+        desc: '匹配三段式 JWT 令牌 (eyJ...) 与 Cloudflare 通道 Token。',
+        token: '{{TOKEN_..}}',
+        source: '内置 · 密钥与凭据',
+        priority: 30,
+        enabled: true,
+      },
+      {
+        name: '连接串与 URL 密码',
+        desc: '仅替换数据库连接串或 URL 中 user:password@host 的密码段，保留协议与主机。',
+        token: '{{PASSWORD_..}}',
+        source: '内置 · 密钥与凭据',
+        priority: 40,
+        enabled: true,
+      },
+    ]
+  : [
+      {
+        name: 'PEM / SSH Private Key Block',
+        desc: 'Matches full PEM, OpenSSH, and PGP private key blocks.',
+        token: '{{PRIVATE_KEY_..}}',
+        source: 'Built-in · Secrets',
+        priority: 10,
+        enabled: true,
+      },
+      {
+        name: 'Cloud & AI Provider API Keys',
+        desc: 'Matches OpenAI/Anthropic (sk-), GitHub/GitLab, Google (AIza), and cloud tokens.',
+        token: '{{API_KEY_..}}',
+        source: 'Built-in · Secrets',
+        priority: 20,
+        enabled: true,
+      },
+      {
+        name: 'JWT & Tunnel Tokens',
+        desc: 'Matches three-part JWTs (eyJ...) and Cloudflare tunnel credentials.',
+        token: '{{TOKEN_..}}',
+        source: 'Built-in · Secrets',
+        priority: 30,
+        enabled: true,
+      },
+      {
+        name: 'Connection String & URL Passwords',
+        desc: 'Replaces only the password segment in user:password@host URIs while preserving protocol & host.',
+        token: '{{PASSWORD_..}}',
+        source: 'Built-in · Secrets',
+        priority: 40,
+        enabled: true,
+      },
+    ];
+
+const logRows = zh
+  ? [
+      {
+        time: '17:21:08',
+        cat: 'secrets',
+        src: 'codex (Agent-Flow)',
+        target: 'OpenAI · gpt-5.4',
+        policy: '双向还原',
+        hits: ['{{API_KEY_1}} ×1', '{{TOKEN_2}} ×1'],
+        count: 2,
+      },
+      {
+        time: '17:19:42',
+        cat: 'db',
+        src: 'Claude Code',
+        target: 'Anthropic · claude-opus-4-6',
+        policy: '双向还原',
+        hits: ['{{PASSWORD_1}} ×1', '{{PRIVATE_KEY_1}} ×1'],
+        count: 2,
+      },
+      {
+        time: '17:14:15',
+        cat: 'custom',
+        src: '标书合规审校 (Agent-Flow)',
+        target: 'DeepSeek · deepseek-v3',
+        policy: '脱敏入库',
+        hits: ['{{TERM_CUSTOM_1}} ×3'],
+        count: 3,
+      },
+    ]
+  : [
+      {
+        time: '17:21:08',
+        cat: 'secrets',
+        src: 'codex (Agent-Flow)',
+        target: 'OpenAI · gpt-5.4',
+        policy: 'Bidirectional',
+        hits: ['{{API_KEY_1}} ×1', '{{TOKEN_2}} ×1'],
+        count: 2,
+      },
+      {
+        time: '17:19:42',
+        cat: 'db',
+        src: 'Claude Code',
+        target: 'Anthropic · claude-opus-4-6',
+        policy: 'Bidirectional',
+        hits: ['{{PASSWORD_1}} ×1', '{{PRIVATE_KEY_1}} ×1'],
+        count: 2,
+      },
+      {
+        time: '17:14:15',
+        cat: 'custom',
+        src: 'Contract Audit (Agent-Flow)',
+        target: 'DeepSeek · deepseek-v3',
+        policy: 'Masked Audit',
+        hits: ['{{TERM_CUSTOM_1}} ×3'],
+        count: 3,
+      },
+    ];
+---
+
+<div class="pmx-shell" data-ui-mock="true" data-pm-showcase data-pm-samples={JSON.stringify(tickerSamples)}>
+  <!-- Authentic 1flowbase Privacy Plugin Header -->
+  <div class="pmx-topbar">
+    <div class="pmx-head-left">
+      <div class="pmx-brand-badge">
+        <span class="pmx-shield-dot" aria-hidden="true">🛡</span>
+        <div>
+          <strong>{zh ? '隐私脱敏插件' : 'Privacy Masking Plugin'}</strong>
+          <p>{zh ? '模型请求发往上游前自动替换为确定性占位符，默认开启双向还原。' : 'Replaces secrets with deterministic placeholders before outbound LLM calls; stream restore ON by default.'}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pmx-head-actions">
+      <span class="pmx-ws-label">{zh ? '工作区总开关' : 'Workspace Guard'}</span>
+      <span class="pmx-toggle-pill is-on">
+        <span>{zh ? '已启用' : 'Enabled'}</span>
+        <i></i>
+      </span>
+      <span class="pmx-rule-count">{zh ? '12 条规则已加载' : '12 Rules Active'}</span>
+    </div>
+  </div>
+
+  <!-- Magpie-Inspired Live Flow Diagram + Metrics Card -->
+  <div class="pmx-flow-card">
+    <div class="pmx-flow-top">
+      <div>
+        <strong>{zh ? '没让上游模型厂商看到的' : 'Blocked Before Reaching Upstream Providers'}</strong>
+        <span>{zh ? '请求在 1flowbase 进程内脱敏，SSE 流式响应到达前自动还原回客户端' : 'Masking runs in-process before outbound delivery and restores tokens mid-SSE stream'}</span>
+      </div>
+      <div class="pmx-range-chips" aria-hidden="true">
+        <span class="is-on">{zh ? '7 天' : '7D'}</span>
+        <span>{zh ? '30 天' : '30D'}</span>
+      </div>
+    </div>
+
+    <div class="pmx-flow-body">
+      <!-- Left Counter & 7-Day Mini Chart -->
+      <div class="pmx-metrics-col">
+        <div class="pmx-big-num">5,812</div>
+        <div class="pmx-big-sub">{zh ? '处已脱敏' : 'values masked'}</div>
+        <div class="pmx-small-meta">
+          <b>336</b> {zh ? '不同的值' : 'unique'} · <b>1.2K</b> {zh ? '请求' : 'requests'}
+        </div>
+        <div class="pmx-bars" aria-hidden="true">
+          <i style="height: 36%"></i>
+          <i style="height: 44%"></i>
+          <i style="height: 52%"></i>
+          <i style="height: 68%"></i>
+          <i style="height: 42%"></i>
+          <i style="height: 54%"></i>
+          <i class="is-today" style="height: 82%"></i>
+        </div>
+        <div class="pmx-bar-dates">
+          <span>{zh ? '7 天前' : '7d ago'}</span>
+          <b>{zh ? '今天' : 'Today'}</b>
+        </div>
+      </div>
+
+      <!-- Center: Sources -> Animated Rust Shield Filter -> Sanitized Upstream Models -->
+      <div class="pmx-stream-stage">
+        <div class="pmx-src-col">
+          <div class="pmx-endpoint">
+            <span class="ep-ico tone-claude">✳</span>
+            <div><strong>Claude Code</strong><small>3.1K</small></div>
+          </div>
+          <div class="pmx-endpoint">
+            <span class="ep-ico tone-codex">◎</span>
+            <div><strong>Codex</strong><small>2.7K</small></div>
+          </div>
+          <div class="pmx-endpoint">
+            <span class="ep-ico tone-flow">⚡</span>
+            <div><strong>Agent-Flow</strong><small>1.4K</small></div>
+          </div>
+        </div>
+
+        <div class="pmx-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 380 150" class="pmx-flow-svg" fill="none">
+            <!-- Crosshair reticle around center filter -->
+            <line x1="190" y1="6" x2="190" y2="144" stroke="#d1e7df" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="16" y1="75" x2="364" y2="75" stroke="#e4f1ec" stroke-width="1" />
+
+            <!-- Left Incoming Streams (Raw with Secrets) -->
+            <path id="pm-in-1" d="M 8 28 C 72 28, 118 58, 174 72" stroke="#cbd5e1" stroke-width="1.6" />
+            <path id="pm-in-2" d="M 8 75 C 72 75, 118 75, 174 75" stroke="#94a3b8" stroke-width="1.8" />
+            <path id="pm-in-3" d="M 8 122 C 72 122, 118 92, 174 78" stroke="#cbd5e1" stroke-width="1.6" />
+
+            <!-- Right Outgoing Streams (Sanitized Placeholders) -->
+            <path id="pm-out-1" d="M 206 72 C 262 58, 308 28, 372 28" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.8" />
+            <path id="pm-out-2" d="M 206 75 C 262 75, 308 75, 372 75" stroke="#059669" stroke-opacity="0.58" stroke-width="2" />
+            <path id="pm-out-3" d="M 206 78 C 262 92, 308 122, 372 122" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.8" />
+
+            <!-- Secret particles heading INTO filter (amber/dark dots) -->
+            <circle r="3.6" fill="#d97706" class="pmx-particle">
+              <animateMotion dur="2.3s" repeatCount="indefinite" begin="0s">
+                <mpath href="#pm-in-1" />
+              </animateMotion>
+            </circle>
+            <circle r="4" fill="#dc2626" class="pmx-particle">
+              <animateMotion dur="1.9s" repeatCount="indefinite" begin="0.6s">
+                <mpath href="#pm-in-2" />
+              </animateMotion>
+            </circle>
+            <circle r="3.6" fill="#d97706" class="pmx-particle">
+              <animateMotion dur="2.5s" repeatCount="indefinite" begin="1.1s">
+                <mpath href="#pm-in-3" />
+              </animateMotion>
+            </circle>
+
+            <!-- Masked placeholder squares heading OUT of filter (emerald badges) -->
+            <rect x="-3.5" y="-3.5" width="7" height="7" rx="2" fill="#059669" class="pmx-particle">
+              <animateMotion dur="2.3s" repeatCount="indefinite" begin="1.15s">
+                <mpath href="#pm-out-1" />
+              </animateMotion>
+            </rect>
+            <rect x="-4" y="-4" width="8" height="8" rx="2" fill="#10b981" class="pmx-particle">
+              <animateMotion dur="1.9s" repeatCount="indefinite" begin="1.55s">
+                <mpath href="#pm-out-2" />
+              </animateMotion>
+            </rect>
+            <rect x="-3.5" y="-3.5" width="7" height="7" rx="2" fill="#059669" class="pmx-particle">
+              <animateMotion dur="2.5s" repeatCount="indefinite" begin="0.3s">
+                <mpath href="#pm-out-3" />
+              </animateMotion>
+            </rect>
+
+            <!-- Center Pulsing 1flowbase Rust Shield Core -->
+            <circle cx="190" cy="75" r="24" fill="#10b981" fill-opacity="0.12" class="pmx-pulse-ring" />
+            <circle cx="190" cy="75" r="18" fill="#ffffff" stroke="#10b981" stroke-width="2" />
+            <path d="M190 64.5l7.5 3.2v4.6c0 4.8-3.2 8.9-7.5 10.2-4.3-1.3-7.5-5.4-7.5-10.2v-4.6l7.5-3.2Z" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M187.2 74.2l2 2 3.8-4" stroke="#059669" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="pmx-kernel-caption">
+            {zh ? '1flowbase 在网关进程内实时脱敏 · 流式还原' : '1flowbase masks outbound in-process & restores SSE'}
+          </span>
+        </div>
+
+        <div class="pmx-dst-col">
+          <div class="pmx-endpoint">
+            <span class="ep-ico tone-openai">◈</span>
+            <div><strong>OpenAI</strong><small>2.6K</small></div>
+          </div>
+          <div class="pmx-endpoint">
+            <span class="ep-ico tone-anthropic">A</span>
+            <div><strong>Anthropic</strong><small>1.8K</small></div>
+          </div>
+          <div class="pmx-endpoint">
+            <span class="ep-ico tone-ds">D</span>
+            <div><strong>DeepSeek</strong><small>1.4K</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Animated Secret -> Placeholder -> SSE Restore Ticker -->
+    <div class="pmx-live-ticker">
+      <span class="pmx-tick-badge" data-pm-tick-stage>{tickerSamples[0].stage}</span>
+      <code class="pmx-tick-raw" data-pm-tick-raw>{tickerSamples[0].raw}</code>
+      <span class="pmx-tick-arrow" aria-hidden="true">→</span>
+      <code class="pmx-tick-tok" data-pm-tick-tok>{tickerSamples[0].tok}</code>
+      <span class="pmx-tick-arrow" aria-hidden="true">→</span>
+      <span class="pmx-tick-ok" data-pm-tick-restored>✓ {tickerSamples[0].restored}</span>
+    </div>
+  </div>
+
+  <!-- Authentic 1flowbase 3-Tab Sub-Console: 脱敏日志 / 脱敏规则 / 脱敏主体 -->
+  <div class="pmx-console-box">
+    <div class="pmx-console-tabs" role="tablist" aria-label={zh ? '隐私脱敏控制台标签' : 'Privacy masking views'}>
+      {tabs.map((tab, idx) => (
+        <button
+          type="button"
+          role="tab"
+          class:list={['pmx-tab-btn', idx === 0 && 'is-active']}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-pm-tab={tab.id}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+
+    <!-- TAB 0: 脱敏日志 -->
+    <div class="pmx-tab-panel" data-pm-panel="logs">
+      <div class="pmx-filter-row">
+        <div class="pmx-chip-group">
+          <button type="button" class="pmx-chip is-active" data-pm-log-filter="all">{zh ? '全部' : 'All'} <b>5.8K</b></button>
+          <button type="button" class="pmx-chip" data-pm-log-filter="secrets">{zh ? '密钥与凭据' : 'API Keys'} <b>3.9K</b></button>
+          <button type="button" class="pmx-chip" data-pm-log-filter="db">{zh ? '连接串与私钥' : 'DB & Keys'} <b>1.2K</b></button>
+          <button type="button" class="pmx-chip" data-pm-log-filter="custom">{zh ? '自定义词库' : 'Custom'} <b>710</b></button>
+        </div>
+        <span class="pmx-zero-note">
+          {zh ? '仅留存脱敏元数据与上下文摘要，不存储原始明文。' : 'Stores metadata and digests only — zero plaintext saved.'}
+        </span>
+      </div>
+
+      <div class="pmx-log-table">
+        {logRows.map((row) => (
+          <div class="pmx-log-row" data-pm-log-cat={row.cat}>
+            <span class="pmx-log-time">{row.time}</span>
+            <div class="pmx-log-route">
+              <strong>{row.src}</strong>
+              <span aria-hidden="true">→</span>
+              <span>{row.target}</span>
+            </div>
+            <span class="pmx-policy-tag">{row.policy}</span>
+            <div class="pmx-hit-list">
+              {row.hits.map((h) => (
+                <code>{h}</code>
+              ))}
+            </div>
+            <span class="pmx-hit-count">{row.count}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- TAB 1: 脱敏规则 -->
+    <div class="pmx-tab-panel" data-pm-panel="rules" hidden>
+      <div class="pmx-rules-toolbar">
+        <span>{zh ? '共 12 条规则，已启用 11 条' : '12 rules total, 11 enabled'}</span>
+        <div class="pmx-toolbar-btns" aria-hidden="true">
+          <span>{zh ? '白名单' : 'Allowlist'}</span>
+          <span>{zh ? '在线试一试' : 'Test Regex'}</span>
+          <b class="is-green">{zh ? '新增自定义正则' : '+ Custom Rule'}</b>
+        </div>
+      </div>
+
+      <div class="pmx-rules-table">
+        <div class="pmx-rules-hd">
+          <span>{zh ? '规则' : 'Rule'}</span>
+          <span>{zh ? '占位符类型' : 'Placeholder'}</span>
+          <span>{zh ? '来源与分类' : 'Category'}</span>
+          <span>{zh ? '优先级' : 'Priority'}</span>
+          <span>{zh ? '启用' : 'State'}</span>
+        </div>
+        {builtInRules.map((rule) => (
+          <div class="pmx-rules-row">
+            <div>
+              <strong>{rule.name}</strong>
+              <small>{rule.desc}</small>
+            </div>
+            <div><code class="pmx-ph">{rule.token}</code></div>
+            <div class="pmx-cat-cell">{rule.source}</div>
+            <div class="pmx-prio-cell">{rule.priority}</div>
+            <div><span class="pmx-switch is-on" aria-hidden="true"><i></i></span></div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- TAB 2: 脱敏主体 -->
+    <div class="pmx-tab-panel" data-pm-panel="subjects" hidden>
+      <div class="pmx-subjects-grid">
+        <div class="pmx-subject-list">
+          <div class="pmx-subject-item is-selected">
+            <div>
+              <span class="pmx-subj-kind">Agent-Flow</span>
+              <strong>codex</strong>
+              <code>01a08ebe-dcba-7ec1-a448-f466d9aa23f8</code>
+            </div>
+            <span class="pmx-switch is-on" aria-hidden="true"><i></i></span>
+          </div>
+          <div class="pmx-subject-item">
+            <div>
+              <span class="pmx-subj-kind">Agent-Flow</span>
+              <strong>{zh ? '标书合规审校' : 'contract-audit'}</strong>
+              <code>01b42c90-7712-43ef-9201-e819a7cc1402</code>
+            </div>
+            <span class="pmx-switch is-on" aria-hidden="true"><i></i></span>
+          </div>
+        </div>
+
+        <div class="pmx-subject-drawer">
+          <div class="pmx-drawer-hd">
+            <strong>{zh ? '新建 / 编辑脱敏主体' : 'Configure Masking Subject'}</strong>
+            <span class="pmx-save-btn">{zh ? '保存并同步' : 'Save & Sync'}</span>
+          </div>
+          <div class="pmx-drawer-field">
+            <span class="pmx-input-box">codex · 01a08ebe-dcba-7ec1-a448-f466d9aa23f8</span>
+          </div>
+          <div class="pmx-drawer-block">
+            <div class="pmx-drawer-row">
+              <strong>{zh ? '双向还原' : 'Bidirectional Restore'}</strong>
+              <span class="pmx-switch is-on" aria-hidden="true"><i></i></span>
+            </div>
+            <small>{zh ? '开启：输出自动还原并正常入库；关闭：保留占位符脱敏入库' : 'ON: restores placeholders in stream; OFF: persists masked tokens to logs'}</small>
+          </div>
+          <div class="pmx-drawer-block">
+            <strong>{zh ? '规则适用范围' : 'Rule Scope'}</strong>
+            <div class="pmx-radio-row">
+              <span class="pmx-radio is-checked"><i></i>{zh ? '应用全部已启用规则' : 'Apply all enabled rules'}</span>
+              <span class="pmx-radio"><i></i>{zh ? '仅应用指定规则' : 'Apply selected rules only'}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pmx-shell {
+    border: 1px solid #d5e5de;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 20px 52px rgb(6 40 31 / 7%);
+    overflow: hidden;
+  }
+
+  .pmx-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 22px;
+    border-bottom: 1px solid #e6f0ec;
+    background: #fbfefd;
+  }
+
+  .pmx-brand-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pmx-shield-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .pmx-brand-badge strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0b261e;
+  }
+
+  .pmx-brand-badge p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: #556f67;
+  }
+
+  .pmx-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .pmx-ws-label {
+    color: #556f67;
+    font-weight: 600;
+  }
+
+  .pmx-toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 6px 3px 10px;
+    border-radius: 999px;
+    background: #059669;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+
+  .pmx-toggle-pill i {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: block;
+  }
+
+  .pmx-rule-count {
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid #d5e5de;
+    background: #ffffff;
+    color: #2e5248;
+    font-weight: 700;
+  }
+
+  .pmx-flow-card {
+    margin: 18px 20px 0;
+    border: 1px solid #dcebe4;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #fcfefd 0%, #f6fbf8 100%);
+    padding: 16px 18px;
+  }
+
+  .pmx-flow-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .pmx-flow-top strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0b261e;
+  }
+
+  .pmx-flow-top > div > span {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: #5a746c;
+  }
+
+  .pmx-range-chips {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid #d9e7e1;
+    background: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .pmx-range-chips span {
+    padding: 3px 9px;
+    border-radius: 6px;
+    color: #6b847c;
+  }
+
+  .pmx-range-chips span.is-on {
+    background: #ecfdf5;
+    color: #047857;
+  }
+
+  .pmx-flow-body {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+  }
+
+  .pmx-metrics-col {
+    padding-right: 16px;
+    border-right: 1px solid #e2efe9;
+  }
+
+  .pmx-big-num {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: #09211a;
+  }
+
+  .pmx-big-sub {
+    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #46655c;
+  }
+
+  .pmx-small-meta {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: #668179;
+  }
+
+  .pmx-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 40px;
+    margin-top: 12px;
+  }
+
+  .pmx-bars i {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    background: #d7e5df;
+    display: block;
+  }
+
+  .pmx-bars i.is-today {
+    background: #10b981;
+  }
+
+  .pmx-bar-dates {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    font-size: 10.5px;
+    color: #779088;
+  }
+
+  .pmx-bar-dates b {
+    color: #059669;
+  }
+
+  .pmx-stream-stage {
+    display: grid;
+    grid-template-columns: 146px minmax(0, 1fr) 128px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .pmx-src-col,
+  .pmx-dst-col {
+    display: grid;
+    gap: 14px;
+  }
+
+  .pmx-endpoint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 10px;
+    border: 1px solid #dfece6;
+    background: #ffffff;
+  }
+
+  .ep-ico {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .tone-claude { background: #d97757; }
+  .tone-codex { background: #3b82f6; }
+  .tone-flow { background: #059669; }
+  .tone-openai { background: #111827; }
+  .tone-anthropic { background: #9a5b3c; }
+  .tone-ds { background: #2563eb; }
+
+  .pmx-endpoint strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0b261e;
+    line-height: 1.2;
+  }
+
+  .pmx-endpoint small {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #6b847c;
+  }
+
+  .pmx-svg-wrap {
+    text-align: center;
+  }
+
+  .pmx-flow-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .pmx-pulse-ring {
+    transform-origin: 190px 75px;
+    animation: pmxPulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pmxPulse {
+    0%, 100% { transform: scale(0.92); opacity: 0.55; }
+    50% { transform: scale(1.16); opacity: 0.95; }
+  }
+
+  .pmx-kernel-caption {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #537067;
+  }
+
+  .pmx-live-ticker {
+    margin-top: 14px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    border: 1px solid #d5e6df;
+    background: #ffffff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .pmx-tick-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eff7f3;
+    color: #047857;
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  .pmx-tick-raw {
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #fef3c7;
+    color: #92400e;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .pmx-tick-tok {
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #ecfdf5;
+    color: #047857;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+
+  .pmx-tick-arrow {
+    color: #779088;
+    font-weight: 700;
+  }
+
+  .pmx-tick-ok {
+    color: #047857;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  .pmx-console-box {
+    padding: 16px 20px 20px;
+  }
+
+  .pmx-console-tabs {
+    display: flex;
+    gap: 18px;
+    border-bottom: 1px solid #e5efea;
+    margin-bottom: 14px;
+  }
+
+  .pmx-tab-btn {
+    padding: 8px 2px 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: #5b756d;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 140ms ease, border-color 140ms ease;
+  }
+
+  .pmx-tab-btn:hover {
+    color: #0b261e;
+  }
+
+  .pmx-tab-btn.is-active {
+    color: #047857;
+    border-bottom-color: #10b981;
+  }
+
+  .pmx-tab-panel[hidden] {
+    display: none;
+  }
+
+  .pmx-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .pmx-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pmx-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #dae8e2;
+    background: #ffffff;
+    color: #4f6b62;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pmx-chip.is-active {
+    border-color: #10b981;
+    background: #ecfdf5;
+    color: #047857;
+  }
+
+  .pmx-chip b {
+    font-weight: 700;
+    opacity: 0.78;
+    margin-left: 2px;
+  }
+
+  .pmx-zero-note {
+    font-size: 12px;
+    color: #6b847c;
+  }
+
+  .pmx-log-table {
+    border: 1px solid #e3efe9;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .pmx-log-row {
+    display: grid;
+    grid-template-columns: 74px minmax(190px, 1.3fr) 92px minmax(180px, 1.2fr) 36px;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-top: 1px solid #edf5f1;
+    font-size: 12.5px;
+    background: #ffffff;
+  }
+
+  .pmx-log-row:first-child {
+    border-top: 0;
+  }
+
+  .pmx-log-row[hidden] {
+    display: none;
+  }
+
+  .pmx-log-time {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: #779088;
+  }
+
+  .pmx-log-route {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #46655c;
+  }
+
+  .pmx-log-route strong {
+    color: #0b261e;
+  }
+
+  .pmx-policy-tag {
+    display: inline-flex;
+    justify-content: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eff7f3;
+    color: #047857;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pmx-hit-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pmx-hit-list code {
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid #d7e8e0;
+    background: #f7fcf9;
+    color: #065f46;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .pmx-hit-count {
+    text-align: right;
+    font-weight: 800;
+    color: #0b261e;
+  }
+
+  .pmx-rules-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #5b756d;
+  }
+
+  .pmx-toolbar-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pmx-toolbar-btns span,
+  .pmx-toolbar-btns b {
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid #d7e6df;
+    background: #ffffff;
+    color: #2f4d44;
+    font-weight: 600;
+  }
+
+  .pmx-toolbar-btns b.is-green {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+  }
+
+  .pmx-rules-table {
+    border: 1px solid #e3efe9;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .pmx-rules-hd,
+  .pmx-rules-row {
+    display: grid;
+    grid-template-columns: minmax(210px, 1.8fr) 150px 128px 64px 56px;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+  }
+
+  .pmx-rules-hd {
+    background: #f7fbf9;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #658078;
+  }
+
+  .pmx-rules-row {
+    border-top: 1px solid #edf5f1;
+    font-size: 12.5px;
+  }
+
+  .pmx-rules-row strong {
+    display: block;
+    color: #0b261e;
+  }
+
+  .pmx-rules-row small {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: #658078;
+  }
+
+  .pmx-ph {
+    padding: 3px 7px;
+    border-radius: 5px;
+    border: 1px solid #dce8e2;
+    background: #f8fbfa;
+    color: #1f3d35;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .pmx-cat-cell,
+  .pmx-prio-cell {
+    font-size: 12px;
+    color: #46655c;
+  }
+
+  .pmx-switch {
+    width: 30px;
+    height: 17px;
+    border-radius: 999px;
+    background: #10b981;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 2px;
+  }
+
+  .pmx-switch i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: block;
+  }
+
+  .pmx-subjects-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    gap: 14px;
+  }
+
+  .pmx-subject-list {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+
+  .pmx-subject-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid #e1ede8;
+    background: #ffffff;
+  }
+
+  .pmx-subject-item.is-selected {
+    border-color: #10b981;
+    background: #f4fbf7;
+  }
+
+  .pmx-subj-kind {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #059669;
+  }
+
+  .pmx-subject-item strong {
+    display: block;
+    font-size: 13px;
+    color: #0b261e;
+  }
+
+  .pmx-subject-item code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #6b847c;
+  }
+
+  .pmx-subject-drawer {
+    border: 1px solid #dceae4;
+    border-radius: 12px;
+    background: #fbfefd;
+    padding: 13px 15px;
+    display: grid;
+    gap: 11px;
+  }
+
+  .pmx-drawer-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #0b261e;
+  }
+
+  .pmx-save-btn {
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid #cfe3da;
+    background: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    color: #36594f;
+  }
+
+  .pmx-input-box {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #10b981;
+    background: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #0b261e;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pmx-drawer-block strong {
+    display: block;
+    font-size: 12px;
+    color: #0b261e;
+  }
+
+  .pmx-drawer-block small {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    color: #647e76;
+    line-height: 1.45;
+  }
+
+  .pmx-drawer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pmx-radio-row {
+    display: grid;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: #3a5b51;
+  }
+
+  .pmx-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pmx-radio i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid #b9cdc5;
+    display: inline-block;
+  }
+
+  .pmx-radio.is-checked i {
+    border: 4px solid #10b981;
+  }
+
+  @media (max-width: 960px) {
+    .pmx-flow-body {
+      grid-template-columns: 1fr;
+    }
+
+    .pmx-metrics-col {
+      padding-right: 0;
+      padding-bottom: 14px;
+      border-right: 0;
+      border-bottom: 1px solid #e2efe9;
+    }
+
+    .pmx-stream-stage {
+      grid-template-columns: 1fr;
+    }
+
+    .pmx-src-col,
+    .pmx-dst-col {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pmx-log-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .pmx-rules-hd {
+      display: none;
+    }
+
+    .pmx-rules-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .pmx-subjects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pmx-pulse-ring,
+    .pmx-particle {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pm-showcase]').forEach((root) => {
+    const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pm-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-pm-panel]'));
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.pmTab;
+        tabBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((panel) => {
+          panel.hidden = panel.dataset.pmPanel !== target;
+        });
+      });
+    });
+
+    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pm-log-filter]'));
+    const logRows = Array.from(root.querySelectorAll<HTMLElement>('[data-pm-log-cat]'));
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.pmLogFilter ?? 'all';
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        logRows.forEach((row) => {
+          row.hidden = cat !== 'all' && row.dataset.pmLogCat !== cat;
+        });
+      });
+    });
+
+    const rawSamples = root.dataset.pmSamples;
+    if (!rawSamples) return;
+    let samples: Array<{ stage: string; raw: string; tok: string; restored: string }> = [];
+    try {
+      samples = JSON.parse(rawSamples);
+    } catch {
+      return;
+    }
+    if (samples.length <= 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const stageEl = root.querySelector<HTMLElement>('[data-pm-tick-stage]');
+    const rawEl = root.querySelector<HTMLElement>('[data-pm-tick-raw]');
+    const tokEl = root.querySelector<HTMLElement>('[data-pm-tick-tok]');
+    const restoredEl = root.querySelector<HTMLElement>('[data-pm-tick-restored]');
+    let index = 0;
+
+    setInterval(() => {
+      index = (index + 1) % samples.length;
+      const item = samples[index];
+      if (stageEl) stageEl.textContent = item.stage;
+      if (rawEl) rawEl.textContent = item.raw;
+      if (tokEl) tokEl.textContent = item.tok;
+      if (restoredEl) restoredEl.textContent = `✓ ${item.restored}`;
+    }, 3200);
+  });
+</script>

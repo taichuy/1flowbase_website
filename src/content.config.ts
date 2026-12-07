@@ -23,7 +23,7 @@ const blog = defineCollection({
 
 const homeShowcases = defineCollection({
   loader: glob({
-    base: './.cache/1flowbase-website-wiki/.website-generated/home',
+    base: './.cache/1flowbase-docs/.website-generated/home',
     pattern: '*.json',
   }),
   schema: z.object({
@@ -42,7 +42,7 @@ const homeShowcases = defineCollection({
 
 const wikiPages = defineCollection({
   loader: glob({
-    base: './.cache/1flowbase-website-wiki/.website-generated/wiki-pages',
+    base: './.cache/1flowbase-docs/.website-generated/wiki-pages',
     pattern: '**/*.md',
     generateId: ({ data }) => `${String(data.lang)}/${String(data.kind)}/${String(data.slug)}`,
   }),
@@ -51,6 +51,9 @@ const wikiPages = defineCollection({
     lang: z.enum(['en', 'zh']),
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     kind: z.enum(['guide', 'license']),
+    section: z.string().min(1),
+    sectionTitle: z.string().min(1),
+    sectionOrder: z.number().int().nonnegative(),
     category: z.string().min(1),
     categoryOrder: z.number().int().nonnegative(),
     order: z.number().int().nonnegative(),

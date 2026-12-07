@@ -6,6 +6,7 @@ import { SITE, localePath, type Locale } from '../config';
 import { blogTopics } from '../data/blog';
 import { formatPostDate, readingMinutes } from '../lib/blog';
 import Icon from '../components/RuntimeIcon.astro';
+import MermaidRenderer from '../components/MermaidRenderer.astro';
 import '../styles/blog.css';
 
 interface Props { post: CollectionEntry<'blog'>; lang: Locale; headings: MarkdownHeading[]; }
@@ -84,4 +85,5 @@ const structuredData = [{
       <div class="blog-bottom-links"><a href={base}>← {copy.back}</a><a href="/rss.xml">{copy.feed}<Icon name="arrowUpRight" /></a></div>
     </div>
   </article>
+  <MermaidRenderer />
 </BaseLayout>

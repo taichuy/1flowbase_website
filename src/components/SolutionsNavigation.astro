@@ -3,61 +3,28 @@ import { type Locale, localePath } from '../config';
 
 const { lang } = Astro.props as { lang: Locale };
 
-const groups =
+const links: Array<[label: string, href: string]> =
   lang === 'zh'
     ? [
-        {
-          title: '业务落地与通讯方案',
-          links: [
-            ['微信直连与事件命令行自动化', '微信已点亮 + 飞书/TG/Discord/钉钉规划 + 命令行输出', '/templates/wechat-ai-assistant-event-cli/'],
-            ['企业 AI 落地场景总览', '从统一网关入口到受控业务应用的五大路径', '/use-cases/'],
-            ['FDE 企业内网现场交付方案', '深入隔离内网快速交付可复用的生产 AI 系统', '/forward-deployed-engineering/'],
-          ],
-        },
-        {
-          title: '中文生态选型对比',
-          links: [
-            ['对比 New API / Sub2API / Magpie', '同样填表简单分发，多出全量日志、脱敏与工作流接口', '/alternatives/new-api-sub2api-magpie/'],
-            ['对比 NocoBase（Windows 免 Docker）', 'Rust 单包原生跨平台低代码 + 内置 AI 网关与记忆库', '/alternatives/nocobase/'],
-            ['对比 Dify / claude-mem & Mem0', '超越聊天框与散落文件，关系型数据库生长业务系统', '/alternatives/'],
-          ],
-        },
+        ['开箱应用模板库', '/templates/'],
+        ['典型生产场景', '/use-cases/'],
+        ['企业私有内网交付', '/forward-deployed-engineering/'],
+        ['开源生态选型对比', '/alternatives/'],
       ]
     : [
-        {
-          title: 'Production Solutions',
-          links: [
-            ['IM Assistant & Event CLI', 'WeChat live + Feishu/TG/Discord/DingTalk roadmap + CLI output', '/templates/wechat-ai-assistant-event-cli/'],
-            ['Enterprise AI Use Cases', 'Five production paths from shared ingress to governed apps', '/use-cases/'],
-            ['FDE Field Delivery', 'Ship reusable AI systems inside private client VPCs in days', '/forward-deployed-engineering/'],
-          ],
-        },
-        {
-          title: 'Architecture Comparisons',
-          links: [
-            ['1flowbase vs. LiteLLM', 'Zero-PyPI single-binary Rust security, PII masking & MCP', '/alternatives/litellm-security-alternative/'],
-            ['1flowbase vs. Bifrost & Portkey', 'Beyond stateless proxying to Postgres memory & live apps', '/alternatives/bifrost-portkey/'],
-            ['vs. claude-mem, Mem0, NocoBase & Retool', 'Browse all honest late-2026 comparisons', '/alternatives/'],
-          ],
-        },
+        ['Turnkey Templates', '/templates/'],
+        ['Production Use Cases', '/use-cases/'],
+        ['Private VPC Delivery (FDE)', '/forward-deployed-engineering/'],
+        ['Ecosystem Comparisons', '/alternatives/'],
       ];
 ---
 
-<div class="docs-navigation">
-  {groups.map((group) => (
-    <div class="docs-navigation-group">
-      <p class="docs-navigation-heading">{group.title}</p>
-      {group.links.map(([title, description, href]) => (
-        <a class="docs-navigation-link" href={localePath(lang, href)}>
-          <span>
-            {title}
-            <svg aria-hidden="true" viewBox="0 0 16 16" class="navigation-arrow">
-              <path d="M4 12 12 4M4 4h8v8" />
-            </svg>
-          </span>
-          <small>{description}</small>
-        </a>
-      ))}
-    </div>
+<ul class="compact-popover-list">
+  {links.map(([label, href]) => (
+    <li>
+      <a class="compact-popover-link" href={localePath(lang, href)}>
+        <span>{label}</span>
+      </a>
+    </li>
   ))}
-</div>
+</ul>

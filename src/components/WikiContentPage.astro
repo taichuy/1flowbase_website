@@ -1,8 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
-import { SITE, type Locale, localePath } from '../config';
+import { type Locale, localePath } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import MermaidRenderer from './MermaidRenderer.astro';
 
 interface Heading {
   depth: number;
@@ -23,14 +24,7 @@ function extractSummary(markdown: string | undefined, fallback: string): string 
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter(
-      (line) =>
-        line.length > 24 &&
-        !line.startsWith('#') &&
-        !line.startsWith('|') &&
-        !line.startsWith('>') &&
-        !/^\[(English version|中文版)\]/i.test(line)
-    )
+    .filter((line) => line.length > 24 && !line.startsWith('#') && !line.startsWith('|') && !line.startsWith('>'))
     .join(' ')
     .replace(/[*_`~]/g, '')
     .replace(/\s+/g, ' ')
@@ -39,98 +33,90 @@ function extractSummary(markdown: string | undefined, fallback: string): string 
   return cleaned.length > 155 ? `${cleaned.slice(0, 152).trim()}...` : cleaned;
 }
 
-function estimateReadingMinutes(markdown: string | undefined): number {
-  if (!markdown) return 1;
-  const plain = markdown
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[#>*_`~|-]/g, ' ');
-  const cjkChars = (plain.match(/[\u4e00-\u9fff]/g) ?? []).length;
-  const latinWords = (plain.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9]+/g) ?? []).length;
-  const minutes = cjkChars / 350 + latinWords / 220;
-  return Math.max(1, Math.round(minutes));
-}
-
 const { entry, headings } = Astro.props;
 const lang = entry.data.lang as Locale;
 const isGuide = entry.data.kind === 'guide';
-const isWebsiteWiki = entry.data.sourceUrl.includes('/1flowbase_website/wiki');
 const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
 
-const guides = isGuide
-  ? (await getCollection('wikiPages', ({ data }) => data.kind === 'guide' && data.lang === lang))
-      .sort((a, b) => a.data.categoryOrder - b.data.categoryOrder || a.data.order - b.data.order)
+const docHref = (slug: string) => (slug === 'intro' ? localePath(lang, '/docs/') : localePath(lang, `/docs/${slug}/`));
+
+const allGuides = isGuide
+  ? (await getCollection('wikiPages', ({ data }) => data.kind === 'guide' && data.lang === lang)).sort(
+      (a, b) =>
+        a.data.sectionOrder - b.data.sectionOrder ||
+        a.data.categoryOrder - b.data.categoryOrder ||
+        a.data.order - b.data.order
+    )
   : [];
-const categories = Array.from(Map.groupBy(guides, (guide) => guide.data.category));
-const currentGuideIndex = isGuide ? guides.findIndex((guide) => guide.data.slug === entry.data.slug) : -1;
-const prevGuide = currentGuideIndex > 0 ? guides[currentGuideIndex - 1] : null;
-const nextGuide = currentGuideIndex >= 0 && currentGuideIndex < guides.length - 1 ? guides[currentGuideIndex + 1] : null;
+
+const sectionTabs = isGuide
+  ? Array.from(Map.groupBy(allGuides, (guide) => guide.data.section)).map(([id, items]) => ({
+      id,
+      title: items[0].data.sectionTitle,
+      href: docHref(items[0].data.slug),
+      active: id === entry.data.section,
+    }))
+  : [];
+
+const sectionGuides = isGuide ? allGuides.filter((guide) => guide.data.section === entry.data.section) : [];
+const categories = Array.from(Map.groupBy(sectionGuides, (guide) => guide.data.category));
+const currentGuideIndex = isGuide ? sectionGuides.findIndex((guide) => guide.data.slug === entry.data.slug) : -1;
+const prevGuide = currentGuideIndex > 0 ? sectionGuides[currentGuideIndex - 1] : null;
+const nextGuide = currentGuideIndex >= 0 && currentGuideIndex < sectionGuides.length - 1 ? sectionGuides[currentGuideIndex + 1] : null;
 
 const alternatePath = entry.data.alternatePath ?? (lang === 'zh' ? '/docs/' : '/zh/docs/');
-const homeAnchor = SITE.homeAnchor[lang];
-const readMinutes = estimateReadingMinutes(entry.body);
 const tocHeadings = headings.filter((heading) => heading.depth === 2 || (isGuide && heading.depth === 3));
 const hasToc = tocHeadings.length >= 2;
 
-const copy = lang === 'zh'
-  ? {
-      home: '首页',
-      docs: '开发文档',
-      licenseShort: '开源协议',
-      licenseBadge: '开源与社区许可协议',
-      source: '查看 Wiki 原文',
-      syncedFrom: isWebsiteWiki ? '同步自官网 Wiki' : '同步自项目 Wiki',
-      readTime: `约 ${readMinutes} 分钟阅读`,
-      contents: '本页目录',
-      all: '全部文档',
-      browseDocs: '展开文档目录',
-      collapse: '收起文档目录',
-      expand: '展开文档目录',
-      prev: '上一篇',
-      next: '下一篇',
-      backHome: '返回首页',
-    }
-  : {
-      home: 'Home',
-      docs: 'Docs',
-      licenseShort: 'License',
-      licenseBadge: 'Open-Source & Community License',
-      source: 'View on Wiki',
-      syncedFrom: isWebsiteWiki ? 'Synced from Website Wiki' : 'Synced from Project Wiki',
-      readTime: `${readMinutes} min read`,
-      contents: 'On this page',
-      all: 'Documentation',
-      browseDocs: 'Browse documentation',
-      collapse: 'Collapse sidebar',
-      expand: 'Expand sidebar',
-      prev: 'Previous',
-      next: 'Next',
-      backHome: 'Back to Home',
-    };
-
-const categoryAnchors: Record<string, string> = {
-  'Use cases': 'use-cases',
-  '使用场景': 'use-cases',
-  'Evaluation checklists': 'evaluation-checklists',
-  '场景评估清单': 'evaluation-checklists',
-  'Engineering': 'engineering',
-  '工程手册': 'engineering',
-};
+const copy =
+  lang === 'zh'
+    ? {
+        home: '首页',
+        docs: '文档',
+        licenseShort: '开源协议',
+        licenseBadge: '开源与社区许可协议',
+        editSource: '在 GitHub 编辑',
+        copyMd: '复制 Markdown',
+        copiedMd: '已复制 Markdown',
+        contents: '本页内容',
+        all: '开发文档目录',
+        browseDocs: '文档目录',
+        collapse: '收起目录',
+        expand: '展开目录',
+        prev: '上一篇',
+        next: '下一篇',
+        backHome: '返回首页',
+      }
+    : {
+        home: 'Home',
+        docs: 'Docs',
+        licenseShort: 'License',
+        licenseBadge: 'Open-Source & Community License',
+        editSource: 'Edit on GitHub',
+        copyMd: 'Copy Markdown',
+        copiedMd: 'Copied Markdown',
+        contents: 'On this page',
+        all: 'Documentation',
+        browseDocs: 'Browse docs',
+        collapse: 'Collapse sidebar',
+        expand: 'Expand sidebar',
+        prev: 'Previous',
+        next: 'Next',
+        backHome: 'Back to Home',
+      };
 
 const title = entry.data.title || (isGuide ? copy.docs : copy.licenseBadge);
 const badgeLabel = isGuide ? entry.data.category : copy.licenseBadge;
-const categoryAnchor = categoryAnchors[entry.data.category];
 const summary = extractSummary(
   entry.body,
-  lang === 'zh'
-    ? `${entry.data.title} — 1flowbase 开源 AI 应用底座官方文档。`
-    : `${entry.data.title} — Official documentation for 1flowbase.`
+  lang === 'zh' ? `${title} — 1flowbase 开发文档。` : `${title} — 1flowbase Documentation.`
 );
 const pageUrl = new URL(Astro.url.pathname, site);
 const homeUrl = new URL(localePath(lang), site);
 const docsUrl = new URL(localePath(lang, '/docs/'), site);
+const rawMarkdownPayload = `# ${title}\n\n${entry.body ?? ''}`;
 
+// Canonical authority stays strictly on 1flowbase.taichuy.com (no isBasedOn pointing outside!)
 const structuredData = [
   {
     '@context': 'https://schema.org',
@@ -143,17 +129,21 @@ const structuredData = [
     author: { '@type': 'Organization', name: '1flowbase', url: site },
     publisher: { '@type': 'Organization', name: '1flowbase', url: site },
     mainEntityOfPage: pageUrl,
-    isBasedOn: entry.data.sourceUrl,
   },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: isGuide
-      ? [
-          { '@type': 'ListItem', position: 1, name: copy.home, item: homeUrl },
-          { '@type': 'ListItem', position: 2, name: copy.docs, item: docsUrl },
-          { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
-        ]
+      ? entry.data.slug === 'intro'
+        ? [
+            { '@type': 'ListItem', position: 1, name: copy.home, item: homeUrl },
+            { '@type': 'ListItem', position: 2, name: copy.docs, item: docsUrl },
+          ]
+        : [
+            { '@type': 'ListItem', position: 1, name: copy.home, item: homeUrl },
+            { '@type': 'ListItem', position: 2, name: copy.docs, item: docsUrl },
+            { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
+          ]
       : [
           { '@type': 'ListItem', position: 1, name: copy.home, item: homeUrl },
           { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
@@ -172,10 +162,30 @@ const structuredData = [
   structuredData={structuredData}
 >
   <div class="wiki-surface">
+    {isGuide && sectionTabs.length > 0 && (
+      <div class="border-b border-[#e5f0eb] bg-white/90">
+        <div class="site-container flex items-center gap-1 overflow-x-auto py-2.5">
+          {sectionTabs.map((tab) => (
+            <a
+              href={tab.href}
+              aria-current={tab.active ? 'true' : undefined}
+              class:list={[
+                'shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-bold transition',
+                tab.active
+                  ? 'bg-[#e8f7f0] text-[#047857]'
+                  : 'text-[#526d65] hover:bg-[#f4faf7] hover:text-ink',
+              ]}
+            >
+              {tab.title}
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
     <div
       class:list={[
         isGuide
-          ? 'docs-reader-shell py-8 sm:py-10 lg:py-12'
+          ? 'docs-reader-shell py-7 sm:py-9 lg:py-10'
           : hasToc
             ? 'wiki-standalone-shell wiki-standalone-with-toc py-9 sm:py-12 lg:py-14'
             : 'wiki-standalone-shell wiki-standalone-single py-9 sm:py-12 lg:py-14',
@@ -184,57 +194,32 @@ const structuredData = [
     >
       {isGuide && (
         <aside class="docs-sidebar hidden lg:block">
-          <div class="sticky top-24">
-            <div class="mb-3 flex min-h-9 items-center justify-between gap-2 border-b border-[#e5f0eb] pb-3">
-              <p class="text-xs font-extrabold uppercase tracking-[0.08em] text-muted" data-sidebar-label>{copy.all}</p>
-              <button
-                class="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-white text-muted transition hover:border-emerald/40 hover:text-emerald"
-                type="button"
-                aria-label={copy.collapse}
-                aria-expanded="true"
-                title={copy.collapse}
-                data-collapse-label={copy.collapse}
-                data-expand-label={copy.expand}
-                data-docs-sidebar-toggle
-              >
-                <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 fill-none stroke-current stroke-[1.75]" data-sidebar-toggle-icon>
-                  <path d="M10 3 5 8l5 5" />
-                </svg>
-              </button>
-            </div>
-            <nav class="grid gap-1.5 text-[13px]" aria-label={copy.all} data-sidebar-content>
-              {categories.map(([category, entries]) => {
-                const containsCurrent = entries.some((guide) => guide.data.slug === entry.data.slug);
-                return (
-                  <details class="group" open={containsCurrent}>
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-2.5 py-2 font-bold text-ink transition hover:bg-[#f1faf6]">
-                      <span>{category}</span>
-                      <svg aria-hidden="true" viewBox="0 0 12 12" class="size-3 shrink-0 fill-none stroke-current stroke-[1.6] text-muted transition group-open:rotate-180">
-                        <path d="m2.5 4.5 3.5 3 3.5-3" />
-                      </svg>
-                    </summary>
-                    <div class="ml-2.5 mt-1 grid gap-0.5 border-l border-[#e3eee9] pl-2.5 pb-2">
-                      {entries.map((guide) => {
-                        const active = guide.data.slug === entry.data.slug;
-                        return (
-                          <a
-                            class:list={[
-                              'rounded-lg px-2.5 py-1.5 leading-5 transition',
-                              active
-                                ? 'bg-[#ecfdf5] font-semibold text-[#047857]'
-                                : 'text-muted hover:bg-[#f5fbf8] hover:text-ink',
-                            ]}
-                            aria-current={active ? 'page' : undefined}
-                            href={localePath(lang, `/docs/${guide.data.slug}/`)}
-                          >
-                            {guide.data.title}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </details>
-                );
-              })}
+          <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2">
+            <nav class="grid gap-5 text-[13.5px]" aria-label={copy.all} data-sidebar-content>
+              {categories.map(([category, entries]) => (
+                <div class="docs-cat-group">
+                  <p class="mb-1.5 px-2.5 text-xs font-extrabold tracking-[0.02em] text-ink">{category}</p>
+                  <div class="grid gap-0.5">
+                    {entries.map((guide) => {
+                      const active = guide.data.slug === entry.data.slug;
+                      return (
+                        <a
+                          class:list={[
+                            'rounded-lg px-2.5 py-1.5 leading-5 transition',
+                            active
+                              ? 'bg-[#e8f7f0] font-semibold text-[#047857]'
+                              : 'text-[#4c675f] hover:bg-[#f4faf7] hover:text-ink',
+                          ]}
+                          aria-current={active ? 'page' : undefined}
+                          href={docHref(guide.data.slug)}
+                        >
+                          {guide.data.title}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </nav>
           </div>
         </aside>
@@ -252,7 +237,7 @@ const structuredData = [
               </span>
               <span class="font-mono text-[11px] font-semibold text-emerald">{entry.data.category}</span>
             </summary>
-            <nav class="grid gap-3 border-t border-line px-4 py-3 text-xs" aria-label={copy.all}>
+            <nav class="grid gap-4 border-t border-line px-4 py-3.5 text-xs" aria-label={copy.all}>
               {categories.map(([category, entries]) => (
                 <div>
                   <p class="mb-1.5 font-extrabold text-ink">{category}</p>
@@ -265,7 +250,7 @@ const structuredData = [
                             'rounded-md px-2 py-1.5 leading-5',
                             active ? 'bg-[#ecfdf5] font-semibold text-[#047857]' : 'text-muted hover:text-emerald',
                           ]}
-                          href={localePath(lang, `/docs/${guide.data.slug}/`)}
+                          href={docHref(guide.data.slug)}
                         >
                           {guide.data.title}
                         </a>
@@ -279,56 +264,33 @@ const structuredData = [
         )}
 
         <header class="wiki-article-header">
-          <nav aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'} class="wiki-breadcrumb">
-            <a href={localePath(lang)} title={homeAnchor}>{copy.home}</a>
-            <svg aria-hidden="true" viewBox="0 0 12 12" class="wiki-breadcrumb-sep"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
-            {isGuide ? (
-              <>
-                <a href={localePath(lang, '/docs/')}>{copy.docs}</a>
-                <svg aria-hidden="true" viewBox="0 0 12 12" class="wiki-breadcrumb-sep"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
-                {categoryAnchor ? (
-                  <a href={localePath(lang, `/docs/#${categoryAnchor}`)}>{entry.data.category}</a>
-                ) : (
-                  <span class="text-ink/75">{entry.data.category}</span>
-                )}
-              </>
-            ) : (
-              <span class="text-ink/75">{copy.licenseShort}</span>
-            )}
-          </nav>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-semibold text-muted">{badgeLabel}</span>
 
-          <h1 class="wiki-article-title">{title}</h1>
-
-          <div class="wiki-meta-bar">
-            <div class="wiki-meta-items">
-              <span class="wiki-category-pill">
-                <span class="wiki-category-dot" aria-hidden="true"></span>
-                {badgeLabel}
-              </span>
-              <span class="wiki-meta-item">
-                <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 fill-none stroke-current stroke-[1.6]">
-                  <circle cx="8" cy="8" r="6" />
-                  <path d="M8 4.75V8l2.25 1.5" />
-                </svg>
-                {copy.readTime}
-              </span>
-              <span class="wiki-meta-sep" aria-hidden="true">·</span>
-              <span class="wiki-meta-item">{copy.syncedFrom}</span>
+            <div class="flex items-center gap-2">
+              {isGuide && (
+                <button
+                  type="button"
+                  class="wiki-source-btn cursor-pointer"
+                  data-copy-markdown={rawMarkdownPayload}
+                  data-copy-label={copy.copyMd}
+                  data-copied-label={copy.copiedMd}
+                >
+                  <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 fill-none stroke-current stroke-[1.5]">
+                    <rect x="5" y="5" width="8.5" height="8.5" rx="1.5" />
+                    <path d="M3 10.5H2.5A1.5 1.5 0 0 1 1 9V2.5A1.5 1.5 0 0 1 2.5 1H9a1.5 1.5 0 0 1 1.5 1.5V3" />
+                  </svg>
+                  <span data-copy-md-text>{copy.copyMd}</span>
+                </button>
+              )}
+              <a class="wiki-source-btn" href={entry.data.sourceUrl} target="_blank" rel="noreferrer">
+                <span>{copy.editSource}</span>
+                <span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
             </div>
-
-            <a
-              class="wiki-source-btn"
-              href={entry.data.sourceUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5 fill-current">
-                <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.63 0c2.15-1.46 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.27-5.15 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" />
-              </svg>
-              <span>{copy.source}</span>
-              <span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
-            </a>
           </div>
+
+          <h1 class="wiki-article-title mt-2.5">{title}</h1>
         </header>
 
         <div class="prose-site wiki-prose">
@@ -340,75 +302,36 @@ const structuredData = [
             {prevGuide ? (
               <a
                 class="group flex flex-col items-start rounded-xl border border-line bg-[#fafdfc] px-4 py-3.5 transition hover:border-emerald/40 hover:bg-[#f2fbf7]"
-                href={localePath(lang, `/docs/${prevGuide.data.slug}/`)}
+                href={docHref(prevGuide.data.slug)}
               >
                 <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">← {copy.prev}</span>
                 <span class="mt-1 text-sm font-bold text-ink transition group-hover:text-[#047857]">{prevGuide.data.title}</span>
               </a>
-            ) : <div />}
+            ) : (
+              <div />
+            )}
             {nextGuide ? (
               <a
                 class="group flex flex-col items-end rounded-xl border border-line bg-[#fafdfc] px-4 py-3.5 text-right transition hover:border-emerald/40 hover:bg-[#f2fbf7]"
-                href={localePath(lang, `/docs/${nextGuide.data.slug}/`)}
+                href={docHref(nextGuide.data.slug)}
               >
                 <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">{copy.next} →</span>
                 <span class="mt-1 text-sm font-bold text-ink transition group-hover:text-[#047857]">{nextGuide.data.title}</span>
               </a>
-            ) : <div />}
+            ) : (
+              <div />
+            )}
           </nav>
         )}
 
-        {isGuide ? (
-          <aside class="mt-10 rounded-2xl border border-emerald/25 bg-gradient-to-br from-[#f1fbf6] via-white to-[#f0f7fe] p-6 sm:p-7">
-            <p class="font-mono text-[11px] font-black uppercase tracking-[0.12em] text-emerald">
-              {lang === 'zh' ? '开源自托管 · Rust + PostgreSQL' : 'Open Source · Rust + PostgreSQL'}
-            </p>
-            <h2 class="mt-2 text-lg font-extrabold tracking-[-0.02em] text-ink sm:text-xl">
-              {lang === 'zh' ? '觉得这篇教程有用？来 GitHub 给 1flowbase 点个 Star' : 'Found this guide helpful? Star 1flowbase on GitHub'}
-            </h2>
-            <p class="mt-2 max-w-2xl text-sm leading-7 text-muted">
-              {lang === 'zh'
-                ? '1flowbase 采用 Apache-2.0 协议开源免费。前往仓库查看完整源码、提交 Issue 反馈，或一行命令在本地部署体验。'
-                : '1flowbase is 100% open-source under Apache-2.0. Star the repository to track new releases, open an issue, or spin up a self-hosted instance in minutes.'}
-            </p>
-            <div class="mt-5 flex flex-wrap items-center gap-3">
-              <a
-                class="inline-flex items-center gap-2 rounded-xl bg-[#08231c] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#064e3b]"
-                href={SITE.repository}
-                target="_blank"
-                rel="noreferrer"
-                data-umami-event="github_star_click"
-                data-umami-event-location="docs_cta"
-                data-umami-event-slug={entry.data.slug}
-              >
-                <span>★ {lang === 'zh' ? '前往 GitHub 点 Star' : 'Star on GitHub'}</span>
-                <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs text-emerald-200" data-github-stars hidden>
-                  <span data-github-stars-value></span>
-                </span>
-              </a>
-              <a
-                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-bold text-ink transition hover:border-emerald/40 hover:text-emerald"
-                href={`${localePath(lang)}#get-started`}
-                data-umami-event="jump_docker_deploy"
-                data-umami-event-location="docs_cta"
-              >
-                <span>{lang === 'zh' ? '一行 Docker 快速部署 →' : '1-Line Docker deploy →'}</span>
-              </a>
-            </div>
-          </aside>
-        ) : (
+        {!isGuide && (
           <footer class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#e5f0eb] pt-6 text-xs font-semibold text-muted">
             <a class="inline-flex items-center gap-1.5 transition hover:text-emerald" href={localePath(lang)}>
               <span aria-hidden="true">←</span>
               <span>{copy.backHome}</span>
             </a>
-            <a
-              class="inline-flex items-center gap-1.5 transition hover:text-emerald"
-              href={entry.data.sourceUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span>{copy.source}</span>
+            <a class="inline-flex items-center gap-1.5 transition hover:text-emerald" href={entry.data.sourceUrl} target="_blank" rel="noreferrer">
+              <span>{copy.editSource}</span>
               <span aria-hidden="true">↗</span>
             </a>
           </footer>
@@ -417,8 +340,8 @@ const structuredData = [
 
       {hasToc && (
         <aside class:list={['wiki-toc-aside hidden', isGuide ? 'xl:block' : 'lg:block']}>
-          <nav class="sticky top-24 text-xs" aria-label={copy.contents} data-wiki-toc>
-            <p class="mb-3 font-extrabold uppercase tracking-[0.08em] text-ink">{copy.contents}</p>
+          <nav class="sticky top-20 text-xs" aria-label={copy.contents} data-wiki-toc>
+            <p class="mb-3 font-extrabold tracking-[0.04em] text-ink">{copy.contents}</p>
             <div class="grid border-l border-[#e3eee9]">
               {tocHeadings.map((heading) => (
                 <a
@@ -438,38 +361,25 @@ const structuredData = [
       )}
     </div>
   </div>
+  <MermaidRenderer />
 </BaseLayout>
 
 <script>
-  // Collapsible desktop docs sidebar (when present)
-  const storageKey = '1flowbase:docs-sidebar-collapsed';
-  document.querySelectorAll<HTMLElement>('[data-docs-layout]').forEach((layout) => {
-    const toggle = layout.querySelector<HTMLButtonElement>('[data-docs-sidebar-toggle]');
-    if (!toggle) return;
-
-    const render = (collapsed: boolean) => {
-      layout.toggleAttribute('data-sidebar-collapsed', collapsed);
-      toggle.setAttribute('aria-expanded', String(!collapsed));
-      const label = collapsed ? toggle.dataset.expandLabel : toggle.dataset.collapseLabel;
-      if (label) {
-        toggle.setAttribute('aria-label', label);
-        toggle.setAttribute('title', label);
-      }
-    };
-
-    try {
-      render(localStorage.getItem(storageKey) === 'true');
-    } catch {
-      render(false);
-    }
-
-    toggle.addEventListener('click', () => {
-      const collapsed = !layout.hasAttribute('data-sidebar-collapsed');
-      render(collapsed);
+  // Copy Markdown button (NocoBase-style 1-click copy for feeding into AI coding agents)
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-markdown]').forEach((btn) => {
+    let timer: ReturnType<typeof setTimeout>;
+    btn.addEventListener('click', async () => {
+      const md = btn.dataset.copyMarkdown ?? '';
+      const labelNode = btn.querySelector<HTMLElement>('[data-copy-md-text]');
       try {
-        localStorage.setItem(storageKey, String(collapsed));
+        await navigator.clipboard.writeText(md);
+        if (labelNode) labelNode.textContent = btn.dataset.copiedLabel ?? 'Copied';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (labelNode) labelNode.textContent = btn.dataset.copyLabel ?? 'Copy Markdown';
+        }, 2400);
       } catch {
-        // The control remains functional when storage is unavailable.
+        // Clipboard unavailable
       }
     });
   });

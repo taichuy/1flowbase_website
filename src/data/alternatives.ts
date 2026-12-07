@@ -67,9 +67,9 @@ export const zhAlternatives: AlternativeComparison[] = [
     subtitle:
       '聚合分发只是 AI 时代的起点。如果你既想要填表即用的路由体验，又想把聊天记录沉淀成资产、加上隐私脱敏并长出专属业务系统，这份对比能帮你 3 分钟做决定。',
     whenCompetitorWins: [
-      '你的核心需求是搭建面向外部卖卡、兑换码与商业充值结算的中转站 → **New API** 商业化运营面板极其成熟。',
+      '你的核心需求是搭建面向外部卖卡、兑换码与商业充值结算的中转站 → **New API** 商业化运营面板非常成熟。',
       '你主要希望把多个海外官方 Plus / Pro 网页订阅拼车转成 API 分摊费用 → **Sub2API** 专注订阅池化与并发调度。',
-      '你只需要一个极简的本机单人代理来切换本地编辑器模型，完全不需要存数据库或多人协作 → **Magpie** 足够轻快。',
+      '你只是自己一个人在电脑上用，想要一个自带智能路由与协议转换的本地桌面客户端，不需要服务端多人权限与共享数据库 → **Magpie** 非常轻快顺手。',
     ],
     whenOneFlowWins: [
       '你想保留**全部经过网关的聊天记录与工具调用轨迹**，沉淀进自己的 PostgreSQL 用于复盘、提炼知识库与成本归因。',
@@ -79,12 +79,12 @@ export const zhAlternatives: AlternativeComparison[] = [
     ],
     matrixHeaders: ['对比维度', 'New API / Sub2API / Magpie', '1flowbase（Rust 单二进制底座）'],
     matrixRows: [
-      ['上手复杂度', 'New API/Magpie 填表或改本地路径即用，门槛低', '内置表单网关模板同样填表即用；工作流仅在进阶编排时按需开启'],
-      ['全量聊天记录存储', '偏状态转发与用量统计，通常不以完整三级对话资产为核心', '所有经过网关的完整对话、推理与工具回调自动三级落库 PostgreSQL'],
-      ['工作流发布为 Agent 接口', '不支持将多模型/工具工作流直接发布成虚拟模型', '原生支持：发布工作流即是一个标准 OpenAI / Claude 兼容模型接口'],
-      ['流式可逆隐私脱敏', '无内置进程级可逆流式脱敏内核', '内置 Rust 脱敏内核（/settings/privacy-masking），出网打码、SSE 还原、零明文审计'],
-      ['多端 Agent 日志采集', '仅覆盖经过代理的流量', '额外提供 6 大原生采集器（Claude Code、Codex、Antigravity、WorkBuddy、DSH、OpenCode）'],
-      ['开源协议与扩展', 'New API 为 AGPL-3.0；均不含低代码动态表与业务前台', 'Apache-2.0 社区版内核 + 动态物理表 + React TSX 区块 + 模板一键还原'],
+      ['本地运行与智能路由', 'Magpie 支持个人桌面本地智能路由与协议转换；New API / Sub2API 为服务端中转计费面板', '同样支持 Windows/macOS/Linux 本地预编译单文件运行、Docker 一键部署、智能路由与三协议转换'],
+      ['多人权限与配额管控', 'Magpie 为单机客户端，无服务端多人接口级权限控制；New API 侧重外部商用令牌计费', '内置组织角色、精确到单个接口的 RBAC 开关与成员/空间实时额度账本，支持平滑升级团队共享'],
+      ['全量聊天记录存储', 'New API / Sub2API 偏状态转发与账单统计，默认不沉淀完整对话内容', '所有经过网关的完整对话、推理与工具回调自动三级落库 PostgreSQL'],
+      ['流式可逆隐私脱敏', '无内置进程级可逆流式脱敏机制', '网关进程内自动替换敏感词与工具参数，流式返回时实时还原，审计不留明文'],
+      ['多端 Agent 日志采集', '仅处理经过当前网关/客户端的实时请求', '额外提供 6 款本地采集器（Claude Code、Codex、Antigravity、WorkBuddy、DSH、OpenCode）'],
+      ['开源协议与业务扩展', 'New API 为 AGPL-3.0；三者均不含业务数据表与自定义前端页面运行时', 'Apache-2.0 开源 + 动态 PostgreSQL 物理表 + 原生 React TSX 页面 + 模板打包恢复'],
     ],
     solutionTitle: '1flowbase 替代或上下游协同方案',
     solutionSummary:
@@ -108,11 +108,11 @@ export const zhAlternatives: AlternativeComparison[] = [
     lang: 'zh',
     competitorName: 'NocoBase',
     competitorCategory: '数据模型驱动开源低代码平台',
-    badge: 'Rust 原生免 Docker 替代方案',
-    title: '1flowbase 对比 NocoBase：Rust 原生跨平台 AI 应用底座（Windows 免 Docker 轻跑）',
-    metaTitle: '1flowbase 对比 NocoBase：Windows 免 Docker 开源低代码 | 1flowbase',
+    badge: 'Rust 原生与免编译一键部署',
+    title: '1flowbase 对比 NocoBase：Rust 跨平台原生与 Docker 免编译一键部署的 AI 应用底座',
+    metaTitle: '1flowbase 对比 NocoBase：Rust 原生与一键部署开源低代码 | 1flowbase',
     description:
-      '同样借鉴数据模型与低代码区块理念，1flowbase 采用 Rust 单二进制原生跨平台编译（Windows/Mac/Linux 双击即跑，告别 Docker/WSL2 高内存占用），并原生内置 AI 网关、结构化记忆与隐私脱敏。',
+      '对比 1flowbase 与 NocoBase：预编译跨平台 Rust 原生包与 Docker 免编译一键部署，告别繁琐 Node 环境配置与高内存占用，并原生内置 AI 网关、结构化记忆与流式隐私脱敏。',
     subtitle:
       '我们高度认可 NocoBase 的数据模型与区块思想——而 1flowbase 针对 AI 时代与本地私有化痛点，用 Rust 重构了一套“业务 + 记忆 + AI 分发”原生一体的应用底座。',
     whenCompetitorWins: [
@@ -137,7 +137,7 @@ export const zhAlternatives: AlternativeComparison[] = [
     solutionSummary:
       '如果你在 Windows 办公机、边缘主机或客户内网部署低代码平台时被 Docker 内存和环境配置劝退，1flowbase 提供“下载单包 → 动态建表 → React TSX 热改 → 一键导出模板”的极简交付闭环。',
     solutionSteps: [
-      ['1. 原生安装包零 Docker 启动', '在首页或 GitHub Releases 下载对应 Windows / macOS / Linux 原生单二进制包，连接轻量 PostgreSQL 即可运行完整底座。'],
+      ['1. 原生单文件或 Docker 一键启动（免源码编译）', '本地可下载预编译的 Windows / macOS / Linux 原生单文件直接运行；服务端用一行官方 Docker 命令自动拉起完整服务与 PostgreSQL 18。'],
       ['2. 动态建表 + React TSX 实时修改不重启', '在主数据源创建普通表、树状表或文件关联表即刻开放 OpenAPI 3.1 CRUD；开启 UI 模式在线编写/调整 React TSX 区块，或直接连入 Claude Code / Codex 经 4 元工具渐进式 MCP 协同搭建。'],
       ['3. 一键导出模板包跨环境还原', '在 `/settings/backups` 将建好的表结构、工作流、区块与插件声明导出为 `.zip` 模板，复制到新环境即可一键还原复用。'],
     ],
@@ -145,7 +145,7 @@ export const zhAlternatives: AlternativeComparison[] = [
       ['查看全部可导出场景模板库 →', '/zh/templates/'],
       ['查看 FDE 企业内网现场交付方案 →', '/zh/forward-deployed-engineering/'],
     ],
-    starHook: '想要一套 Rust 原生、Windows 不用 Docker 也能轻快运行、且自带 AI 网关与记忆库的低代码底座？点 Star 支持！',
+    starHook: '想要一套兼具 Rust 跨平台原生运行与 Docker 免编译一键部署、且自带 AI 网关与记忆库的低代码底座？点 Star 支持！',
     faqs: [
       ['1flowbase 的低代码区块和 NocoBase 一样稳定吗？', '1flowbase 将数据模型（PostgreSQL 物理表）、后端热工作流与前端 React TSX 区块彻底解耦，修改界面和工作流都无需重启后端服务，配合接口级 RBAC 保障人机协同修改稳定可控。'],
       ['社区版可以给客户交付私有化低代码系统吗？', '可以。社区版基于 Apache-2.0 协议允许商用与私有化交付（除系统设置可配置项外请保留 1flowbase Logo 与官方链接）；多租户等高级商业套餐将在后续推出。'],
@@ -393,11 +393,11 @@ export const enAlternatives: AlternativeComparison[] = [
     lang: 'en',
     competitorName: 'NocoBase / Retool',
     competitorCategory: 'Low-Code Platforms & Vibe-Coded App Governance',
-    badge: 'Native Zero-Docker Rust Runtime',
-    title: '1flowbase vs. NocoBase & Retool: Native Zero-Docker Rust Runtime for Governed AI & Vibe-Coded Apps',
+    badge: 'Prebuilt Native Rust & 1-Click Docker',
+    title: '1flowbase vs. NocoBase & Retool: Prebuilt Rust Runtime & 1-Click Docker for Governed AI Apps',
     metaTitle: '1flowbase vs NocoBase & Retool: Rust AI App Runtime | 1flowbase',
     description:
-      'Compare 1flowbase with NocoBase and Retool: native Windows/macOS/Linux Rust execution without heavy Docker RAM overhead, built-in AI & privacy gateway, and governed React TSX apps.',
+      'Compare 1flowbase with NocoBase and Retool: precompiled Windows/macOS/Linux Rust binaries plus 1-click Docker deployment with zero Node build steps, built-in AI & privacy gateway, and governed React TSX apps.',
     subtitle:
       'Retool governs vibe-coded apps in a commercial cloud; NocoBase models CRUD systems on Node/Docker. 1flowbase gives you an Apache-2.0 native Rust foundation unifying business apps, agent memory, and AI routing.',
     whenCompetitorWins: [
@@ -429,7 +429,7 @@ export const enAlternatives: AlternativeComparison[] = [
       ['Browse All Turnkey Solution Templates →', '/templates/'],
       ['Explore Forward-Deployed Engineering (FDE) VPC Architecture →', '/forward-deployed-engineering/'],
     ],
-    starHook: 'Want a native zero-Docker Rust foundation to build and govern AI & vibe-coded business apps? Star 1flowbase on GitHub!',
+    starHook: 'Want a lightweight Rust foundation with prebuilt native binaries and 1-click Docker for AI & internal apps? Star 1flowbase on GitHub!',
     faqs: [
       ['Do edits to workflows or React TSX blocks require restarting the server?', 'No. Both hot-published workflows and React TSX custom pages compile and activate live without server restarts.'],
       ['Can we still deploy with Docker in production VPCs?', 'Yes. Native binaries are ideal for Windows/macOS/Linux local and edge setups, while our official 1-line Docker script bundles PostgreSQL 18 for production servers.'],

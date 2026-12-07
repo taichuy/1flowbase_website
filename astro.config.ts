@@ -102,6 +102,34 @@ function sitemapAlias(): AstroIntegration {
   };
 }
 
+function loadRedirectSitemapExclusions(): Set<string> {
+  const excluded = new Set<string>([
+    '/docs/console-route-registry/',
+    '/zh/docs/console-route-registry/',
+    '/docs/multi-agent-workspaces/',
+    '/zh/docs/multi-agent-workspaces/',
+    '/docs/schema-ui-layering/',
+    '/zh/docs/schema-ui-layering/',
+  ]);
+  try {
+    const redirectsPath = path.join(process.cwd(), '.cache', '1flowbase-docs', '.website-generated', 'redirects.json');
+    if (fs.existsSync(redirectsPath)) {
+      const parsed = JSON.parse(fs.readFileSync(redirectsPath, 'utf8')) as Record<string, string>;
+      for (const slug of Object.keys(parsed)) {
+        const clean = slug.replace(/^\/+|\/+$/g, '');
+        if (!clean) continue;
+        excluded.add(`/docs/${clean}/`);
+        excluded.add(`/zh/docs/${clean}/`);
+      }
+    }
+  } catch {
+    // Keep static fallback exclusions if redirects.json has not been generated yet.
+  }
+  return excluded;
+}
+
+const sitemapExcludedPaths = loadRedirectSitemapExclusions();
+
 export default defineConfig({
   site,
   output: 'static',
@@ -114,7 +142,15 @@ export default defineConfig({
       rehypePlugins: [rehypeMarkdownImageDimensions],
     }),
     sitemap({
-      filter: (page) => !page.endsWith('/404/'),
+      filter: (page) => {
+        if (page.endsWith('/404/')) return false;
+        try {
+          const pathname = new URL(page).pathname;
+          return !sitemapExcludedPaths.has(pathname);
+        } catch {
+          return true;
+        }
+      },
     }),
     sitemapAlias(),
   ],

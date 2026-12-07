@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
-import { type Locale, localePath } from '../config';
+import { SITE, type Locale, localePath } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MermaidRenderer from './MermaidRenderer.astro';
 
@@ -296,6 +296,52 @@ const structuredData = [
         <div class="prose-site wiki-prose">
           <slot />
         </div>
+
+        {isGuide && (
+          <aside class="mt-10 rounded-2xl border border-[#d5ebe2] bg-gradient-to-br from-[#f4fcf8] via-white to-[#eefaf4] p-5 sm:p-6" aria-label={lang === 'zh' ? '开源支持与快速体验' : 'Star and quick deploy'}>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#047857]">
+                  {lang === 'zh' ? 'Apache-2.0 开源 · 单二进制 Rust + PostgreSQL' : 'Apache-2.0 Open Source · Single-Binary Rust + PostgreSQL'}
+                </p>
+                <p class="mt-1 text-base font-extrabold text-ink">
+                  {lang === 'zh' ? '这篇文档帮到你了？点个 Star 收藏，或 30 秒本地跑起来' : 'Helpful guide? Star 1flowbase on GitHub or run locally in 30s'}
+                </p>
+                <p class="mt-1 text-xs leading-5 text-muted">
+                  {lang === 'zh'
+                    ? '提供 Windows / macOS / Linux 原生预编译安装包与 Docker 一键部署，内置多协议 AI 网关、流式隐私脱敏与渐进式 MCP。'
+                    : 'Prebuilt native binaries for Windows, macOS & Linux plus 1-line Docker deploy — AI Gateway, streaming PII masking & Progressive MCP in one runtime.'}
+                </p>
+              </div>
+              <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+                <a
+                  class="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#047857]"
+                  href={SITE.repository}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-umami-event="github_star_click"
+                  data-umami-event-location="docs_cta"
+                  data-umami-event-slug={entry.data.slug}
+                >
+                  <span>★ {lang === 'zh' ? 'GitHub 点 Star' : 'Star on GitHub'}</span>
+                  <span data-github-stars hidden>(<span data-github-stars-value></span>)</span>
+                </a>
+                <a
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-[#bfe2d3] bg-white px-3.5 py-2.5 text-xs font-bold text-[#047857] transition hover:border-[#047857] hover:bg-[#ecfdf5]"
+                  href={`${SITE.repository}/releases/latest`}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-umami-event="download_binary_click"
+                  data-umami-event-location="docs_cta"
+                  data-umami-event-slug={entry.data.slug}
+                >
+                  <span>{lang === 'zh' ? '下载原生包' : 'Native Binary'}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          </aside>
+        )}
 
         {isGuide && (prevGuide || nextGuide) && (
           <nav class="mt-12 grid gap-3 border-t border-[#e5f0eb] pt-8 sm:grid-cols-2" aria-label={lang === 'zh' ? '文档上下篇' : 'Pagination'}>

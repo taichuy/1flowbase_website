@@ -221,6 +221,18 @@ export const homeCopy: Record<'zh' | 'en', LocaleHomeCopy> = {
           ],
         },
         {
+          tool: 'Supabase',
+          category: '开源 PostgreSQL BaaS 后端平台',
+          positioning: '面向通用 Web/移动开发的开源 BaaS，基于 PostgreSQL 提供自动 REST/GraphQL API、Auth、Storage 与 Realtime 能力。',
+          sameLabel: '✓ 同样支持',
+          sameText: '原生 PostgreSQL 关系型数据建模、自动生成标准 OpenAPI CRUD 接口、内置鉴权与文件存储能力。',
+          plusLabel: '+ 1flowbase 优势',
+          plusPoints: [
+            '自托管告别 <strong>7~10 个 Docker 容器（4~8GB 空载内存）</strong>与单项目部署限制，<strong>单二进制 Rust + PostgreSQL</strong> 即可轻量运行',
+            '原生内置<strong>多协议 AI 网关、流式可逆隐私脱敏、6 端 Agent 记忆、渐进式 MCP 与原生 React TSX 前端</strong>，无需再拼凑 LiteLLM + Langfuse + 管理后台',
+          ],
+        },
+        {
           tool: 'Dify',
           category: 'LLM 工作流与 RAG 应用平台',
           positioning: '基于 Python + Docker 的可视化大模型工作流编排、文档向量检索（RAG）与对话型 AI 应用开发平台。',
@@ -449,6 +461,18 @@ export const homeCopy: Record<'zh' | 'en', LocaleHomeCopy> = {
           plusPoints: [
             '<strong>Prebuilt Rust binaries + 1-click Docker deploy</strong>—zero Node/Yarn build steps, no giant <code>node_modules</code> trees, and minimal RAM footprint',
             'Natively integrates an <strong>AI gateway, streaming PII masking, 6 coding agent collectors, and Progressive MCP</strong> in the same runtime',
+          ],
+        },
+        {
+          tool: 'Supabase',
+          category: 'Open-Source PostgreSQL BaaS',
+          positioning: 'General-purpose Postgres BaaS providing auto-generated REST/GraphQL APIs, GoTrue Auth, Storage, Edge Functions, and Realtime.',
+          sameLabel: '✓ Matched',
+          sameText: 'Real PostgreSQL relational tables, instant OpenAPI 3.1 CRUD endpoints, built-in authentication, and file storage.',
+          plusLabel: '+ 1flowbase Advantage',
+          plusPoints: [
+            'Replaces self-hosted <strong>7–10 Docker container stacks (4–8 GB idle RAM)</strong> and single-project Studio limits with one lightweight <strong>single-binary Rust + PostgreSQL</strong> runtime',
+            'Ships with a built-in <strong>multi-protocol AI gateway, streaming PII redaction, 6-agent memory, Progressive MCP &amp; live React TSX UI</strong>—no stitching LiteLLM, Langfuse, and a separate admin frontend',
           ],
         },
         {

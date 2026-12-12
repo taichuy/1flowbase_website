@@ -26,7 +26,7 @@ const copy = lang === 'zh'
   : {
       eyebrow: '1flowbase Engineering Blog',
       title: 'AI Gateway, MCP & Agent Ops Engineering Blog',
-      description: 'Deep dives on single-binary Rust AI gateways, cross-agent PostgreSQL tracing, Progressive MCP design, and native full-stack business apps.',
+      description: 'Follow real examples of model routing, PostgreSQL session history, MCP access and business applications.',
       all: 'All',
       read: 'Read article',
       empty: 'Articles are being prepared.',
@@ -62,14 +62,14 @@ const sortedPosts = [...posts].sort((a, b) => b.data.publishedAt.valueOf() - a.d
   <div class="site-container">
     {sortedPosts.length > 0 ? (
       <>
-        <div class="blog-filter-bar" role="tablist" aria-label={copy.filterLabel} data-blog-filters>
+        <div class="blog-filter-bar" role="group" aria-label={copy.filterLabel} data-blog-filters>
           <button type="button" class="blog-filter-pill is-active" data-topic-filter="all" aria-pressed="true">
             {copy.all} <span class="blog-filter-count">{sortedPosts.length}</span>
           </button>
           {topics.map((topic) => {
             const count = sortedPosts.filter((post) => post.data.topic === topic).length;
             return (
-              <button type="button" class="blog-filter-pill" data-topic-filter={topic} aria-pressed="false">
+              <button type="button" class="blog-filter-pill" id={topic} data-topic-filter={topic} aria-pressed="false">
                 {blogTopics[lang][topic].title} <span class="blog-filter-count">{count}</span>
               </button>
             );
@@ -105,18 +105,25 @@ const sortedPosts = [...posts].sort((a, b) => b.data.publishedAt.valueOf() - a.d
   const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-topic-filter]'));
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-post-topic]'));
 
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const selected = button.dataset.topicFilter ?? 'all';
-      filterButtons.forEach((btn) => {
-        const active = btn === button;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-      cards.forEach((card) => {
-        const match = selected === 'all' || card.dataset.postTopic === selected;
-        card.hidden = !match;
-      });
+  function showTopic() {
+    const hash = location.hash.slice(1);
+    const active = filterButtons.find(button => button.dataset.topicFilter === hash) ?? filterButtons[0];
+    const selected = active?.dataset.topicFilter ?? 'all';
+    filterButtons.forEach(button => {
+      button.classList.toggle('is-active', button === active);
+      button.setAttribute('aria-pressed', String(button === active));
     });
-  });
+    cards.forEach(card => {
+      card.hidden = selected !== 'all' && card.dataset.postTopic !== selected;
+    });
+  }
+  filterButtons.forEach(button => button.addEventListener('click', () => {
+    const topic = button.dataset.topicFilter;
+    const hash = topic === 'all' ? '' : `#${topic}`;
+    if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
+    showTopic();
+  }));
+  window.addEventListener('hashchange', showTopic);
+  window.addEventListener('popstate', showTopic);
+  showTopic();
 </script>

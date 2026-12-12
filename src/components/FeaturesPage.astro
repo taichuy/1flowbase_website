@@ -1,9 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import apiPublish from '../assets/product/api-publish.jpeg';
-import executionLogs from '../assets/product/execution-logs.jpeg';
-import tokenDashboard from '../assets/product/token-dashboard.jpeg';
-import workflowEditor from '../assets/product/workflow-editor.png';
+import DecisionExample from './DecisionExample.astro';
 import { SITE, localePath, type Locale } from '../config';
 import { featuresCopy, pageCopy } from '../data/copy';
 import '../styles/solution.css';
@@ -18,20 +14,18 @@ const intro = pageCopy[lang].features;
 const content = featuresCopy[lang];
 const homeAnchor = SITE.homeAnchor[lang];
 
-const gallery = [workflowEditor, apiPublish, executionLogs, tokenDashboard];
-
 const heroModules = zh
   ? [
-      ['01', '三协议 AI Gateway', 'OpenAI Chat / Responses 与 Anthropic 互转', 'Smart Route'],
-      ['02', '热工作流与虚拟模型', '多模型并行 Fusion 与 JS/SQL 节点零停机发布', 'Hot API'],
-      ['03', 'PostgreSQL 18 双擎存储', '三级完整会话轨迹库 + 动态物理表自动 CRUD', 'OpenAPI 3.1'],
-      ['04', '原生 TSX 与渐进式 MCP', 'React 19 自定义页面 + 4 元工具按需调用 (-98.6%)', '接口级 RBAC'],
+      ['01', '模型网关', 'Chat Completions、Responses 和 Messages', 'API'],
+      ['02', '本地会话采集', 'Claude Code、Codex 等六种客户端', 'PostgreSQL'],
+      ['03', '发布工作流', '将多模型编排发布成可调用的模型', 'Workflow'],
+      ['04', '业务应用与工具', '按权限让团队和助手查询业务表', 'MCP'],
     ]
   : [
-      ['01', '3-Protocol AI Gateway', 'OpenAI Chat / Responses & Anthropic translation', 'Smart Route'],
-      ['02', 'Hot Workflows & Virtual Models', 'Zero-restart REST endpoints, Fusion & JS/SQL nodes', 'Hot API'],
-      ['03', 'PostgreSQL 18 Dual Store', '3-tier trajectory traces + live OpenAPI 3.1 tables', 'OpenAPI 3.1'],
-      ['04', 'React TSX & Progressive MCP', 'Editable React 19 UI + 4 meta-tools (-98.6% schemas)', 'Endpoint RBAC'],
+      ['01', 'Model gateway', 'Chat Completions, Responses and Messages', 'API'],
+      ['02', 'Session collectors', 'Six clients including Claude Code and Codex', 'PostgreSQL'],
+      ['03', 'Workflow publishing', 'Expose a multi-model flow as a model endpoint', 'Workflow'],
+      ['04', 'Business apps and tools', 'Let teammates and assistants query records', 'MCP'],
     ];
 ---
 
@@ -55,7 +49,7 @@ const heroModules = zh
 
         <div class="sol-actions">
           <a class="sol-btn-primary" href={`${localePath(lang)}#get-started`}>
-            <span>{zh ? '一键私有化部署' : 'Deploy self-hosted'}</span>
+            <span>{zh ? '查看部署步骤' : 'Deploy self-hosted'}</span>
             <span aria-hidden="true">→</span>
           </a>
           <a class="sol-btn-secondary" href={localePath(lang, '/use-cases/')}>
@@ -68,14 +62,14 @@ const heroModules = zh
         <div class="sol-arch-topbar">
           <span class="sol-arch-brand">
             <img src="/favicon.svg" alt="" aria-hidden="true" width="18" height="18" />
-            <span>{zh ? '1flowbase · 单体运行时能力栈' : '1flowbase · Single-Binary Runtime'}</span>
+            <span>{zh ? '1flowbase · 自托管' : '1flowbase · Self-hosted'}</span>
           </span>
           <span class="sol-arch-badge">Rust + PostgreSQL 18</span>
         </div>
 
         <div class="sol-arch-body">
           {heroModules.map(([num, title, desc, tag], i) => (
-            <div class:list={['sol-layer-row', i === 3 && 'is-highlight']}>
+            <div class:list={['sol-layer-row', i === 1 && 'is-highlight']}>
               <span class="sol-layer-num">{num}</span>
               <div class="sol-layer-main">
                 <strong>{title}</strong>
@@ -87,7 +81,7 @@ const heroModules = zh
         </div>
 
         <div class="sol-arch-footer">
-          <span>Apache-2.0 ($0)</span>
+          <span>Apache-2.0</span>
           <b>Linux · macOS · Windows · Docker</b>
         </div>
       </div>
@@ -98,7 +92,7 @@ const heroModules = zh
     <div class="site-container">
       <div class="sol-intro">
         <span class="sol-eyebrow">{zh ? '六大核心模块' : 'CORE RUNTIME MODULES'}</span>
-        <h2>{zh ? '私有化 AI 网关与运行时六大核心原语' : 'Six Core Primitives of the Self-Hosted AI Gateway & Runtime'}</h2>
+        <h2>{zh ? '从会话记录到业务应用' : 'From coding sessions to business apps'}</h2>
       </div>
 
       <div class="sol-grid-3">
@@ -160,33 +154,16 @@ const heroModules = zh
   </section>
 
   <section class="sol-section">
-    <div class="site-container">
+    <div class="site-container grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
       <div class="sol-intro">
-        <span class="sol-eyebrow">{zh ? '真实控制台界面' : 'CONSOLE SCREENSHOTS'}</span>
+        <span class="sol-eyebrow">{zh ? '交互示例' : 'Interactive example'}</span>
         <h2>{content.galleryTitle}</h2>
         <p>{content.galleryDescription}</p>
+        <a class="sol-card-link" href={localePath(lang, '/templates/cross-agent-memory-wiki/')}>
+          {zh ? '把决定写进团队知识库' : 'Build a team wiki from these sessions'} <span aria-hidden="true">→</span>
+        </a>
       </div>
-
-      <div class="sol-grid-2">
-        {gallery.map((image, index) => (
-          <figure class="overflow-hidden rounded-2xl border border-line bg-paper p-3 shadow-[0_12px_36px_rgba(4,61,49,0.05)]">
-            <div class="flex items-center gap-1.5 px-1.5 pb-2.5">
-              <span class="sol-dot" style="background:#ff8c7e"></span>
-              <span class="sol-dot" style="background:#ffd476"></span>
-              <span class="sol-dot" style="background:#64e3b1"></span>
-              <figcaption class="ml-2 font-mono text-[11px] text-muted">{content.images[index]}</figcaption>
-            </div>
-            <Image
-              src={image}
-              alt={content.imageAlts[index]}
-              widths={[520, 780, 1080]}
-              sizes="(max-width: 768px) 100vw, 50vw"
-              class="aspect-[16/8.8] w-full rounded-xl border border-line bg-white object-cover object-top"
-              loading="lazy"
-            />
-          </figure>
-        ))}
-      </div>
+      <DecisionExample lang={lang} />
     </div>
   </section>
 
@@ -216,7 +193,7 @@ const heroModules = zh
       <h2>{content.ctaTitle}</h2>
       <p>{content.ctaBody}</p>
       <div class="sol-closing-actions">
-        <a class="sol-btn-primary" href={SITE.repository} target="_blank" rel="noreferrer">
+        <a class="sol-btn-primary" href={SITE.repository} target="_blank" rel="noopener" referrerpolicy="origin" data-intent="star" data-link-location="features_close">
           <span>{content.cta}</span>
           <span aria-hidden="true">↗</span>
         </a>

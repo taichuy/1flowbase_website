@@ -1,7 +1,8 @@
 ---
-title: "把 Agent 对话变成可以持续使用的项目跟进应用"
+title: "把 Claude Code 和 Codex 会话整理成项目台账"
 description: "从对话里已确认的决定出发，用数据模型、CRUD API 和 React 界面管理项目事项，再通过 MCP 持续更新，并保留来源与人工确认边界。"
 publishedAt: 2026-10-01
+updatedAt: 2026-12-13
 lang: zh
 slug: from-agent-conversations-to-project-tracker
 topic: field-notes
@@ -11,13 +12,23 @@ tags:
   - MCP
 ---
 
-一次项目讨论结束，Agent 整理出一份有用的摘要：落地页已经可以评审，移动端还需要检查，发布日期尚未确定。下周又产生一份新摘要。想知道当前谁负责、哪些决定还没做，就得重新翻两段对话。
+上次团队讨论后，导出功能是从 50,000 行开始排队，还是超过 50,000 行才排队？这两个答案只差一个等号，用户看到的结果却不同。把结论保存成带来源的记录，代码评审和客服回复就能引用同一条规则。
 
-一个小型项目跟进应用，可以给这些决定一个固定的位置。对话保留为来源，记录保存最新确认的状态，界面负责让人查看和修改。
+## 示例工单 EXP-042
 
-本文是基于 1flowbase 已公开能力设计的实现方案，并非已提供的“聊天转项目”模板。你或 Agent 仍需配置数据模型、实现提取与审核流程、搭建界面。请先使用模拟数据，并核对所安装版本实际开放的能力。
+[下载模拟工单 JSON](https://raw.githubusercontent.com/taichuy/1flowbase_docs/main/assets/examples/export-decision.json)，或在[会话与 Wiki 示例](/zh/templates/cross-agent-memory-wiki/)中打开两条来源。文件里的记录、姓名和测试结果都是模拟数据。它是用来对照字段的样例，不能作为应用模板导入。
 
-## 从一个决定开始，不必搬进整段聊天
+| 记录 | 内容 | 核对方式 |
+| --- | --- | --- |
+| 会话 A · Claude Code | 建议超过 50,000 行走后台任务，减轻同步请求超时 | [找到本地会话并导入](/zh/docs/agent-logs-local/)，保留记录 ID |
+| 会话 B · Codex | 报告 50,000 行直接下载，50,001 行返回任务编号 | 打开原始轨迹，核对测试输入和真实输出 |
+| 人工确认 | 林夏确认边界规则，将状态改为已确认 | 保存来源 A 与 B、负责人和确认时间 |
+
+复用这条规则时，先检查 `rows > 50000`。若写成 `rows >= 50000`，第一个验收样例会失败。实际项目中，审核人应查阅真实测试记录。助手的一句“测试通过”只能作为线索。
+
+项目台账需要你配置数据模型、提取与审核流程和页面。先用模拟记录手动完成一次，再把合适的步骤交给工作流。[用 MCP 核对权限和读取路径](/zh/docs/quickstart-mcp/)之后，再开放给其他客户端。
+
+## 如何区分建议和已确认的事项
 
 看一段虚构的对话：
 
@@ -45,7 +56,7 @@ tags:
 
 ## 让确认过的记录有一个后端
 
-当前 [1flowbase README](https://github.com/taichuy/1flowbase#what-you-can-build) 说明了 Data Model 实体化 PostgreSQL 结构并生成带 OpenAPI 契约的 CRUD API，以及工作流自定义接口、原生 React 块和 MCP 操作能力。这些能力构成这个应用的基础。
+当前 [1flowbase README](https://github.com/taichuy/1flowbase#technical-architecture) 说明了 Data Model 实体化 PostgreSQL 结构并生成带 OpenAPI 契约的 CRUD API，以及工作流自定义接口、原生 React 块和 MCP 操作能力。这些能力构成这个应用的基础。
 
 创建并发布 `Project` 与 `ActionItem` 两个数据模型，建立关联。查看生成的 API 契约，不要猜测接口路径或请求字段。先通过受支持的 API 创建一条模拟事项，读取列表，再修改它的状态。
 
@@ -97,7 +108,7 @@ MCP 提供工具接口，Agent 和应用仍需具备指令、调度、错误处�
 
 ## 跑通一个完整闭环
 
-1. 按照官方[安装说明](https://github.com/taichuy/1flowbase#installation-or-upgrade)，或在[官网快速开始](/zh/#get-started)中选择操作系统。先部署测试实例，并记录版本。
+1. 按照官方[安装说明](https://github.com/taichuy/1flowbase#quick-start)，或在[官网快速开始](/zh/#get-started)中选择操作系统。先部署测试实例，并记录版本。
 2. 建立两个数据模型，通过生成的 API 验证一条模拟记录。
 3. 用 React 块搭建审核与详情界面。
 4. 按实例的 MCP 配置方式连接已授权的 Agent，查看可用工具契约。

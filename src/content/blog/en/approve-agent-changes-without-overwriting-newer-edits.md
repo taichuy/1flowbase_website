@@ -90,7 +90,7 @@ Undo should be a new, authorized proposal against the **current** version. Resto
 
 ## Map the design to 1flowbase, then test it
 
-The public [1flowbase README](https://github.com/taichuy/1flowbase#what-you-can-build) documents Data Models with generated CRUD/OpenAPI, Workflow Extensions for custom endpoints, Native React blocks and MCP capability discovery. They provide places to model records, present a review screen and expose a controlled operation. This article does not establish that those building blocks include conditional updates, a multi-record transaction, approval idempotency or immutable audit history by default.
+The public [1flowbase README](https://github.com/taichuy/1flowbase#technical-architecture) documents Data Models with generated CRUD/OpenAPI, Workflow Extensions for custom endpoints, Native React blocks and MCP capability discovery. They provide places to model records, present a review screen and expose a controlled operation. This article does not establish that those building blocks include conditional updates, a multi-record transaction, approval idempotency or immutable audit history by default.
 
 Inspect your installed version's generated contracts and [documentation](/docs/). Use `mcp_list` → `mcp_get` to inspect available capabilities before calling them. A Workflow Extension can be the integration surface only if its implementation reaches a backend operation with the guarantees above; a sequence of CRUD calls is insufficient.
 

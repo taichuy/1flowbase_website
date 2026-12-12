@@ -1,6 +1,6 @@
 ---
 // Public ingestion settings are injected at build time; forks default to no tracking.
-const apiKey = import.meta.env.PUBLIC_POSTHOG_KEY?.trim();
+const apiKey = import.meta.env.PROD && import.meta.env.PUBLIC_POSTHOG_KEY?.trim();
 const apiHost = import.meta.env.PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
 ---
 
@@ -10,6 +10,19 @@ const apiHost = import.meta.env.PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com
         api_host: apiHost,
         defaults: '2026-05-30',
         disable_session_recording: true,
+        autocapture: false,
+        // Keep campaign labels in the allowlisted entry fields. Exclude query
+        // strings and fragments from the default page and referrer fields.
+        before_send: (event) => {
+            const properties = event?.properties;
+            for (const data of [properties, properties?.$set, properties?.$set_once, event?.$set, event?.$set_once]) {
+                if (!data) continue;
+                for (const field of ['$current_url', '$initial_current_url', '$referrer', '$initial_referrer']) {
+                    if (typeof data[field] === 'string') data[field] = data[field].split(/[?#]/, 1)[0];
+                }
+            }
+            return event;
+        },
         // Page views are emitted once with page metadata by analytics.ts.
         capture_pageview: false,
         capture_pageleave: false,

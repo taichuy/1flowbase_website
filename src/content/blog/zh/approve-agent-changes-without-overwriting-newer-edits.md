@@ -89,7 +89,7 @@ Agent 读完一条工单，建议换个负责人。还没来得及审批，同�
 
 ## 如何落到 1flowbase，并验证它
 
-公开的 [1flowbase README](https://github.com/taichuy/1flowbase#what-you-can-build) 介绍了 Data Models 及自动生成的 CRUD/OpenAPI、用于自定义端点的 Workflow Extension、Native React 区块和 MCP 能力发现。它们分别提供建模、审核界面与受控操作的基础。本文并未证明这些基础默认包含条件更新、多记录事务、审批幂等或不可变审计历史。
+公开的 [1flowbase README](https://github.com/taichuy/1flowbase#technical-architecture) 介绍了 Data Models 及自动生成的 CRUD/OpenAPI、用于自定义端点的 Workflow Extension、Native React 区块和 MCP 能力发现。它们分别提供建模、审核界面与受控操作的基础。本文并未证明这些基础默认包含条件更新、多记录事务、审批幂等或不可变审计历史。
 
 先核对安装版本生成的 API 契约和[文档](/zh/docs/)，通过 `mcp_list` → `mcp_get` 检查能力后再调用。只有当 Workflow Extension 的实现真正调用了具备上述保障的后端操作时，它才可以承接审批；顺序调用几次 CRUD 不够。
 

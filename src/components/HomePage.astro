@@ -1,8 +1,9 @@
 ---
 import { SITE, type Locale, localePath } from '../config';
-import { homeCopy } from '../data/home';
+import { agents, homeCopy } from '../data/home';
 import Icon from './RuntimeIcon.astro';
 import HomeVisualSections from './HomeVisualSections.astro';
+import GatewayIllustration from './GatewayIllustration.astro';
 import IntroVideo from './IntroVideo.astro';
 import '../styles/home.css';
 
@@ -44,39 +45,32 @@ const binaries = [
   ['linux', 'arm64', 'Linux · arm64', '1flowbase-linux-arm64.tar.gz'],
 ] as const;
 
-const jumpIcons = ['route', 'shield', 'database', 'layout'];
+const archivePath = localePath(lang, '/docs/agent-logs-local/');
+const gatewayPath = localePath(lang, '/templates/ai-gateway-form-router/');
+const deployPath = localePath(lang, '/docs/docker-aliyun-deploy/');
 ---
 
 <div class="runtime-home" data-locale={lang}>
-  <!-- 1. HERO: CLEAN CENTERED POSITIONING + INSTALL CTAs + 4 SELLING-POINT JUMP CARDS -->
-  <section class="runtime-hero">
-    <div class="hero-ambient-mint" aria-hidden="true"></div>
-    <div class="hero-ambient-sky" aria-hidden="true"></div>
-
-    <div class="site-container hero-centered">
+  <section class="runtime-hero" aria-labelledby="home-title">
+    <div class="site-container hero-grid">
       <div class="hero-copy">
-        <span class="hero-badge">{c.badge}</span>
-
-        <h1>
-          <span class="hero-h1-dark">{c.headlineDark.trim()}</span>
-          <span class="hero-h1-accent">{c.headlineAccent}</span>
-        </h1>
-
-        <p class="hero-subtitle">{c.subtitle}</p>
-
-        <p class="hero-lead">
-          {c.leadBold}{c.leadBody}
-        </p>
-
+        <a class="hero-badge" href={localePath(lang, '/license/')}>
+          <span class="badge-dot" aria-hidden="true"></span>
+          {c.badge}
+          <span>Apache 2.0</span>
+        </a>
+        <h1 id="home-title">{c.headline[0]}<br /><span>{c.headline[1]}</span></h1>
+        <p class="hero-lead">{c.lead}</p>
         <div class="hero-actions">
           <div class="local-download">
             <a
               class="button-primary download-main"
               href="https://github.com/taichuy/1flowbase/releases/latest"
               data-local-install
-              data-umami-event="download_binary_click"
-              data-umami-event-location="hero_main"
+              data-action="download_binary_click"
+              data-link-location="hero_main"
             >
+              <Icon name="download" />
               <span data-download-label>{c.primary}</span>
             </a>
             <details class="download-selector" data-download-selector>
@@ -90,9 +84,10 @@ const jumpIcons = ['route', 'shield', 'database', 'layout'];
                     href={`https://github.com/taichuy/1flowbase/releases/latest/download/${filename}`}
                     data-download-os={os}
                     data-download-arch={arch}
-                    data-umami-event="download_binary_click"
-                    data-umami-event-os={os}
-                    data-umami-event-arch={arch}
+                    data-action="download_binary_click"
+                    data-link-location="hero_picker"
+                    data-os={os}
+                    data-arch={arch}
                   >
                     <span>{label}</span>
                     <Icon name="arrow" />
@@ -103,8 +98,8 @@ const jumpIcons = ['route', 'shield', 'database', 'layout'];
                   href="https://github.com/taichuy/1flowbase/releases/latest"
                   target="_blank"
                   rel="noreferrer"
-                  data-umami-event="github_releases_click"
-                  data-umami-event-location="hero_picker"
+                  data-intent="releases"
+                  data-link-location="hero_picker"
                 >
                   {zh ? '查看全部发行版本' : 'View all releases'} ↗
                 </a>
@@ -112,130 +107,60 @@ const jumpIcons = ['route', 'shield', 'database', 'layout'];
             </details>
           </div>
 
-          <IntroVideo lang={lang} />
-
-          <a
-            class="button-secondary"
-            href="#get-started"
-            data-umami-event="jump_docker_deploy"
-            data-umami-event-location="hero"
-          >
-            <span>{c.secondary}</span>
-            <Icon name="arrow" />
+          <a class="button-secondary" href="#get-started" data-action="jump_docker_deploy" data-link-location="hero">
+            <img src="/integrations/docker.svg" width="23" height="23" alt="" />
+            <span>{zh ? c.secondary : <><span class="deploy-prefix">Deploy with </span>Docker</>}</span>
           </a>
         </div>
-
-        <p class="hero-version-note">{c.versionNote}</p>
+        <div class="hero-links">
+          <a href={archivePath}>{c.paths[0]} <Icon name="arrow" /></a>
+          <a href={gatewayPath}>{c.paths[1]} <Icon name="arrow" /></a>
+          <IntroVideo lang={lang} />
+        </div>
       </div>
-
-      <!-- 4 Core Selling-Point Quick-Jump Cards -->
-      <nav class="hero-jump-grid" aria-label={zh ? '核心能力导航' : 'Core capabilities'}>
-        {c.heroCards.map(([title, sub, href], idx) => (
-          <a
-            class="hero-jump-card"
-            href={href}
-            data-umami-event="hero_pillar_jump"
-            data-umami-event-pillar={title}
-          >
-            <span class="hjc-top">
-              <span class="hjc-ico"><Icon name={jumpIcons[idx]} /></span>
-              <strong>{title}</strong>
-              <i aria-hidden="true">↓</i>
-            </span>
-            <span>{sub}</span>
-          </a>
-        ))}
-      </nav>
+      <div class="hero-machine"><GatewayIllustration lang={lang} /></div>
     </div>
   </section>
 
-  <!-- 2. ECOSYSTEM STRIP + 4 FOCUSED CORE CAPABILITY PILLARS -->
+  <section class="agent-strip">
+    <div class="site-container">
+      <a href={archivePath} class="agent-label">{c.agentStripTitle}</a>
+      <ul>
+        {agents.map(([icon, name]) => (
+          <li><img src={`/integrations/${icon}.svg`} width="27" height="27" alt="" />{name}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
   <HomeVisualSections lang={lang} />
 
-  <!-- 3. STRUCTURED TWO-TIER COMPARISON TABLE -->
-  <section class="home-section compare-section" id="comparison">
-    <div class="site-container">
-      <div class="section-intro centered">
-        <span class="micro-label">{c.comparison.eyebrow}</span>
-        <h2>{c.comparison.title}</h2>
-        <p>{c.comparison.subtitle}</p>
-      </div>
-
-      <div class="compare-table-card">
-        <table class="compare-table">
-          <thead>
-            <tr>
-              <th scope="col">{c.comparison.headers[0]}</th>
-              <th scope="col">{c.comparison.headers[1]}</th>
-              <th scope="col" class="accent-col">{c.comparison.headers[2]}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {c.comparison.rows.map((row) => (
-              <tr>
-                <td class="tool-cell">
-                  <strong>{row.tool}</strong>
-                  <span class="tool-cat-pill">{row.category}</span>
-                </td>
-                <td class="boundary-cell">{row.positioning}</td>
-                <td class="solution-cell">
-                  <div class="cmp-tier same-tier">
-                    <span class="cmp-badge same">{row.sameLabel}</span>
-                    <span class="cmp-same-txt">{row.sameText}</span>
-                  </div>
-                  <div class="cmp-tier plus-tier">
-                    <span class="cmp-badge plus">{row.plusLabel}</span>
-                    <ul class="cmp-plus-list">
-                      {row.plusPoints.map((pt) => (
-                        <li set:html={pt} />
-                      ))}
-                    </ul>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p class="compare-source-note centered-note">
-        {c.comparison.sourceNote}{' '}
-        <a href={localePath(lang, c.comparison.moreHref)}>{c.comparison.moreLabel} →</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- 4B. INNER PAGE DIRECTORY & HIGH-INTENT GUIDES -->
-  <section class="home-section hub-section" id="explore">
-    <div class="site-container">
+  <section class="home-section reading-section" id="explore">
+    <div class="site-container home-columns">
       <div class="section-intro">
-        <span class="micro-label">{c.hub.eyebrow}</span>
-        <h2>{c.hub.title}</h2>
-        <p>{c.hub.subtitle}</p>
+        <span class="micro-label">{zh ? '实战指南' : 'Field guides'}</span>
+        <h2>{zh ? '从一个具体问题开始' : 'Start with a task.'}</h2>
+        <a href={localePath(lang, '/templates/')} class="text-link">{zh ? '浏览全部模板' : 'Browse all templates'} <Icon name="arrow" /></a>
       </div>
-
-      <div class="hub-grid">
-        {c.hub.cards.map(([tag, title, desc, href]) => (
-          <a class="hub-card" href={localePath(lang, href)}>
-            <span class="hub-tag">{tag}</span>
-            <h3>{title}</h3>
-            <p>{desc}</p>
-            <span class="hub-go">{zh ? '进入阅读' : 'Read guide'} →</span>
-          </a>
+      <div class="guide-list">
+        {c.guides.map(([icon, title, href]) => (
+          <a href={localePath(lang, href)}><Icon name={icon} />{title}<Icon name="arrowUpRight" /></a>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 5. CRISP CLI / DOCKER INSTALL -->
   <section class="home-section install-section" id="get-started">
-    <div class="site-container">
+    <div class="site-container home-columns">
       <div class="section-intro">
         <span class="micro-label">{c.install.eyebrow}</span>
         <h2>{c.install.title}</h2>
         <p>{c.install.text}</p>
+        <a href={deployPath} class="text-link">{c.install.link} <Icon name="arrow" /></a>
       </div>
 
       <div class="install-card" data-tabs>
+        <h3><img src="/integrations/docker.svg" width="25" height="25" alt="" />{c.secondary}</h3>
         <div class="install-tabs" role="tablist" aria-label={zh ? '选择操作系统' : 'Choose operating system'}>
           {commands.map((item, i) => (
             <button
@@ -255,7 +180,7 @@ const jumpIcons = ['route', 'shield', 'database', 'layout'];
         {commands.map((item, i) => (
           <div hidden={i !== 0} id={`install-panel-${i}`} role="tabpanel" aria-labelledby={`install-tab-${i}`} data-panel={i}>
             <div class="cmd-bar">
-              <code>$ {item.command}</code>
+              <code>{item.command}</code>
               <button
                 type="button"
                 class="copy-command"
@@ -264,24 +189,14 @@ const jumpIcons = ['route', 'shield', 'database', 'layout'];
                 data-copy-label={c.install.copy}
                 data-copied-label={c.install.copied}
                 data-copy-error={c.install.copyError}
-                data-umami-event="copy_docker_command"
-                data-umami-event-os={item.name}
+                data-action="copy_docker_command"
+                data-os={item.name}
               >
                 {c.install.copy}
               </button>
             </div>
             <div class="cmd-links">
-              <a href={localePath(lang, '/docs/')}>{c.install.link} →</a>
               <a href={item.url} target="_blank" rel="noreferrer">{c.install.reviewScript} ↗</a>
-              <a
-                href={SITE.repository}
-                target="_blank"
-                rel="noreferrer"
-                data-umami-event="github_star_click"
-                data-umami-event-location="install_card"
-              >
-                {zh ? '前往 GitHub 仓库 ★' : 'Star on GitHub ★'} ↗
-              </a>
             </div>
           </div>
         ))}
@@ -291,77 +206,38 @@ const jumpIcons = ['route', 'shield', 'database', 'layout'];
     </div>
   </section>
 
-  <!-- 6. CONCISE FAQ -->
   <section class="home-section faq-section" id="faq" data-faq-section="true">
-    <div class="site-container faq-container">
-      <div class="section-intro centered">
-        <span class="micro-label">{c.faqEyebrow}</span>
+    <div class="site-container home-columns">
+      <div class="section-intro">
+        <span class="micro-label">FAQ</span>
         <h2>{c.faqTitle}</h2>
+        <div class="faq-links" id="comparison">
+          <a class="text-link" href={localePath(lang, '/alternatives/')}>{zh ? '对比其他开源方案' : 'Compare alternatives'} <Icon name="arrow" /></a>
+          <a class="text-link" href={localePath(lang, '/license/')}>{zh ? '开源协议与品牌约定' : 'License and branding'} <Icon name="arrow" /></a>
+        </div>
       </div>
-
       <div class="faq-list">
         {c.faqs.map(([q, a], idx) => (
           <details class="faq-item" open={idx === 0}>
-            <summary>
-              <h3 class="faq-q-h3">{q}</h3>
-              <span class="faq-toggle" aria-hidden="true"></span>
-            </summary>
-            <div class="faq-answer">
-              <p>{a}</p>
-            </div>
+            <summary>{q}<span aria-hidden="true"></span></summary>
+            <p>{a}</p>
           </details>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 7. CLEAN CLOSING + GITHUB STAR & PLATFORM CARDS -->
   <section class="closing-banner">
     <div class="site-container closing-inner">
-      <img src="/favicon.svg" alt="" aria-hidden="true" width="52" height="52" class="closing-mark" />
-      <h2>{c.closing.title}</h2>
-      <p>{c.closing.sub}</p>
-
-      <div class="closing-actions">
-        <a
-          class="button-primary"
-          href={SITE.repository}
-          target="_blank"
-          rel="noreferrer"
-          data-umami-event="github_star_click"
-          data-umami-event-location="closing"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="gh-mini">
-            <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.63 0c2.15-1.46 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.27-5.15 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" />
-          </svg>
-          <span>{c.closing.ctaSecondary}</span>
-          <span class="hero-star-pill" data-github-stars hidden>★ <span data-github-stars-value></span></span>
-        </a>
-        <a
-          class="button-secondary"
-          href="#get-started"
-          data-umami-event="jump_docker_deploy"
-          data-umami-event-location="closing"
-        >
-          <span>{c.closing.ctaPrimary}</span>
-          <Icon name="arrow" />
-        </a>
+      <div>
+        <h2>{c.closing.title}</h2>
+        <p>{c.closing.sub}</p>
       </div>
-
-      <div class="os-cards">
-        <a href="https://github.com/taichuy/1flowbase/releases/latest" target="_blank" rel="noreferrer" data-umami-event="github_releases_click" data-umami-event-location="closing_macos">
-          <div><strong>macOS</strong><span>Apple Silicon · Intel</span></div>
-          <em>.tar.gz</em>
-        </a>
-        <a href="https://github.com/taichuy/1flowbase/releases/latest" target="_blank" rel="noreferrer" data-umami-event="github_releases_click" data-umami-event-location="closing_windows">
-          <div><strong>Windows</strong><span>x64 · PowerShell</span></div>
-          <em>.zip</em>
-        </a>
-        <a href="https://github.com/taichuy/1flowbase/releases/latest" target="_blank" rel="noreferrer" data-umami-event="github_releases_click" data-umami-event-location="closing_linux">
-          <div><strong>Linux & Docker</strong><span>x64 · ARM64</span></div>
-          <em>Compose</em>
-        </a>
-      </div>
+      <a class="button-primary" href={SITE.repository} target="_blank" rel="noopener" referrerpolicy="origin" data-link-location="closing" data-intent="star">
+        <Icon name="star" />
+        {c.closing.action}
+        <span class="hero-star-pill" data-github-stars hidden><span data-github-stars-value></span></span>
+      </a>
     </div>
   </section>
 </div>
@@ -371,6 +247,22 @@ const jumpIcons = ['route', 'shield', 'database', 'layout'];
   const downloadSelector = document.querySelector<HTMLDetailsElement>('[data-download-selector]');
   if (installLink && downloadSelector) {
     const isZh = document.querySelector('.runtime-home')?.getAttribute('data-locale') === 'zh';
+    const menu = downloadSelector.querySelector<HTMLElement>('.download-menu');
+    const positionMenu = () => {
+      if (!downloadSelector.open || !menu) return;
+      const button = downloadSelector.getBoundingClientRect();
+      const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+      const above = button.top - header - 20;
+      const below = window.innerHeight - button.bottom - 20;
+      const flip = below < menu.scrollHeight && above > below;
+      menu.classList.toggle('opens-up', flip);
+      menu.style.maxHeight = Math.max(100, flip ? above : below) + 'px';
+      menu.style.left = '0px';
+      const bounds = menu.getBoundingClientRect();
+      menu.style.left = Math.min(0, document.documentElement.clientWidth - bounds.right - 10) + 'px';
+    };
+    downloadSelector.addEventListener('toggle', positionMenu);
+    window.addEventListener('resize', positionMenu);
     let matched = false;
     installLink.addEventListener('click', (event) => {
       if (!matched) {
@@ -425,45 +317,19 @@ const jumpIcons = ['route', 'shield', 'database', 'layout'];
       }
       const match = downloadSelector.querySelector<HTMLAnchorElement>(`[data-download-os="${os}"][data-download-arch="${arch}"]`);
       const label = installLink.querySelector<HTMLElement>('[data-download-label]');
-      if (match && label) {
-        const system = match.querySelector('span')?.textContent ?? '';
+      if (match && label && os) {
+        const system = { windows: 'Windows', macos: 'macOS', linux: 'Linux' }[os] ?? '';
         installLink.href = match.href;
-        label.textContent = isZh ? `下载 ${system}` : `Download ${system}`;
+        label.textContent = isZh ? `下载 ${system} 版` : `Download for ${system}`;
+        installLink.dataset.os = os;
+        installLink.dataset.arch = arch;
         matched = true;
       } else if (label) {
-        label.textContent = isZh ? '本地安装' : 'Local install';
+        label.textContent = isZh ? '选择原生包' : 'Choose download';
+        installLink.removeAttribute('data-action');
       }
     })();
   }
-
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>(':scope [role="tablist"] [data-tab]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>(':scope > [data-panel]'));
-    if (!tabs.length || !panels.length) return;
-    const select = (index: number, focus = false) => {
-      tabs.forEach((tab, i) => {
-        tab.setAttribute('aria-selected', String(i === index));
-        tab.tabIndex = i === index ? 0 : -1;
-      });
-      panels.forEach((panel, i) => {
-        panel.hidden = i !== index;
-      });
-      if (focus) tabs[index]?.focus();
-    };
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(i));
-      tab.addEventListener('keydown', (event) => {
-        let next = i;
-        if (event.key === 'ArrowRight') next = (i + 1) % tabs.length;
-        else if (event.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
-        else if (event.key === 'Home') next = 0;
-        else if (event.key === 'End') next = tabs.length - 1;
-        else return;
-        event.preventDefault();
-        select(next, true);
-      });
-    });
-  });
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy-command]').forEach((button) => {
     let timer: ReturnType<typeof setTimeout>;

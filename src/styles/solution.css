@@ -390,6 +390,7 @@
   box-shadow: 0 2px 8px rgb(4 61 49 / 3%);
 }
 
+a.sol-layer-row:is(:hover, :focus-visible),
 .sol-layer-row.is-highlight {
   border-color: #86efac;
   background: linear-gradient(90deg, #ffffff 0%, #f2fcf7 100%);

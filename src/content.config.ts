@@ -48,6 +48,9 @@ const wikiPages = defineCollection({
   }),
   schema: z.object({
     title: z.string().min(1),
+    navTitle: z.string().min(1).optional(),
+    description: z.string().min(1).optional(),
+    updatedAt: z.iso.date().optional(),
     lang: z.enum(['en', 'zh']),
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     kind: z.enum(['guide', 'license']),

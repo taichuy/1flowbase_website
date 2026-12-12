@@ -1,0 +1,79 @@
+---
+import type { Locale } from '../config';
+import ExampleTabs from './ExampleTabs.astro';
+
+interface Props { lang: Locale }
+const zh = Astro.props.lang === 'zh';
+const samples = [
+  {
+    name: 'Claude Code', filename: 'bash',
+    content: `export ANTHROPIC_BASE_URL="http://127.0.0.1:7800"
+export ANTHROPIC_AUTH_TOKEN="$FLOWBASE_API_KEY"
+
+claude --model "<published-model-id>"`,
+    hint: zh ? '填写网关根地址。Claude Code 会自动请求 /v1/messages。' : 'Use the gateway root. Claude Code adds /v1/messages to this URL.',
+  },
+  {
+    name: 'Codex', filename: '~/.codex/config.toml',
+    content: `model_provider = "flowbase"
+model = "<published-model-id>"
+
+[model_providers.flowbase]
+name = "1flowbase"
+base_url = "http://127.0.0.1:7800/v1"
+env_key = "FLOWBASE_API_KEY"
+wire_api = "responses"`,
+    hint: zh ? '在启动 Codex 的终端设置环境变量。此客户端需要带 /v1 的地址。' : 'Set the key in the shell that starts Codex. Include /v1 in the base URL.',
+  },
+  {
+    name: 'cURL', filename: 'bash',
+    content: `curl -sS http://127.0.0.1:7800/v1/models \\
+  -H "Authorization: Bearer $FLOWBASE_API_KEY"`,
+    hint: zh ? '在返回的 data 数组中找到已发布的模型 ID，再填进客户端。' : 'Look for the published model ID in the data array. Use that ID in your client.',
+  },
+];
+const tokenized = (code: string) => code.split(/("[^"]+"|\[[^\]]+\]|#.*|\b(?:export|curl|claude)\b)/g);
+---
+<div class="gateway-example" data-tabs>
+  <ExampleTabs id="gateway-client" label={zh ? '选择客户端示例' : 'Choose a client example'} options={samples} />
+  {samples.map(({filename,content,hint},i) => (
+    <div id={`gateway-client-panel-${i}`} role="tabpanel" aria-labelledby={`gateway-client-tab-${i}`} hidden={i !== 0} tabindex="0">
+      <div class="shell-caption"><span>{filename}</span><span class="shell-dots" aria-hidden="true"></span></div>
+      <pre><code>{tokenized(content).map((part,index)=>index%2 ? <span class={part.startsWith('"') ? 'literal' : 'keyword'}>{part}</span> : part)}</code></pre>
+      <p>{hint}</p>
+    </div>
+  ))}
+  <div class="key-help">
+    <code>FLOWBASE_API_KEY</code>
+    <span>{zh ? '设为网关应用的 API 密钥，示例使用原生包默认端口。' : 'Set to your gateway application key. Examples use the native port.'}</span>
+  </div>
+</div>
+
+<style>
+  .gateway-example {
+    --tab-border: #2a4242;
+    --tab-accent: #69edbc;
+    --tab-active: #fff;
+    --tab-muted: #adbfbd;
+    background: linear-gradient(135deg, #102627, #09191b 70%);
+    color: #f7fdfa;
+    padding: 10px clamp(21px, 2.4vw, 34px) 24px;
+    border-radius: 20px;
+    box-shadow: 0 24px 42px -26px #06232066, inset 0 0 0 1px #1b3734;
+    overflow-wrap: anywhere;
+  }
+  [role="tabpanel"]:not([hidden]) { display: flex; flex-direction: column; min-height: 305px; }
+  .shell-caption { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin: 24px 0 17px; font: .78rem var(--font-mono); color: #8faca7; }
+  .shell-dots { width: 7px; height: 7px; border-radius: 50%; background: #47615d; box-shadow: -13px 0 #47615d, -26px 0 #47615d; }
+  pre { font: 500 clamp(.78rem, 1vw, .89rem)/1.7 var(--font-mono); white-space: pre-wrap; }
+  .literal { color: #90eac1; }
+  .keyword { color: #9ccbff; }
+  p, .key-help { font-size: .83rem; line-height: 1.65; color: #b7ceca; }
+  p { margin-top: auto; padding-block: 18px; }
+  .key-help { padding-top: 17px; border-top: 1px solid #2a4242; }
+  .key-help code { font-size: .8rem; color: #92ecc7; margin-right: .5rem; }
+  @media (max-width: 560px) {
+    .gateway-example { padding-inline: 16px; border-radius: 14px; }
+    pre { font-size: .74rem; }
+  }
+</style>

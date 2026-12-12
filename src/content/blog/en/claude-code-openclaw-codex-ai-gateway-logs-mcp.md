@@ -1,7 +1,8 @@
 ---
-title: "One Gateway for Claude Code, OpenClaw & Codex: Logs & MCP"
-description: "Stop scattering API keys across Claude Code, OpenClaw, and Codex. Route all three through one self-hosted Rust gateway with 3-tier PostgreSQL logs, Token BOM spend tracking, and 4-tool Progressive MCP."
+title: "Connect Claude Code, Codex and OpenClaw to One AI Gateway"
+description: "Configure Messages, Responses and Chat Completions for a self-hosted gateway. Verify the first request, inspect its cost and look up a conversation via MCP."
 publishedAt: 2026-12-06
+updatedAt: 2026-12-13
 lang: en
 slug: claude-code-openclaw-codex-ai-gateway-logs-mcp
 topic: observability
@@ -9,81 +10,85 @@ tags:
   - Claude Code
   - OpenClaw
   - Codex
-  - Progressive MCP
-  - Token Cost
+  - MCP
+  - Token cost
 ---
 
-Developers rarely run just one AI agent anymore. On a typical day you might use **Claude Code** for multi-file refactors, **Codex** for targeted coding tasks, and **OpenClaw** or messaging workflows for always-on local automation—each pointed at different providers (Anthropic, OpenAI, DeepSeek, GLM, Gemini, or local Ollama).
+Claude Code needs the gateway root. Codex needs a base URL ending in `/v1`. OpenClaw needs a provider entry matching the API exposed by your route. This walkthrough uses a native 1flowbase installation and the same published model ID in all three clients.
 
-Without a shared local or team gateway, four problems pile up fast:
+If your goal is to search **past** Claude Code and Codex sessions, start with the [local history and import guide](/docs/agent-logs-local/). You can leave model settings alone for that task.
 
-1. **Fragmented keys & brittle 429 failures**: One rate-limited provider key interrupts a long agent loop mid-task.
-2. **Zero visibility into real Token BOM**: Prompt cache misses, repeated tool retries, and bloated tool outputs silently multiply spend—yet logs are scattered across ephemeral CLI history files.
-3. **Text-only models stuck without vision or multi-model verification**: Switching Claude Code to a fast text model like DeepSeek or GLM breaks image inspection unless you stitch a multimodal workflow behind the endpoint.
-4. **MCP context bloat**: Connecting multiple MCP servers dumps dozens or hundreds of tool schemas into every single turn, burning context before the agent even reads your code.
+## Get one model ID and an application key
 
-**1flowbase** solves all four from one Apache-2.0 **Rust + PostgreSQL 18** instance you own.
+[Start a native package or Docker](/docs/docker-aliyun-deploy/). The default port is `7800` for the native package and `3100` for Docker. These examples assume the client and gateway run on the same machine. For a remote client use your own HTTPS origin.
 
-## Step 1: Launch One Shared Rust Gateway
+Add a provider and publish a compatible model through the [gateway form](/templates/ai-gateway-form-router/). Use a gateway **application** key for client requests. The provider secret stays on the server. The collector upload key and the user key for MCP have different scopes.
 
-Start 1flowbase locally or on your team server with one command (Docker Compose bundles PostgreSQL 18 automatically):
+Set `FLOWBASE_API_KEY` privately in the environment of the client. The example uses hidden input in Bash.
 
 ```bash
-# Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/taichuy/1flowbase/main/scripts/shell/docker-deploy.sh | sh
+read -rs -p 'Gateway application key: ' FLOWBASE_API_KEY
+export FLOWBASE_API_KEY
+echo
+curl -sS http://127.0.0.1:7800/v1/models \
+  -H "Authorization: Bearer $FLOWBASE_API_KEY"
 ```
 
-```powershell
-# Windows PowerShell
-irm https://raw.githubusercontent.com/taichuy/1flowbase/main/scripts/powershell/docker-deploy.ps1 | iex
-```
+Find the published ID under `data[].id`. Replace `<published-model-id>` below. An empty list is a reason to check app access and model publication before changing client settings.
 
-Inside the console, add your upstream provider keys once and pool multiple accounts or backup providers under a **Main Instance Aggregation View** with **Retry Round-Robin** so `429` rate limits fail over automatically instead of crashing your agent session.
-
-## Step 2: Point Claude Code, OpenClaw & Codex at One Endpoint
-
-Because 1flowbase translates natively between **Anthropic Messages**, **OpenAI Responses**, and **OpenAI Chat Completions**, your existing clients need zero code patches:
+## Claude Code uses the gateway root
 
 ```bash
-# Claude Code (Anthropic Messages protocol)
-export ANTHROPIC_BASE_URL="http://localhost:<port>/v1"
-export ANTHROPIC_AUTH_TOKEN="<1flowbase-workspace-key>"
-
-# Codex / OpenClaw / OpenAI-compatible SDKs (Responses or Chat Completions)
-export OPENAI_BASE_URL="http://localhost:<port>/v1"
-export OPENAI_API_KEY="<1flowbase-workspace-key>"
+export ANTHROPIC_BASE_URL="http://127.0.0.1:7800"
+export ANTHROPIC_AUTH_TOKEN="$FLOWBASE_API_KEY"
+claude --model "<published-model-id>"
 ```
 
-Behind that single model ID, you can attach:
+The client appends `/v1/messages`. If a request reaches `/v1/v1/messages`, remove the extra path segment from `ANTHROPIC_BASE_URL`.
 
-- **Direct routing with 429 retry pools** for fast everyday coding
-- **Smart Routing workflows** that hand visual or research sub-tasks off to specialist models (for example, giving text-only GLM or DeepSeek models vision inside Claude Code)
-- **Fusion parallel review workflows** that fan high-stakes diffs out to multiple models and synthesize one verified answer
+## Codex uses the Responses API
 
-## Step 3: Inspect 3-Tier Traces & Token BOM in PostgreSQL
+Merge this into `~/.codex/config.toml`. Keep the first two settings at the top level, before any table headers. Avoid defining the same key twice. Launch Codex from the shell where `FLOWBASE_API_KEY` is set.
 
-Every request routed through 1flowbase is written automatically to PostgreSQL across three tiers:
+```toml
+model_provider = "flowbase"
+model = "<published-model-id>"
 
-- **Tier 1 (Digest)**: session cost, token breakdown, latency, and status
-- **Tier 2 (Message stream)**: full system prompts, reasoning traces, assistant replies, and tool call sequences
-- **Tier 3 (Execution trace)**: raw node payloads plus **Input / Model / Tool latency Gantt bars**
+[model_providers.flowbase]
+name = "1flowbase"
+base_url = "http://127.0.0.1:7800/v1"
+env_key = "FLOWBASE_API_KEY"
+wire_api = "responses"
+```
 
-Already have local sessions from machines that did not route through the gateway? Use the built-in **Agent-Logs Collector CLI** packages (available for Claude Code, Codex, DeepSeek Harness, and OpenCode) to sync historical trajectories into the same PostgreSQL database without changing your local proxy settings. From there you can audit your **Token Bill of Materials (Token BOM)**, schedule automated daily engineering reports, or export selected runs straight to **Langfuse** for evaluation.
+## OpenClaw needs a matching provider
 
-## Step 4: Connect 4-Tool Progressive MCP Without Blowing Up Context
+For a route that accepts Chat Completions, add a provider under `models.providers` with `baseUrl` set to `http://127.0.0.1:7800/v1` and `api` set to `openai-completions`. Register the model’s `id` and `name` in that provider’s `models` list. Supply its application key through your version’s supported credential configuration. Select `provider-id/model-id` in the client.
 
-When you want Claude Code, OpenClaw, or Codex to query your stored chat logs, manage PostgreSQL business tables, trigger workflows, or edit React TSX operational pages, do not inject 287 raw tool definitions into the system prompt.
+Check [OpenClaw’s custom provider reference](https://docs.openclaw.ai/concepts/model-providers/custom-providers) for the exact configuration. A service running inside a container sees its own loopback address. Use a reachable gateway address in that case.
 
-1flowbase exposes its entire OpenAPI surface through **four Progressive MCP meta-tools**:
+## Check the conversation and cost
 
-1. `mcp_list({ path: "/" })` — inspect grouped directories (`/ai_chat_logs`, `/build_api`, `/frontstage_ui`, `/settings`)
-2. `mcp_get({ tool_id: "..." })` — fetch the exact parameter schema only for the chosen endpoint
-3. `mcp_call({ tool_id: "...", arguments: { ... } })` — run the action strictly inside your operator's per-endpoint RBAC bounds
-4. `mcp_result({ call_id: "...", page: 1, page_size: 20 })` — read large log or query payloads via cursor pagination
+Send the same harmless question in each client, adding a distinct marker such as `EXP-042-A`, `EXP-042-B` or `EXP-042-C`. Wait for a full response and compare the application logs with the time you sent the request.
 
-That cuts upfront tool definitions from **287 schemas down to 4 meta-tools (-98.6%)**, preserving prompt cache stability and cutting wasted input tokens on every agentic loop turn.
+| Check | What to inspect |
+| --- | --- |
+| Task | Application, model, status and available usage |
+| Conversation | Original prompt and final answer for the chosen turn |
+| Trace | Workflow nodes, model calls, tool results and timing where available |
 
-## Next Steps
+A successful model listing, token count or context compaction request alone does not prove a normal conversation was recorded. If the source omitted token counts, treat them as unknown. [Trace the cost of one run](/docs/token-bom/) before comparing providers.
 
-- Inspect the full workflow tutorials: [Smart LLM Routing](/docs/smart-routing/), [Agent Token BOM](/docs/token-bom/), and [Add Vision to Text Models in Claude Code](/docs/glm-vision/).
-- Explore the source code, download native binaries, or follow releases on [GitHub (`taichuy/1flowbase`)](https://github.com/taichuy/1flowbase).
+## Read a turn from a second client
+
+[Connect an authorized MCP instance](/docs/quickstart-mcp/). The gateway-demo conversation tools must be mounted, and the user must have permission to read the test records. These are tool arguments, using the example template’s directory.
+
+```text
+mcp_list({"path":"/ai_chat_logs/conversations","depth":1})
+mcp_get({"tool_id":"application_log_records_query"})
+mcp_call({"tool_id":"application_log_records_query","arguments":{"body":{"keyword":"EXP-042","limit":5}}})
+```
+
+Use `mcp_list` to discover tools and `mcp_get` to check the current contract. Only `mcp_call` executes the query. For a longer response, use the returned result reference and continuation cursor in `mcp_result({"result_ref":"<detail.result_ref>","cursor":"<next_cursor>"})`. Supply the outer `des_id` when required by your instance.
+
+Once the source matches, [save a reviewed decision in a wiki](/templates/cross-agent-memory-wiki/). If you need model selection or parallel review, see [smart routing](/docs/smart-routing/) and [parallel workflows](/docs/fusion-workflow/).

@@ -1,0 +1,87 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  options: ReadonlyArray<{ name: string; icon?: string }>;
+}
+const { id, label, options } = Astro.props;
+---
+<div class="example-tabs" role="tablist" aria-label={label}>
+  {options.map(({name, icon}, index) => (
+    <button
+      id={`${id}-tab-${index}`}
+      type="button"
+      role="tab"
+      aria-controls={`${id}-panel-${index}`}
+      aria-selected={index === 0 ? 'true' : 'false'}
+      tabindex={index === 0 ? 0 : -1}
+      data-tab={index}
+      data-action="example_select"
+      data-example={id}
+      data-index={index}
+    >
+      {icon && <img src={`/integrations/${icon}.svg`} alt="" width="18" height="18" />}
+      {name}
+    </button>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tablist"] [data-tab]'));
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')!));
+    if (!tabs.length || panels.some((panel) => !panel)) return;
+    const select = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i]!.hidden = i !== index;
+      });
+      if (focus) tabs[index]?.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (event) => {
+        let next = i;
+        if (event.key === 'ArrowRight') next = (i + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        select(next, true);
+      });
+    });
+  });
+</script>
+
+<style>
+  .example-tabs { display: flex; align-items: stretch; gap: clamp(14px, 2.1vw, 30px); border-bottom: 1px solid var(--tab-border, #e0e9e7); }
+  .example-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 14px 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin: 0 0 -1px;
+    color: var(--tab-muted, #526460);
+    cursor: pointer;
+    font-size: .85rem;
+    font-weight: 570;
+    line-height: 1.35;
+    white-space: nowrap;
+    transition: color .18s;
+  }
+  .example-tabs button[aria-selected="true"] { color: var(--tab-active, #006c54); border-bottom-color: var(--tab-accent, #00a378); }
+  .example-tabs button:hover { color: var(--tab-active, #006c54); }
+  @media (max-width: 500px) {
+    .example-tabs { gap: .75rem; justify-content: space-between; }
+    .example-tabs button { font-size: .77rem; gap: 5px; }
+  }
+  @media (max-width: 380px) {
+    .example-tabs img { display: none; }
+    .example-tabs { gap: 6px; }
+    .example-tabs button { font-size: .72rem; }
+  }
+</style>

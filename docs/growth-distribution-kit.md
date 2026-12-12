@@ -1,6 +1,6 @@
 # 1flowbase 官网引流 → GitHub Star 外部发布执行包
 
-目标：**所有外部分发均先落地到 `1flowbase.taichuy.com`（带独立 `utm_source`），再由官网高转化首屏 / 博客文末 / 顶栏 Star 按钮承接转化为 GitHub Star 与自托管部署**，同时用 Umami 追踪每个渠道的真实转化率（`github_star_click` / `copy_docker_command`）。
+当前统计口径见[官网文档发布与效果验证](https://github.com/taichuy/1flowbase_docs/blob/main/maintainers/publishing.md)。Umami 的 `github_repo_click` 记录主仓入口点击，`copy_docker_command` 记录复制操作。实际 Star 变化看 GitHub。以下为历史渠道草稿，使用前请按当前文档核对能力、版本和示例，避免沿用旧的性能数据。
 
 ---
 

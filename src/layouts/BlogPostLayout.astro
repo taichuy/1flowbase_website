@@ -21,8 +21,8 @@ const alternatePath = translation ? localePath(translation.data.lang, `/blog/${t
 const topic = blogTopics[lang][post.data.topic];
 const toc = headings.filter(heading => heading.depth === 2);
 const copy = lang === 'zh'
-  ? { blog: '博客', published: '发布于', updated: '更新于', minutes: '分钟阅读', toc: '本文目录', next: '觉得有启发？先 Star 收藏，或 30 秒本地实测', nextBody: '1flowbase 是基于 Rust 与 PostgreSQL 的开源单二进制 AI 网关、流式隐私脱敏与 MCP 应用运行时（Apache-2.0）。支持跨平台原生单文件直接运行与 Docker 一键部署。', starGithub: '前往 GitHub 点 Star', download: '下载原生安装包', install: 'Docker 一键部署', related: '继续阅读', back: '返回博客', feed: '通过 RSS 订阅' }
-  : { blog: 'Blog', published: 'Published', updated: 'Updated', minutes: 'min read', toc: 'In this article', next: 'Find this useful? Star 1flowbase or run locally in 30s.', nextBody: '1flowbase is an Apache-2.0 single-binary Rust + PostgreSQL AI Gateway, streaming PII redaction proxy, and Progressive MCP runtime. Run prebuilt native binaries on Windows/macOS/Linux or deploy in 1 line with Docker.', starGithub: 'Star on GitHub', download: 'Native Binary', install: '1-Line Docker deploy', related: 'Keep reading', back: 'Back to blog', feed: 'Subscribe via RSS' };
+  ? { blog: '博客', published: '发布于', updated: '更新于', minutes: '分钟阅读', toc: '本文目录', next: '把这次用到的工具收藏起来', nextBody: '在 GitHub 收藏 1flowbase，下次从 README 找到安装步骤和配置案例。也可以直接下载原生包，或用 Docker 部署。', starGithub: '前往 GitHub 点 Star', download: '下载原生安装包', install: 'Docker 一键部署', related: '继续阅读', back: '返回博客', feed: '通过 RSS 订阅' }
+  : { blog: 'Blog', published: 'Published', updated: 'Updated', minutes: 'min read', toc: 'In this article', next: 'Keep the project handy.', nextBody: 'Star 1flowbase to find the examples and setup instructions in the README. You can also download a native package or deploy with Docker.', starGithub: 'Star on GitHub', download: 'Native packages', install: 'Deploy with Docker', related: 'Keep reading', back: 'Back to blog', feed: 'Subscribe via RSS' };
 const homeAnchor = SITE.homeAnchor[lang];
 const structuredData = [{
   '@context': 'https://schema.org', '@type': 'TechArticle', headline: post.data.title,
@@ -63,10 +63,10 @@ const structuredData = [{
             class="blog-primary-link"
             href={SITE.repository}
             target="_blank"
-            rel="noreferrer"
-            data-umami-event="github_star_click"
-            data-umami-event-location="blog_cta"
-            data-umami-event-slug={post.data.slug}
+            rel="noopener" referrerpolicy="origin"
+            data-intent="star"
+            data-link-location="blog_cta"
+            data-slug={post.data.slug}
           >
             ★ {copy.starGithub} <span data-github-stars hidden>(<span data-github-stars-value></span>)</span>
             <Icon name="arrowUpRight" />
@@ -75,16 +75,16 @@ const structuredData = [{
             href={`${SITE.repository}/releases/latest`}
             target="_blank"
             rel="noreferrer"
-            data-umami-event="download_binary_click"
-            data-umami-event-location="blog_cta"
-            data-umami-event-slug={post.data.slug}
+            data-intent="releases"
+            data-link-location="blog_cta"
+            data-slug={post.data.slug}
           >
             {copy.download}<Icon name="arrowUpRight" />
           </a>
           <a
             href={`${localePath(lang)}#get-started`}
-            data-umami-event="jump_docker_deploy"
-            data-umami-event-location="blog_cta"
+            data-action="jump_docker_deploy"
+            data-link-location="blog_cta"
           >
             {copy.install}<Icon name="arrow" />
           </a>

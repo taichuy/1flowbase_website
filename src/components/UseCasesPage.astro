@@ -16,18 +16,18 @@ const homeAnchor = SITE.homeAnchor[lang];
 
 const roadmapRows = zh
   ? [
-      ['01', '团队统一模型网关', '三协议兼容入口 + 429 重试轮询', '第 1 天就绪'],
-      ['02', '多模型交叉审查流', '智能路由与 Fusion 并行虚拟模型', '高严肃核验'],
-      ['03', '三级轨迹评测闭环', 'PostgreSQL 会话归档 + Langfuse', '持续降本提质'],
-      ['04', 'FDE 客户内网交付', '动态物理表 + 热工作流 + 原生 TSX', '数天驻场上线'],
-      ['05', '人机同源业务应用', '4 元工具渐进式 MCP + 接口级 RBAC', '生产级治理'],
+      ['01', '找回历史会话', '对照两个助手的讨论和测试结果', '会话归档'],
+      ['02', '统一模型入口', '用一个网关连接两种客户端', '模型路由'],
+      ['03', '隐藏项目编号', '核对外发内容和本地记录', '隐私脱敏'],
+      ['04', '排查 Token 消耗', '找出占用上下文的大段内容', '用量分析'],
+      ['05', '按权限查台账', '用只读账户验证查询范围', 'MCP'],
     ]
   : [
-      ['01', 'Shared Model Ingress', '3-protocol AI Gateway + retry pools', 'Day-1 Ready'],
-      ['02', 'Multi-Model Verification', 'Smart Routing & parallel Fusion flows', 'High Accuracy'],
-      ['03', 'Trajectory Eval Loop', '3-tier PostgreSQL logs + Langfuse', 'Cost & Quality'],
-      ['04', 'FDE Client VPC Delivery', 'Live tables + hot flows + React TSX', 'Days, Not Months'],
-      ['05', 'Governed Human-Agent Apps', '4-tool Progressive MCP + endpoint RBAC', 'Full Governance'],
+      ['01', 'Find an old decision', 'Compare two sessions across clients', 'Archive'],
+      ['02', 'Share one endpoint', 'Connect two clients to a gateway', 'Routing'],
+      ['03', 'Hide a project code', 'Inspect requests and local records', 'Privacy'],
+      ['04', 'Review token use', 'Identify repeated or oversized inputs', 'Usage'],
+      ['05', 'Query project records', 'Test the limits of a read-only account', 'MCP'],
     ];
 ---
 
@@ -54,7 +54,7 @@ const roadmapRows = zh
             <span aria-hidden="true">↓</span>
           </a>
           <a class="sol-btn-secondary" href={localePath(lang, '/forward-deployed-engineering/')}>
-            <span>{zh ? 'FDE 前线部署交付方案' : 'FDE Field Delivery Solution'}</span>
+            <span>{zh ? '企业现场交付' : 'Field deployment'}</span>
             <span aria-hidden="true">→</span>
           </a>
         </div>
@@ -64,27 +64,27 @@ const roadmapRows = zh
         <div class="sol-arch-topbar">
           <span class="sol-arch-brand">
             <img src="/favicon.svg" alt="" aria-hidden="true" width="18" height="18" />
-            <span>{zh ? '解决方案演进路线图' : 'Enterprise Adoption Roadmap'}</span>
+            <span>{zh ? '选择要测试的任务' : 'Choose a task'}</span>
           </span>
-          <span class="sol-arch-badge">{zh ? '5 大典型路径' : '5 Production Paths'}</span>
+          <span class="sol-arch-badge">{zh ? '五个示例' : 'Five examples'}</span>
         </div>
 
         <div class="sol-arch-body">
-          {roadmapRows.map(([num, title, desc, tag], i) => (
-            <div class:list={['sol-layer-row', i === 3 && 'is-highlight']}>
+          {roadmapRows.map(([num, title, desc, tag]) => (
+            <a class="sol-layer-row" href={`#case-${num}`}>
               <span class="sol-layer-num">{num}</span>
               <div class="sol-layer-main">
                 <strong>{title}</strong>
                 <span>{desc}</span>
               </div>
-              <span class="sol-layer-tag">{tag}</span>
-            </div>
+              <span class="sol-layer-tag">{tag} ↓</span>
+            </a>
           ))}
         </div>
 
         <div class="sol-arch-footer">
-          <span>{zh ? '从单一网关平滑生长至完整业务系统' : 'Grow from gateway ingress to full business apps'}</span>
-          <b>Apache-2.0 ($0)</b>
+          <span>{zh ? '自托管 · 支持原生包和 Docker' : 'Self-host with native packages or Docker'}</span>
+          <b>Apache-2.0</b>
         </div>
       </div>
     </div>
@@ -93,20 +93,20 @@ const roadmapRows = zh
   <section class="sol-section" id="scenarios">
     <div class="site-container grid gap-6">
       {cases.map((item) => (
-        <article class="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_10px_30px_rgba(4,61,49,0.04)]">
+        <article id={`case-${item.index}`} class="scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_10px_30px_rgba(4,61,49,0.04)]">
           <div class="grid lg:grid-cols-[1.08fr_0.92fr]">
             <div class="border-b border-line p-6 sm:p-8 lg:border-b-0 lg:border-r">
-              <span class="sol-card-idx">SCENARIO {item.index}</span>
+              <span class="sol-card-idx">{zh ? '案例' : 'SCENARIO'} {item.index}</span>
               <h2 class="mt-3 text-[clamp(1.3rem,2.1vw,1.65rem)] font-[750] leading-[1.3] tracking-[-0.02em] text-ink">
                 {item.title}
               </h2>
               <div class="mt-5 grid gap-4 text-[14px] leading-[1.76] text-muted">
                 <div>
-                  <h3 class="mb-1 text-[13.5px] font-bold text-ink">{zh ? '现有痛点' : 'The Bottleneck'}</h3>
+                  <h3 class="mb-1 text-[13.5px] font-bold text-ink">{zh ? '遇到的问题' : 'The problem'}</h3>
                   <p>{item.problem}</p>
                 </div>
                 <div>
-                  <h3 class="mb-1 text-[13.5px] font-bold text-emerald">{zh ? '1flowbase 落地方案' : '1flowbase Approach'}</h3>
+                  <h3 class="mb-1 text-[13.5px] font-bold text-emerald">{zh ? '配置方法' : '1flowbase Approach'}</h3>
                   <p>{item.solution}</p>
                 </div>
               </div>
@@ -139,7 +139,7 @@ const roadmapRows = zh
   <section class="sol-section alt-bg">
     <div class="site-container">
       <div class="sol-intro">
-        <span class="sol-eyebrow">{zh ? '按需选型参考' : 'SCENARIO MATRIX'}</span>
+        <span class="sol-eyebrow">{zh ? '结果检查' : 'Verification'}</span>
         <h2>{extra.matrixTitle}</h2>
         <p>{extra.matrixIntro}</p>
       </div>
@@ -193,11 +193,11 @@ const roadmapRows = zh
       <h2>{extra.ctaTitle}</h2>
       <p>{extra.ctaBody}</p>
       <div class="sol-closing-actions">
-        <a class="sol-btn-primary" href={localePath(lang, '/forward-deployed-engineering/')}>
+        <a class="sol-btn-primary" href={localePath(lang, '/templates/')}>
           <span>{extra.primaryCta}</span>
           <span aria-hidden="true">→</span>
         </a>
-        <a class="sol-btn-secondary" href={localePath(lang)} title={homeAnchor}>
+        <a class="sol-btn-secondary" href={SITE.repository} target="_blank" rel="noopener" referrerpolicy="origin" data-intent="star" data-link-location="cases_close">
           <span>{extra.secondaryCta}</span>
         </a>
       </div>

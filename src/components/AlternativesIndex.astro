@@ -88,12 +88,12 @@ const structuredData = [
         <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div class="max-w-2xl">
             <h2 class="text-2xl font-extrabold tracking-tight text-ink">
-              {zh ? '看完对比，直接按场景试用完整模板解决方案' : 'Ready to see 1flowbase in action? Explore Turnkey Templates'}
+              {zh ? '选一个场景，试试实际配置' : 'Try a setup from the templates library'}
             </h2>
             <p class="mt-2 text-sm leading-7 text-muted">
               {zh
-                ? '涵盖开箱表单网关、流式隐私脱敏、6 大 Agent 记忆库与微信命令行自动化，全套提供原生单二进制与 Docker 启动步骤。'
-                : 'Inspect form-based gateways, streaming PII masking, 6+ agent PostgreSQL memory, and IM event automation—self-host in minutes.'}
+                ? '选择一个实际任务，查看配置、示例输出和验证步骤。可以先试会话归档、模型路由、隐私脱敏或微信助手。'
+                : 'Choose a task and check the expected result. Try session archiving, model routing, privacy masking or a WeChat assistant.'}
             </p>
           </div>
           <div class="flex flex-wrap gap-3">
@@ -101,9 +101,9 @@ const structuredData = [
               class="inline-flex items-center gap-2 rounded-xl bg-[#08231c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#064e3b]"
               href={SITE.repository}
               target="_blank"
-              rel="noreferrer"
-              data-umami-event="github_star_click"
-              data-umami-event-location="alternatives_hub"
+              rel="noopener" referrerpolicy="origin"
+              data-intent="star"
+              data-link-location="alternatives_hub"
             >
               <span>★ {zh ? '前往 GitHub 点 Star' : 'Star on GitHub'}</span>
               <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs text-emerald-200" data-github-stars hidden>

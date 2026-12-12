@@ -81,13 +81,13 @@ const zh = lang === 'zh';
       <div class="fv-term-bar">
         <span class="t-dots"><i></i><i></i><i></i></span>
         <b data-fv-agent-name>Claude Code · MCP</b>
-        <em>-98.6% Context</em>
+        <em>{zh ? '示例' : 'Example'}</em>
       </div>
       <div class="fv-term-lines">
-        <div class="tl-dim">$ mcp_list(path="/build_api")</div>
-        <div class="tl-code" data-fv-agent-cmd>mcp_call("data_model.create_table", "bid_audits")</div>
+        <div class="tl-dim">{zh ? '只读账户 · 示例订单' : 'Read-only account · sample order'}</div>
+        <div class="tl-code" data-fv-agent-cmd>mcp_list → mcp_get → mcp_call</div>
         <div class="tl-ok" data-fv-agent-res>
-          {zh ? '✓ 已同步物理表并挂载 React TSX 审校区块' : '✓ Synced Postgres table & mounted React TSX UI'}
+          {zh ? '✓ 订单 ORD-042 · 已发货' : '✓ Order ORD-042 · Shipped'}
         </div>
       </div>
     </div>
@@ -123,13 +123,13 @@ const zh = lang === 'zh';
         <div class="fv-term-lines">
           <div><code>1. mcp_list</code> <span>{zh ? '按目录发现工具' : 'Directory discovery'}</span></div>
           <div><code>2. mcp_get</code> <span>{zh ? '读取单接口参数契约' : 'Single schema fetch'}</span></div>
-          <div class="tl-ok"><code>3. mcp_call</code> <span>{zh ? '执行建表、配流与写页面' : 'Create table, flow & UI'}</span></div>
+          <div class="tl-ok"><code>3. mcp_call</code> <span>{zh ? '执行已授权的操作' : 'Run an allowed operation'}</span></div>
           <div><code>4. mcp_result</code> <span>{zh ? '大结果自动游标分页' : 'Cursor-paged output'}</span></div>
         </div>
       </div>
       <div class="fv-oauth-float">
         <strong>✓ {zh ? 'OAuth 动态注册 / API Key 授权就绪' : 'OAuth DCR & API Key Ready'}</strong>
-        <span>{zh ? '无需手填客户端密钥，替代 287 个全量定义' : 'Zero-env consent, -98.6% prompt tokens'}</span>
+        <span>{zh ? '按身份授权，按需查看接口参数' : 'Discover tools allowed for this user'}</span>
       </div>
     </div>
   </div>
@@ -178,7 +178,7 @@ const zh = lang === 'zh';
       <div class="fv-leg-pipe">
         <div class="fv-leg-pipe-hd">
           <strong>⚡ {zh ? '工作流 · 接口扩展二次封装' : 'Workflow · API Re-Encapsulation'}</strong>
-          <span>{zh ? '零停机热发布' : 'Zero-Restart'}</span>
+          <span>{zh ? '发布工作流' : 'Publish workflow'}</span>
         </div>
         <div class="fv-node-strip">
           <span>{zh ? '入参校验' : 'Schema In'}</span>
@@ -286,13 +286,7 @@ const zh = lang === 'zh';
 )}
 
 <script>
-  const agents = [
-    ['WorkBuddy · MCP', 'mcp_call("data_model.create_table", "crm_orders")'],
-    ['ChatGPT · OAuth', 'mcp_list(path="/frontstage_ui", depth=2)'],
-    ['Claude Code · MCP', 'mcp_call("frontstage_ui.save_tsx", "audit_board")'],
-    ['Codex · MCP', 'mcp_call("workflow.publish_api", "/api/ex/erp_stock_sync")'],
-    ['OpenCode · MCP', 'mcp_result(call_id="9f2a8", page=1, size=20)'],
-  ];
+  const agents = ['Claude Code · MCP', 'ChatGPT · OAuth', 'WorkBuddy · MCP', 'Codex · MCP', 'OpenCode · MCP'];
 
   const legacyPairs = [
     ['POST http://10.20.4.18:8080/erp/soap/queryStockXml', 'POST /api/ex/erp_stock_sync'],
@@ -304,12 +298,10 @@ const zh = lang === 'zh';
   if (!reduced) {
     document.querySelectorAll<HTMLElement>('[data-fv-hero]').forEach((root) => {
       const nameEl = root.querySelector<HTMLElement>('[data-fv-agent-name]');
-      const cmdEl = root.querySelector<HTMLElement>('[data-fv-agent-cmd]');
       let idx = 0;
       setInterval(() => {
         idx = (idx + 1) % agents.length;
-        if (nameEl) nameEl.textContent = agents[idx][0];
-        if (cmdEl) cmdEl.textContent = agents[idx][1];
+        if (nameEl) nameEl.textContent = agents[idx];
       }, 2400);
     });
 

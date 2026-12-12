@@ -30,6 +30,7 @@ const structuredData = [
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
     headline: item.title,
+    citation: item.sources.map(([,url]) => url),
     description: item.description,
     url: pageUrl,
     inLanguage: zh ? 'zh-CN' : 'en',
@@ -82,7 +83,7 @@ const structuredData = [
       <div class="mt-6 flex flex-wrap items-center gap-2">
         <span class="rounded-full bg-[#dcfce7] px-3 py-1 text-xs font-extrabold text-[#15803d]">{item.badge}</span>
         <span class="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-muted">
-          {zh ? `核对日期：${SITE.verifiedDate}` : `Verified ${SITE.verifiedDate}`}
+          {zh ? '官方资料与评估步骤' : 'Sources and evaluation steps'}
         </span>
       </div>
 
@@ -98,7 +99,7 @@ const structuredData = [
         <section class="grid gap-5 md:grid-cols-2">
           <div class="rounded-2xl border border-line bg-white p-6">
             <span class="font-mono text-xs font-black uppercase tracking-[0.1em] text-muted">
-              {zh ? `何时优先选 ${item.competitorName}` : `When ${item.competitorName} Wins`}
+              {zh ? `何时优先选 ${item.competitorName}` : `When to consider ${item.competitorName}`}
             </span>
             <ul class="mt-4 space-y-3 text-sm leading-7 text-muted">
               {item.whenCompetitorWins.map((line) => (
@@ -112,7 +113,7 @@ const structuredData = [
 
           <div class="rounded-2xl border border-emerald/35 bg-[#f2fbf7] p-6">
             <span class="font-mono text-xs font-black uppercase tracking-[0.1em] text-emerald">
-              {zh ? '何时 1flowbase 是更好选择' : 'When 1flowbase Wins'}
+              {zh ? '何时考虑 1flowbase' : 'When to consider 1flowbase'}
             </span>
             <ul class="mt-4 space-y-3 text-sm leading-7 text-[#1d3f35]">
               {item.whenOneFlowWins.map((line) => (
@@ -127,7 +128,7 @@ const structuredData = [
 
         <!-- Full Architecture Matrix -->
         <section>
-          <span class="eyebrow">{zh ? '多维度实测对照表' : 'ARCHITECTURE COMPARISON MATRIX'}</span>
+          <span class="eyebrow">{zh ? '按任务对比' : 'ARCHITECTURE COMPARISON MATRIX'}</span>
           <h2 class="section-title">{zh ? `1flowbase vs. ${item.competitorName} 核心能力对比` : `1flowbase vs. ${item.competitorName}`}</h2>
           <div class="mt-5 overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
             <table class="w-full border-collapse text-left text-sm">
@@ -151,9 +152,19 @@ const structuredData = [
           </div>
         </section>
 
+        <section class="text-sm leading-7 text-muted">
+          <h2 class="text-lg font-semibold text-ink">{zh ? '官方项目与文档' : 'Project sources'}</h2>
+          <p class="mt-2">{zh
+            ? '以上按公开资料梳理。版本、部署方式与授权可能影响可用功能，请在自己的环境中验证。'
+            : 'Based on public documentation. Availability depends on version, deployment and licensing. Verify the features you need on your own instance.'}</p>
+          <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+            {item.sources.map(([label,href])=><li><a class="font-semibold text-[#006d53] underline underline-offset-4" href={href}>{label} ↗</a></li>)}
+          </ul>
+        </section>
+
         <!-- Concrete Migration / Coexistence Solution -->
         <section>
-          <span class="eyebrow">{zh ? '附 1flowbase 落地与协同解决方案' : 'MIGRATION & COEXISTENCE SOLUTION'}</span>
+          <span class="eyebrow">{zh ? '试用方法' : 'EVALUATION'}</span>
           <h2 class="section-title">{item.solutionTitle}</h2>
           <p class="mt-4 text-base leading-8 text-[#314a43]" set:html={renderInline(item.solutionSummary)} />
 
@@ -196,10 +207,10 @@ const structuredData = [
       <aside class="lg:sticky lg:top-24 space-y-5">
         <div class="rounded-2xl border border-emerald/30 bg-gradient-to-b from-[#effbf5] via-white to-white p-6 shadow-[0_18px_45px_rgb(4_61_49_/_8%)]">
           <span class="font-mono text-[11px] font-black uppercase tracking-[0.12em] text-emerald">
-            {zh ? '单二进制 RUST · APACHE-2.0' : 'SINGLE-BINARY RUST · APACHE-2.0'}
+            {zh ? '原生包与 Docker · APACHE-2.0' : 'NATIVE AND DOCKER · APACHE 2.0'}
           </span>
           <h2 class="mt-2 text-lg font-extrabold leading-snug text-ink">
-            {zh ? '觉得思路靠谱？先点个 Star 防丢' : 'Worth Keeping on Your Radar?'}
+            {zh ? '收藏部署步骤' : 'Save the setup guide'}
           </h2>
           <p class="mt-2 text-xs leading-6 text-muted">{item.starHook}</p>
 
@@ -208,10 +219,10 @@ const structuredData = [
               class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#08231c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#064e3b]"
               href={SITE.repository}
               target="_blank"
-              rel="noreferrer"
-              data-umami-event="github_star_click"
-              data-umami-event-location="alternative_sidebar"
-              data-umami-event-slug={item.slug}
+              rel="noopener" referrerpolicy="origin"
+              data-intent="star"
+              data-link-location="alternative_sidebar"
+              data-slug={item.slug}
             >
               <span>★ {zh ? '前往 GitHub 点 Star' : 'Star on GitHub'}</span>
               <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs text-emerald-200" data-github-stars hidden>
@@ -223,10 +234,10 @@ const structuredData = [
               href={`${SITE.repository}/releases/latest`}
               target="_blank"
               rel="noreferrer"
-              data-umami-event="download_binary_click"
-              data-umami-event-location="alternative_sidebar"
+              data-intent="releases"
+              data-link-location="alternative_sidebar"
             >
-              {zh ? '下载原生安装包 (Win/Mac/Linux) ↗' : 'Download Native Binary ↗'}
+              {zh ? '下载原生安装包 (Win/Mac/Linux) ↗' : 'Download native packages ↗'}
             </a>
             <a
               class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-[#f8fcfa] px-4 py-2.5 text-xs font-bold text-emerald transition hover:bg-[#ecfdf5]"

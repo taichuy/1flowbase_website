@@ -5,22 +5,22 @@ export const SITE = {
     zh: 'Rust AI 网关',
   },
   homeAnchor: {
-    en: '1flowbase — Self-Hosted Rust AI Gateway & App Runtime',
-    zh: '1flowbase — Rust 开源 AI 网关与应用开发底座',
+    en: '1flowbase',
+    zh: '1flowbase',
   },
   repository: 'https://github.com/taichuy/1flowbase',
   docsRepository: 'https://github.com/taichuy/1flowbase_docs',
   websiteRepository: 'https://github.com/taichuy/1flowbase_website',
-  websiteDirectory: 'https://github.com/taichuy/1flowbase_docs',
+  websiteDirectory: 'https://github.com/taichuy/1flowbase_website',
   blogDirectory: 'https://github.com/taichuy/1flowbase_website',
   docsDirectory: '/docs/',
   docsSourceDirectory: 'https://github.com/taichuy/1flowbase_docs/blob/main/docs.config.json',
   wiki: 'https://github.com/taichuy/1flowbase_docs',
   issues: 'https://github.com/taichuy/1flowbase/issues',
   license: 'Apache-2.0',
-  verifiedDate: '2026-12-07',
+  fdeUpdatedAt: '2026-12-13',
   defaultDescription:
-    '1flowbase is an Apache-2.0 single-binary Rust and PostgreSQL AI & privacy-masking gateway, cross-agent context store, and low-code app runtime for Claude Code, OpenClaw, Codex, Antigravity, and production teams.',
+    'Self-host an AI gateway, archive coding sessions in PostgreSQL, and build business apps with 1flowbase. Native packages for Windows, Linux and macOS, plus Docker.',
 } as const;
 
 export type Locale = 'en' | 'zh';

@@ -128,6 +128,25 @@ function loadRedirectSitemapExclusions(): Set<string> {
   return excluded;
 }
 
+// Use editorial dates only. Scheduled deployments should not refresh every URL.
+function loadContentDates(): Record<string, string> {
+  const docs = path.resolve('.cache/1flowbase-docs/.website-generated/modified.json');
+  const dates: Record<string, string> = fs.existsSync(docs) ? JSON.parse(fs.readFileSync(docs, 'utf8')) : {};
+  for (const locale of ['en', 'zh']) {
+    const prefix = locale === 'zh' ? '/zh' : '';
+    const articles = path.resolve('src/content/blog', locale);
+    for (const name of fs.readdirSync(articles).filter((entry) => /\.mdx?$/.test(entry))) {
+      const frontmatter = fs.readFileSync(path.join(articles, name), 'utf8').split(/^---\s*$/m)[1] ?? '';
+      const slug = frontmatter.match(/^slug:\s*['"]?([a-z0-9-]+)/m)?.[1];
+      const date = frontmatter.match(/^updatedAt:\s*['"]?(\d{4}-\d{2}-\d{2})/m)?.[1]
+        ?? frontmatter.match(/^publishedAt:\s*['"]?(\d{4}-\d{2}-\d{2})/m)?.[1];
+      if (date && slug) dates[`${prefix}/blog/${slug}/`] = date;
+    }
+  }
+  return dates;
+}
+
+const contentDates = loadContentDates();
 const sitemapExcludedPaths = loadRedirectSitemapExclusions();
 
 export default defineConfig({
@@ -138,10 +157,12 @@ export default defineConfig({
     rehypePlugins: [rehypeMarkdownImageDimensions],
   },
   integrations: [
-    mdx({
-      rehypePlugins: [rehypeMarkdownImageDimensions],
-    }),
+    mdx(),
     sitemap({
+      serialize(item) {
+        const date = contentDates[new URL(item.url).pathname];
+        return date ? { ...item, lastmod: date } : item;
+      },
       filter: (page) => {
         if (page.endsWith('/404/')) return false;
         try {

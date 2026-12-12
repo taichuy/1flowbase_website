@@ -78,7 +78,9 @@ const docRoute = (lang, kind, slug) => {
 };
 
 const rewriteDocBody = (source) =>
-  source.replace(/(!\[[^\]]*\]\()([^\s)]+)(\))/g, (match, prefix, dest, suffix) => {
+  source
+    .replace(/\]\(https:\/\/1flowbase\.taichuy\.com\//g, '](/')
+    .replace(/(!\[[^\]]*\]\()([^\s)]+)(\))/g, (match, prefix, dest, suffix) => {
     if (/^(?:https?:|\/)/.test(dest)) return match;
     const cleaned = path.posix.normalize(dest.replace(/^\.\.\//, '').replace(/^\.\//, ''));
     if (cleaned.startsWith('assets/')) {
@@ -109,6 +111,9 @@ const prepareDocsPages = async (docsRoot) => {
           entries.push({
             lang,
             slug: item.slug,
+            navTitle: item.navTitle?.[lang],
+            description: item.description?.[lang],
+            updatedAt: item.updatedAt,
             kind: 'guide',
             relFile,
             section: sec.id,
@@ -130,6 +135,8 @@ const prepareDocsPages = async (docsRoot) => {
     entries.push({
       lang,
       slug: 'license',
+      description: config.license.description?.[lang],
+      updatedAt: config.license.updatedAt,
       kind: 'license',
       relFile,
       section: 'license',
@@ -154,6 +161,9 @@ const prepareDocsPages = async (docsRoot) => {
     const otherLang = page.lang === 'zh' ? 'en' : 'zh';
     const frontmatter = {
       title: titleMatch[1].trim(),
+      ...(page.navTitle && { navTitle: page.navTitle }),
+      ...(page.description && { description: page.description }),
+      ...(page.updatedAt && { updatedAt: page.updatedAt }),
       lang: page.lang,
       slug: page.slug,
       kind: page.kind,
@@ -175,6 +185,11 @@ const prepareDocsPages = async (docsRoot) => {
     await writeFile(path.join(outputDirectory, `${page.slug}.md`), `---\n${metadata}\n---\n\n${body.trim()}\n`, 'utf8');
   }
 
+  const dates = Object.fromEntries(entries
+    .filter((page) => page.updatedAt)
+    .map((page) => [docRoute(page.lang, page.kind, page.slug), page.updatedAt]));
+  await writeFile(path.join(docsRoot, '.website-generated', 'modified.json'), JSON.stringify(dates), 'utf8');
+
   return { entries, config };
 };
 
@@ -182,14 +197,19 @@ const materializeDocsRepo = async (source, destination) => {
   if (await exists(path.join(source, '.git'))) {
     await cp(source, destination, {
       recursive: true,
-      filter: (src) => path.basename(src) !== '.git',
+      filter: (src) => path.basename(src) !== '.git' && path.resolve(src) !== path.resolve(source, 'assets/videos'),
     });
     return;
   }
-  await execFileAsync('git', ['clone', '--depth', '1', source, destination], {
+  // The demo is loaded on demand from GitHub. Do not fetch its video blobs
+  // in the website build. Include all other docs and future asset folders.
+  const git = (...args) => execFileAsync('git', args, {
     cwd: repositoryRoot,
     maxBuffer: 10 * 1024 * 1024,
   });
+  await git('clone', '--depth', '1', '--filter=blob:none', '--no-checkout', '--', source, destination);
+  await git('-C', destination, 'sparse-checkout', 'set', '--no-cone', '/*', '!/assets/videos/');
+  await git('-C', destination, 'checkout', '--quiet');
   await rm(path.join(destination, '.git'), { recursive: true, force: true });
 };
 

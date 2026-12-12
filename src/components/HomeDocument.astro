@@ -1,0 +1,62 @@
+---
+import HomePage from './HomePage.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, localePath, type Locale } from '../config';
+import { homeCopy } from '../data/home';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const copy = homeCopy[lang];
+const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
+const url = new URL(localePath(lang), site);
+const inLanguage = lang === 'zh' ? 'zh-CN' : 'en';
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: site,
+    inLanguage: ['en', 'zh-CN'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE.name,
+    url: site,
+    logo: new URL('/favicon.svg', site),
+    sameAs: [SITE.repository],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': ['SoftwareApplication', 'SoftwareSourceCode'],
+    name: SITE.name,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Windows, macOS, Linux',
+    programmingLanguage: 'Rust',
+    description: copy.heroDescription,
+    url, inLanguage,
+    codeRepository: SITE.repository,
+    downloadUrl: SITE.repository + '/releases/latest',
+    license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    isAccessibleForFree: true,
+    featureList: lang === 'zh'
+      ? ['编程助手会话归档', '多模型路由', '工作流 API', '隐私脱敏', '低代码业务应用', 'MCP 工具权限']
+      : ['Agent session archive', 'Multi-model routing', 'Workflow APIs', 'Privacy masking', 'Low-code business apps', 'MCP tool permissions'],
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage,
+    mainEntity: copy.faqs.map(([question, answer]) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  },
+];
+---
+
+<BaseLayout lang={lang} title={copy.title} description={copy.heroDescription} structuredData={structuredData}>
+  <HomePage lang={lang} />
+</BaseLayout>

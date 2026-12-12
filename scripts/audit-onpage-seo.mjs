@@ -147,9 +147,10 @@ function checkPage(cfg, seenDescriptions) {
   if (html.includes('template-link-pending')) {
     issues.push('Contains dead unclickable nav placeholder (template-link-pending)');
   }
-  if (!html.includes('data-umami-event="github_star_click"')) {
-    issues.push('Missing Umami github_star_click tracking hook');
+  if (!html.includes('data-link-location="header"') || !html.includes('href="https://github.com/taichuy/1flowbase"')) {
+    issues.push('Missing GitHub repository link or location metadata');
   }
+  if (html.includes('github_star_click')) issues.push('Old Star click tracking still present');
 
   const htmlTag = html.match(/<html\b[^>]*>/i)?.[0] || '';
   const htmlLang = getAttr(htmlTag, 'lang') || '';

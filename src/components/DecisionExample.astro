@@ -1,0 +1,102 @@
+---
+import type { Locale } from '../config';
+import Icon from './RuntimeIcon.astro';
+import ExampleTabs from './ExampleTabs.astro';
+
+interface Props { lang: Locale }
+const zh = Astro.props.lang === 'zh';
+const tabs = [
+  {name: zh ? '项目决定' : 'Decision'},
+  {name: 'Claude Code', icon: 'claude-color'},
+  {name: 'Codex', icon: 'codex-color'},
+];
+const sources = zh ? [
+  ['A', '09:14', '导出数据经常超时，EXP-042 要怎么改？', '建议超过 50,000 行就创建后台任务，返回任务编号。更小的导出仍然直接下载。'],
+  ['B', '14:32', '帮我检查 EXP-042 的导出边界。', '回归测试通过。50,000 行直接下载，50,001 行返回任务编号。'],
+] : [
+  ['A', '09:14', 'Large exports time out. What should we change for EXP-042?', 'Queue exports over 50,000 rows and return a job ID. Keep smaller downloads synchronous.'],
+  ['B', '14:32', 'Check the export boundary for EXP-042.', 'Both tests passed. 50,000 rows started a download. 50,001 rows returned a job ID.'],
+];
+const fields = zh ? [
+  ['负责人', '林夏'], ['状态', '已确认'], ['来源', '会话 A + B'],
+] : [
+  ['Owner', 'Lin Xia'], ['Status', 'Approved'], ['Sources', 'Sessions A + B'],
+];
+---
+<div class="decision-example" data-tabs data-ui-mock="true">
+  <div class="tray">
+    <div class="trail">
+      <span><Icon name="database" />{zh ? '项目记录' : 'Project records'}</span>
+      <small>{zh ? '模拟数据' : 'Sample data'}</small>
+    </div>
+    <div class="lookup"><Icon name="search" /><span>EXP-042</span><small>{zh ? '2 条来源' : '2 sources'}</small></div>
+    <ExampleTabs id="history" label={zh ? '查看项目决定和原始会话' : 'Explore the decision and its sources'} options={tabs} />
+    <div class="sheet" id="history-panel-0" role="tabpanel" aria-labelledby="history-tab-0" tabindex="0">
+      <h3>{zh ? '大批量导出改为后台执行' : 'Queue large exports'}</h3>
+      <p>{zh ? '超过 50,000 行时返回任务编号。50,000 行及以下仍然直接下载。' : 'Return a job ID for exports above 50,000 rows. Download files with 50,000 rows or fewer immediately.'}</p>
+      <dl>
+        {fields.map(([label, value], index) => (
+          <div><dt>{label}</dt><dd>{index === 1 && <Icon name="check" />}{value}</dd></div>
+        ))}
+      </dl>
+    </div>
+    {sources.map(([id,time,prompt,answer],i) => (
+      <div class="sheet" hidden id={`history-panel-${i+1}`} role="tabpanel" aria-labelledby={`history-tab-${i+1}`} tabindex="0">
+        <div class="source">{zh ? '会话' : 'Session'} {id} <span>·</span> {time}</div>
+        <div class="request">{prompt}</div>
+        <p class="reply"><img src={`/integrations/${tabs[i+1].icon}.svg`} alt="" width="20" height="20" />{answer}</p>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .decision-example {
+    position: relative;
+    padding: clamp(22px, 3.35vw, 46px);
+    background-color: #ebf4f0;
+    background-image: radial-gradient(ellipse at 90% 15%, #bcf4dfb8, transparent 67%), radial-gradient(#76a29447 .85px,transparent .85px);
+    background-size: auto, 15px 15px;
+    border: 1px solid #dceae5;
+    border-radius: 22px;
+    isolation: isolate;
+  }
+  .tray {
+    padding: 0 clamp(20px,2.2vw,30px);
+    background: white;
+    border-radius: 13px;
+    box-shadow: 0 18px 32px -14px #13302733, 0 3px 8px #14312d08, 0 0 0 1px #18352f16;
+    color: #0f2724;
+  }
+  .tray :global(svg) { width: 17px; height: 17px; }
+  .trail,.trail span,.lookup,.source,dd,.reply { display: flex; align-items: center; gap: 9px; }
+  .trail { justify-content: space-between; padding-block: 21px; }
+  .trail span { font-size: .9rem; font-weight: 630; }
+  .trail :global(svg) { color: #00866a; }
+  small, dt, .source { font-size: .75rem; color: #536660; font-weight: 480; }
+  .lookup { color: #405952; padding: 10px 13px; border: 1px solid #dce7e3; border-radius: 7px; background: #f9fbfa; margin-bottom: 10px; }
+  .lookup span { font: 600 .84rem var(--font-mono); }
+  .lookup small { margin-left: auto; }
+  .sheet { min-height: 212px; padding: 21px 0 25px; }
+  .sheet h3 { font-size: 1.22rem; font-weight: 650; line-height: 1.42; letter-spacing: -.03em; }
+  .sheet p { margin-top: 8px; font-size: .92rem; line-height: 1.65; color: #3d544e; }
+  dl { margin-top: 20px; display: grid; grid-template-columns: .9fr 1fr 1.25fr; gap: 8px; border-top: 1px solid #e5ebe8; padding-top: 15px; }
+  dd { font-size: .81rem; font-weight: 560; margin-top: 5px; gap: 5px; }
+  dl > div:nth-child(2) dd { color: #007452; }
+  dd :global(svg) { width: 15px; height: 15px; border-radius: 50%; background: #cbf8e4; stroke-width: 2.4; }
+  .request { margin: 12px 0 12px auto; border-radius: 12px 12px 2px 12px; background: #eff5f4; padding: 8px 12px; width: fit-content; max-width: 88%; font-size: .88rem; line-height: 1.6; }
+  .reply { align-items: flex-start; }
+  .reply img { flex: none; margin-top: 3px; }
+  @media (prefers-reduced-motion:no-preference) {
+    .sheet:not([hidden]) { animation: slide-in .24s ease-out; }
+    @keyframes slide-in { from {opacity: 0; transform: translateY(4px)} }
+  }
+  @media (max-width: 540px) {
+    .decision-example { padding: 14px; border-radius: 15px; }
+    .tray { padding: 0 15px; }
+    .sheet { min-height: 250px; padding-block: 18px; }
+    .sheet h3 {font-size: 1.15rem}
+    dd,dt { font-size: .7rem; }
+    dd { gap: 2px; flex-wrap: wrap; }
+  }
+</style>

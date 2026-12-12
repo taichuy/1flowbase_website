@@ -63,9 +63,9 @@ const copy = lang === 'zh'
           class="inline-flex items-center gap-2 rounded-full bg-[#08231c] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#064e3b]"
           href={SITE.repository}
           target="_blank"
-          rel="noreferrer"
-          data-umami-event="github_star_click"
-          data-umami-event-location="footer_badge"
+          rel="noopener" referrerpolicy="origin"
+          data-intent="star"
+          data-link-location="footer_badge"
         >
           <span>★ {lang === 'zh' ? 'GitHub 点 Star' : 'Star on GitHub'}</span>
           <span class="text-emerald-200" data-github-stars hidden><span data-github-stars-value></span></span>
@@ -75,8 +75,8 @@ const copy = lang === 'zh'
           href="https://x.com/Tacihu2021"
           target="_blank"
           rel="noreferrer"
-          data-umami-event="community_click"
-          data-umami-event-channel="twitter"
+          data-action="community_click"
+          data-channel="twitter"
         >
           X / Twitter ↗
         </a>
@@ -103,15 +103,15 @@ const copy = lang === 'zh'
             class="hover:text-emerald"
             href={SITE.repository}
             target="_blank"
-            rel="noreferrer"
-            data-umami-event="github_star_click"
-            data-umami-event-location="footer_list"
+            rel="noopener" referrerpolicy="origin"
+            data-intent="star"
+            data-link-location="footer_list"
           >
             {copy.github} ↗
           </a>
         </li>
         <li><a class="hover:text-emerald" href={`${SITE.repository}/releases/latest`} target="_blank" rel="noreferrer">{copy.releases} ↗</a></li>
-        <li><a class="hover:text-emerald" href="https://github.com/taichuy/1flowbase/blob/main/docs/assets/community/wechat.jpg" target="_blank" rel="noreferrer" data-umami-event="community_click" data-umami-event-channel="wechat">{copy.wechat} ↗</a></li>
+        <li><a class="hover:text-emerald" href="https://github.com/taichuy/1flowbase/blob/main/docs/assets/community/wechat.jpg" target="_blank" rel="noreferrer" data-action="community_click" data-channel="wechat">{copy.wechat} ↗</a></li>
         <li><a class="hover:text-emerald" href={localePath(lang, '/license/')}>{copy.license}</a></li>
       </ul>
     </div>
@@ -124,7 +124,7 @@ const copy = lang === 'zh'
   <div class="relative z-10 border-t border-line bg-white/90">
     <div class="site-container flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
       <p>© {new Date().getFullYear()} <a class="font-semibold hover:text-emerald" href={localePath(lang)} title={copy.homeAnchor}>1flowbase</a>. {copy.rights}</p>
-      <p>{SITE.license} · Verified {SITE.verifiedDate}</p>
+      <a href={localePath(lang, '/license/')}>{SITE.license} · {lang === 'zh' ? '社区版' : 'Community Edition'}</a>
     </div>
   </div>
 </footer>

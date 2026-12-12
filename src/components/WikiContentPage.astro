@@ -107,21 +107,36 @@ const copy =
 
 const title = entry.data.title || (isGuide ? copy.docs : copy.licenseBadge);
 const badgeLabel = isGuide ? entry.data.category : copy.licenseBadge;
-const summary = extractSummary(
+const summary = entry.data.description ?? extractSummary(
   entry.body,
   lang === 'zh' ? `${title} — 1flowbase 开发文档。` : `${title} — 1flowbase Documentation.`
 );
 const pageUrl = new URL(Astro.url.pathname, site);
 const homeUrl = new URL(localePath(lang), site);
 const docsUrl = new URL(localePath(lang, '/docs/'), site);
-const rawMarkdownPayload = `# ${title}\n\n${entry.body ?? ''}`;
+// Markdown pasted into an editor or a chat no longer has the site's base URL.
+const rawMarkdownPayload = `# ${title}\n\n${entry.body ?? ''}`
+  .replace(/\]\(\/(?!\/)/g, `](${site.origin}/`);
 
-// Canonical authority stays strictly on 1flowbase.taichuy.com (no isBasedOn pointing outside!)
+const saveHint = ({
+  'agent-logs-local': lang === 'zh'
+    ? '在 GitHub 收藏主仓库，下次换电脑时可以从 README 找到原生包和会话导入步骤。'
+    : 'Star the repository to find the native packages and import instructions when you move to a new machine.',
+  'privacy-masking': lang === 'zh'
+    ? '在 GitHub 收藏主仓库，下一次更新规则时可以回到脱敏示例。'
+    : 'Star the repository to find the masking example again when you update your rules.',
+  'docker-aliyun-deploy': lang === 'zh'
+    ? '在 GitHub 收藏主仓库，升级时方便查找最新安装包、脚本和备份说明。'
+    : 'Star the repository to find the next release, installation scripts and backup notes.',
+} as Record<string, string>)[entry.data.slug] ?? (lang === 'zh'
+  ? '在 GitHub 收藏主仓库，方便下次查阅安装步骤、源码和使用案例。'
+  : 'Star the repository on GitHub to find the setup steps, source code and examples again.');
 const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': isGuide ? 'TechArticle' : 'WebPage',
     headline: title,
+    dateModified: entry.data.updatedAt,
     name: title,
     description: summary,
     url: pageUrl,
@@ -164,7 +179,7 @@ const structuredData = [
   <div class="wiki-surface">
     {isGuide && sectionTabs.length > 0 && (
       <div class="border-b border-[#e5f0eb] bg-white/90">
-        <div class="site-container flex items-center gap-1 overflow-x-auto py-2.5">
+        <div class="doc-sections site-container flex items-center gap-1 overflow-x-auto py-2.5">
           {sectionTabs.map((tab) => (
             <a
               href={tab.href}
@@ -213,7 +228,7 @@ const structuredData = [
                           aria-current={active ? 'page' : undefined}
                           href={docHref(guide.data.slug)}
                         >
-                          {guide.data.title}
+                          {guide.data.navTitle ?? guide.data.title}
                         </a>
                       );
                     })}
@@ -252,7 +267,7 @@ const structuredData = [
                           ]}
                           href={docHref(guide.data.slug)}
                         >
-                          {guide.data.title}
+                          {guide.data.navTitle ?? guide.data.title}
                         </a>
                       );
                     })}
@@ -283,7 +298,7 @@ const structuredData = [
                   <span data-copy-md-text>{copy.copyMd}</span>
                 </button>
               )}
-              <a class="wiki-source-btn" href={entry.data.sourceUrl} target="_blank" rel="noreferrer">
+              <a class="wiki-source-btn" href={entry.data.sourceUrl} data-link-location="edit_guide" target="_blank" rel="noreferrer">
                 <span>{copy.editSource}</span>
                 <span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
               </a>
@@ -291,6 +306,9 @@ const structuredData = [
           </div>
 
           <h1 class="wiki-article-title mt-2.5">{title}</h1>
+          {entry.data.updatedAt && (
+            <p class="mt-3 text-xs text-muted">{lang === 'zh' ? '更新于 ' : 'Updated '}<time datetime={entry.data.updatedAt}>{entry.data.updatedAt}</time></p>
+          )}
         </header>
 
         <div class="prose-site wiki-prose">
@@ -302,15 +320,13 @@ const structuredData = [
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div class="min-w-0">
                 <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#047857]">
-                  {lang === 'zh' ? 'Apache-2.0 开源 · 单二进制 Rust + PostgreSQL' : 'Apache-2.0 Open Source · Single-Binary Rust + PostgreSQL'}
+                  {lang === 'zh' ? 'Apache-2.0 开源 · Rust + PostgreSQL' : 'Apache 2.0 · Rust + PostgreSQL'}
                 </p>
                 <p class="mt-1 text-base font-extrabold text-ink">
-                  {lang === 'zh' ? '这篇文档帮到你了？点个 Star 收藏，或 30 秒本地跑起来' : 'Helpful guide? Star 1flowbase on GitHub or run locally in 30s'}
+                  {lang === 'zh' ? '留着下次用' : 'Keep this project handy'}
                 </p>
                 <p class="mt-1 text-xs leading-5 text-muted">
-                  {lang === 'zh'
-                    ? '提供 Windows / macOS / Linux 原生预编译安装包与 Docker 一键部署，内置多协议 AI 网关、流式隐私脱敏与渐进式 MCP。'
-                    : 'Prebuilt native binaries for Windows, macOS & Linux plus 1-line Docker deploy — AI Gateway, streaming PII masking & Progressive MCP in one runtime.'}
+                  {saveHint}
                 </p>
               </div>
               <div class="flex shrink-0 flex-wrap items-center gap-2.5">
@@ -318,10 +334,10 @@ const structuredData = [
                   class="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#047857]"
                   href={SITE.repository}
                   target="_blank"
-                  rel="noreferrer"
-                  data-umami-event="github_star_click"
-                  data-umami-event-location="docs_cta"
-                  data-umami-event-slug={entry.data.slug}
+                  rel="noopener" referrerpolicy="origin"
+                  data-intent="star"
+                  data-link-location="docs_cta"
+                  data-slug={entry.data.slug}
                 >
                   <span>★ {lang === 'zh' ? 'GitHub 点 Star' : 'Star on GitHub'}</span>
                   <span data-github-stars hidden>(<span data-github-stars-value></span>)</span>
@@ -331,11 +347,11 @@ const structuredData = [
                   href={`${SITE.repository}/releases/latest`}
                   target="_blank"
                   rel="noreferrer"
-                  data-umami-event="download_binary_click"
-                  data-umami-event-location="docs_cta"
-                  data-umami-event-slug={entry.data.slug}
+                  data-intent="releases"
+                  data-link-location="docs_cta"
+                  data-slug={entry.data.slug}
                 >
-                  <span>{lang === 'zh' ? '下载原生包' : 'Native Binary'}</span>
+                  <span>{lang === 'zh' ? '下载原生包' : 'Native packages'}</span>
                   <span aria-hidden="true">↗</span>
                 </a>
               </div>
@@ -351,7 +367,7 @@ const structuredData = [
                 href={docHref(prevGuide.data.slug)}
               >
                 <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">← {copy.prev}</span>
-                <span class="mt-1 text-sm font-bold text-ink transition group-hover:text-[#047857]">{prevGuide.data.title}</span>
+                <span class="mt-1 text-sm font-bold text-ink transition group-hover:text-[#047857]">{prevGuide.data.navTitle ?? prevGuide.data.title}</span>
               </a>
             ) : (
               <div />
@@ -362,7 +378,7 @@ const structuredData = [
                 href={docHref(nextGuide.data.slug)}
               >
                 <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">{copy.next} →</span>
-                <span class="mt-1 text-sm font-bold text-ink transition group-hover:text-[#047857]">{nextGuide.data.title}</span>
+                <span class="mt-1 text-sm font-bold text-ink transition group-hover:text-[#047857]">{nextGuide.data.navTitle ?? nextGuide.data.title}</span>
               </a>
             ) : (
               <div />
@@ -376,7 +392,7 @@ const structuredData = [
               <span aria-hidden="true">←</span>
               <span>{copy.backHome}</span>
             </a>
-            <a class="inline-flex items-center gap-1.5 transition hover:text-emerald" href={entry.data.sourceUrl} target="_blank" rel="noreferrer">
+            <a class="inline-flex items-center gap-1.5 transition hover:text-emerald" href={entry.data.sourceUrl} data-link-location="edit_guide" target="_blank" rel="noreferrer">
               <span>{copy.editSource}</span>
               <span aria-hidden="true">↗</span>
             </a>

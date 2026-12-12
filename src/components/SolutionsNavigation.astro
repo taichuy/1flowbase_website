@@ -6,16 +6,16 @@ const { lang } = Astro.props as { lang: Locale };
 const links: Array<[label: string, href: string]> =
   lang === 'zh'
     ? [
-        ['开箱应用模板库', '/templates/'],
-        ['典型生产场景', '/use-cases/'],
+        ['应用模板与示例', '/templates/'],
+        ['常见问题与场景', '/use-cases/'],
         ['企业私有内网交付', '/forward-deployed-engineering/'],
         ['开源生态选型对比', '/alternatives/'],
       ]
     : [
-        ['Turnkey Templates', '/templates/'],
-        ['Production Use Cases', '/use-cases/'],
+        ['Templates & Examples', '/templates/'],
+        ['Use Cases', '/use-cases/'],
         ['Private VPC Delivery (FDE)', '/forward-deployed-engineering/'],
-        ['Ecosystem Comparisons', '/alternatives/'],
+        ['Compare Tools', '/alternatives/'],
       ];
 ---
 

@@ -1,7 +1,8 @@
 ---
-title: "Turn agent conversations into a project tracker you can keep using"
+title: "Build a Project Tracker from Claude Code and Codex Sessions"
 description: "A practical pattern for turning confirmed decisions from agent conversations into project records, CRUD APIs and a React interface, with MCP for ongoing updates."
 publishedAt: 2026-10-01
+updatedAt: 2026-12-13
 lang: en
 slug: from-agent-conversations-to-project-tracker
 topic: field-notes
@@ -11,13 +12,23 @@ tags:
   - MCP
 ---
 
-A project discussion ends with a useful summary: the landing page is ready, someone needs to check the mobile layout, and the launch date still needs a decision. Next week, another conversation produces another summary. Finding the current owner and unresolved decisions now means reading both threads.
+Should a 50,000-row CSV download immediately, or should that exact size trigger a background job? A single comparison operator changes the user experience. A reviewed record gives engineers and support staff a shared rule and a way to check its source.
 
-A small project tracker gives those decisions a place to live. The conversation remains the source; a record carries the latest confirmed state, and a screen makes it easy to review and change.
+## A worked example with ticket EXP-042
 
-This article describes a proposed implementation using 1flowbase's documented building blocks. It is not a shipped chat-to-project template. You or your agent must configure the models, implement the extraction and review flow, and build the interface. Start with synthetic data and check the capabilities exposed by your installed version.
+[Get the sample ticket JSON](https://raw.githubusercontent.com/taichuy/1flowbase_docs/main/assets/examples/export-decision.json) or open each source in the [interactive session and wiki example](/templates/cross-agent-memory-wiki/). Names, sessions and test outcomes are synthetic. The JSON illustrates fields and boundary cases. It is separate from an installable application template.
 
-## Start with one decision, not the whole transcript
+| Record | Contents | How to check |
+| --- | --- | --- |
+| Session A · Claude Code | Queue exports above 50,000 rows to avoid request timeouts | [Locate and import the original session](/docs/agent-logs-local/) and retain its ID |
+| Session B · Codex | A download at 50,000 rows and a job ID at 50,001 | Review the actual test inputs and outputs in the trace |
+| Human review | Lin Xia approves the threshold | Save the two references, owner and approval time |
+
+The intended condition is `rows > 50000`. With `rows >= 50000`, the first acceptance example fails. Verify the actual test evidence before relying on an assistant’s report.
+
+To build this tracker, configure the data models, review workflow and interface described below. Enter one synthetic record by hand first. [Check the MCP permissions and read path](/docs/quickstart-mcp/) before giving more clients access.
+
+## Separate a proposal from a confirmed task
 
 Consider this fictional conversation:
 
@@ -45,7 +56,7 @@ These are fields you design, not built-in names. Choose a source reference that 
 
 ## Give the confirmed record a backend
 
-The current [1flowbase README](https://github.com/taichuy/1flowbase#what-you-can-build) documents Data Models that materialize PostgreSQL schemas and generate CRUD APIs with OpenAPI contracts. It also documents workflow-backed custom endpoints, Native React blocks and MCP operation. These provide the application foundation for this pattern.
+The current [1flowbase README](https://github.com/taichuy/1flowbase#technical-architecture) documents Data Models that materialize PostgreSQL schemas and generate CRUD APIs with OpenAPI contracts. It also documents workflow-backed custom endpoints, Native React blocks and MCP operation. These provide the application foundation for this pattern.
 
 Create and publish `Project` and `ActionItem` Data Models, with a relation between them. Inspect the generated API contract rather than guessing endpoint paths or request fields. Test creating one synthetic item, listing it and changing its status through the supported API.
 
@@ -97,7 +108,7 @@ You can begin with a manually selected, authorized excerpt. If you want to use g
 
 ## Try one complete loop
 
-1. Follow the official [installation instructions](https://github.com/taichuy/1flowbase#installation-or-upgrade), or choose your operating system in the [website quick start](/#get-started). Use a test instance and record its version.
+1. Follow the official [installation instructions](https://github.com/taichuy/1flowbase#quick-start), or choose your operating system in the [website quick start](/#get-started). Use a test instance and record its version.
 2. Create the two Data Models and verify one synthetic record through the generated API.
 3. Build the review and detail screens with React blocks.
 4. Connect an authorized agent through the instance's MCP setup and inspect the available tool contracts.

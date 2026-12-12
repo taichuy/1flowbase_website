@@ -49,7 +49,7 @@ There are also two different kinds of credentials. Provider credentials connect 
 
 The first milestone should be small: one provider, one published model, one synthetic prompt and one matching run log.
 
-1. Follow the [official installation and upgrade instructions](https://github.com/taichuy/1flowbase#installation-or-upgrade) in an isolated test deployment. Record source revision, resolved image versions and provider plugin versions. The moving installer fetches deployment files from main; it is not a pinned release installation.
+1. Follow the [official installation and upgrade instructions](https://github.com/taichuy/1flowbase#quick-start) in an isolated test deployment. Record source revision, resolved image versions and provider plugin versions. The moving installer fetches deployment files from main; it is not a pinned release installation.
 2. Configure an authorized provider and model using the deployment's private settings. Confirm the provider works before building a multi-model graph.
 3. Configure a minimal AgentFlow with Start and LLM nodes. Give its public model a name such as `first-request`, publish it, and use its application API key. Consult the installed version's API panel for its exact endpoint and supported parameters.
 4. Send a synthetic text request. Keep secrets in your private local environment and disable shell tracing or terminal capture that might reveal them.

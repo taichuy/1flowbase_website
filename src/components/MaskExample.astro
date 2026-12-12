@@ -1,0 +1,68 @@
+---
+import type { Locale } from '../config';
+import Icon from './RuntimeIcon.astro';
+import ExampleTabs from './ExampleTabs.astro';
+
+interface Props { lang: Locale }
+const zh = Astro.props.lang === 'zh';
+const token = '{{PROJECT_k7df5q2m}}';
+const maskModes = [
+  {name: zh ? '还原输出' : 'Restore output', restore: true},
+  {name: zh ? '保留占位符' : 'Keep masked', restore: false},
+];
+---
+<div class="mask-sample" data-tabs data-ui-mock="true">
+  <div class="mask-rule"><Icon name="shield" /><strong>{zh ? '自定义规则示例' : 'Example rule'}</strong><code>EXP-[0-9]{'{3}'}</code></div>
+  <ExampleTabs id="mask" label={zh ? '脱敏模式' : 'Masking mode'} options={maskModes} />
+  {maskModes.map(({restore},index)=>(
+    <div id={`mask-panel-${index}`} role="tabpanel" aria-labelledby={`mask-tab-${index}`} hidden={index !== 0} tabindex="0">
+      <ol>
+        <li>
+          <span>{zh ? '原始请求' : 'Original prompt'}</span>
+          <p>{zh ? '查一下 ' : 'Check '}<mark>EXP-042</mark>{zh ? ' 的进度。' : ' status.'}</p>
+        </li>
+        <li>
+          <span>{zh ? '发往模型' : 'Sent to model'}</span>
+          <p>{zh ? '查一下 ' : 'Check '}<mark class="masked">{token}</mark>{zh ? ' 的进度。' : ' status.'}</p>
+        </li>
+        <li>
+          <span>{zh ? '客户端收到' : 'Client sees'}</span>
+          <p><mark class:list={[!restore && 'masked']}>{restore ? 'EXP-042' : token}</mark>{zh ? ' 已确认。' : ' approved.'}</p>
+        </li>
+      </ol>
+      <div class="mask-caption"><Icon name="database" />{restore
+        ? zh ? '普通模式下，本地记录仍可能含有原文。' : 'Local records can still contain the original ID.'
+        : zh ? '严格模式下，网关保存匹配后的脱敏内容。' : 'Strict mode keeps the matched value masked in gateway logs.'}</div>
+    </div>
+  ))}
+</div>
+
+<style>
+.mask-sample {
+  padding: clamp(20px, 2.4vw, 36px);
+  border-radius: 20px;
+  border: 1px solid #d9e7e4;
+  box-shadow: 0 20px 40px -26px #0f3d322b, 0 3px 8px #09262405;
+  background: linear-gradient(145deg, #f5fcfa, #fff 40%);
+}
+.mask-rule, .mask-caption { display: flex; align-items: center; gap: 9px; }
+.mask-rule { margin-bottom: 10px; flex-wrap: wrap; }
+.mask-rule strong { font-size: 1rem; font-weight: 620; }
+.mask-sample :global(svg) { width: 18px; height: 18px; flex: none; stroke-width: 1.8; color: #00785e; }
+.mask-rule code { margin-left: auto; font-size: .8rem; color: #425853; }
+.mask-sample ol { position: relative; padding: 21px 0; }
+.mask-sample ol::before { content: ''; position: absolute; top: 36px; bottom: 56px; left: 5px; width: 1px; background: #c3d7d0; }
+.mask-sample li { padding-left: 28px; position: relative; }
+.mask-sample li::before { content: ''; position: absolute; top: 7px; left: 0; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #80a59b; background: white; box-shadow: 0 0 0 4px white; }
+.mask-sample li:nth-child(2)::before { border-color: #007d60; background: #97edc9; }
+.mask-sample li + li { margin-top: 17px; }
+.mask-sample li span { font-size: .8rem; color: #526961; }
+.mask-sample li p { margin-top: 5px; line-height: 1.65; font-size: 1rem; }
+.mask-sample mark { font: 560 .93em var(--font-mono); background: #fff0d8; color: #884710; border-radius: 5px; padding: 3px 5px; overflow-wrap: anywhere; box-decoration-break: clone; }
+.mask-sample .masked { background: #dff8ed; color: #026749; }
+.mask-caption { border-top: 1px solid #dee9e6; padding-top: 18px; color: #455e57; font-size: .85rem; line-height: 1.6; }
+  @media (max-width: 520px) {
+    .mask-sample li p { font-size: .89rem; }
+    .mask-sample { padding: 16px; }
+  }
+</style>

@@ -1,0 +1,20 @@
+1flowbase displays these marks to identify integrations. Each trademark belongs to its owner. Inclusion does not imply endorsement or affiliation.
+
+claude-color, codex-color, antigravity-color, workbuddy-color, deepseek-color, opencode
+LobeHub Lobe Icons, MIT license (see LICENSE.txt)
+https://github.com/lobehub/lobe-icons/tree/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons
+
+wechat, telegram, discord, docker, postgresql
+Simple Icons 15.16.0, CC0 1.0. Colors adapted for the interface.
+https://github.com/simple-icons/simple-icons/tree/15.16.0
+https://creativecommons.org/publicdomain/zero/1.0/
+
+feishu (icon-park-outline:lark)
+IconPark, Copyright ByteDance, Apache License 2.0 (see Apache-2.0.txt)
+https://github.com/bytedance/IconPark
+https://icon-sets.iconify.design/icon-park-outline/lark/
+
+dingtalk (mingcute:dingtalk-fill)
+MingCute, Copyright MingCute Design, Apache License 2.0 (see Apache-2.0.txt)
+https://github.com/Richard9394/MingCute
+https://icon-sets.iconify.design/mingcute/dingtalk-fill/

@@ -13,7 +13,7 @@ assert.doesNotMatch(home, /<dialog/);
 async function scenario({ platform, userAgent, hints, maxTouchPoints = 0 }) {
   const label = { textContent: 'Local install' };
   let click;
-  const install = { href: 'https://github.com/taichuy/1flowbase/releases/latest',
+  const install = { dataset: {}, removeAttribute() {}, href: 'https://github.com/taichuy/1flowbase/releases/latest',
     querySelector: () => label, addEventListener: (_event, callback) => { click = callback; }, contains: () => false };
   const options = [
     ['windows', 'x64', 'Windows · x64', '1flowbase-windows-x64.zip'],
@@ -23,7 +23,7 @@ async function scenario({ platform, userAgent, hints, maxTouchPoints = 0 }) {
     ['linux', 'arm64', 'Linux · arm64', '1flowbase-linux-arm64.tar.gz'],
   ];
   const summary = { focus() {} };
-  const selector = { open: false, contains: () => false, querySelector(value) {
+  const selector = { open: false, addEventListener() {}, contains: () => false, querySelector(value) {
     if (value === 'summary') return summary;
     const match = value.match(/data-download-os="(.*?)"\]\[data-download-arch="(.*?)"/);
     const option = match && options.find(([os, arch]) => os === match[1] && arch === match[2]);
@@ -36,7 +36,7 @@ async function scenario({ platform, userAgent, hints, maxTouchPoints = 0 }) {
     return null;
   }, querySelectorAll: () => [], addEventListener() {} };
   const navigator = { userAgent, platform, maxTouchPoints, userAgentData: hints && { platform, getHighEntropyValues: async () => hints } };
-  vm.runInNewContext(ts.transpileModule(script, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, { document, navigator, Node: class {} });
+  vm.runInNewContext(ts.transpileModule(script, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, { window: {addEventListener() {}}, document, navigator, Node: class {} });
   await new Promise(resolve => setImmediate(resolve));
   let prevented = false;
   click({ preventDefault() { prevented = true; } });

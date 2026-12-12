@@ -61,26 +61,6 @@ for (const reduced of [false, true]) {
     assert.equal(store.get('1flowbase:hero-motion'),'on');
   }
 }
-const copy = await readFile(new URL('../src/data/home.ts', import.meta.url), 'utf8');
-assert.ok(copy.includes("headline: ['从 AI Gateway', '到完整 AI 应用']"));
-assert.ok(copy.includes("headline: ['From AI Gateway', 'to complete AI applications.']"));
-assert.ok(copy.includes('从 Agent 聊天记录中，长出你的应用。'));
-assert.ok(copy.includes('From agent conversations, grow your applications.'));
-for (const path of ['../dist/index.html', '../dist/zh/index.html']) {
-  const html = await readFile(new URL(path, import.meta.url), 'utf8');
-  assert.equal((html.match(/class="hero-flow-layers"[^>]*>[\s\S]*?<\/ol>/)?.[0].match(/<li\b/g) ?? []).length, 6, 'Six layers');
-  assert.equal((html.match(/class="hero-flow-client"/g) ?? []).length, 3, 'Three independent client columns');
-  for (const label of ['DB', 'CRUD API', 'Workflow API', 'React Block']) assert.ok(html.includes(label));
-  assert.ok(!html.includes('data-flow-toggle'));
-  assert.ok(html.includes('data-flow-tooltip'));
-  assert.ok(html.includes('role="switch"'));
-
-  assert.equal((html.match(/<button\b[^>]*\bdata-flow-node/g) ?? []).length, 18, 'All nodes expose explanations');
-  assert.ok(!html.includes('从你熟悉的本地 Agent 开始'));
-  const labels=Array.from(html.matchAll(/<button\b[^>]*data-flow-node[^>]*>[\s\S]*?<span[^>]*>([^<]+)<\/span>/g),m=>m[1]);
-  const expected=path.includes('/zh/')?['Codex','Claude Code','DeepSeek harness','1flowbase 网关 · Chat','Agent 对话记录','业务数据','DB','CRUD API','Workflow API','React Block','Token 用量','知识库','业务管理','报表','GUI 图形界面','MCP 工具接口','用户','Agent']:['Codex','Claude Code','DeepSeek harness','1flowbase Gateway · Chat','Agent conversations','Business data','DB','CRUD API','Workflow API','React Block','Token usage','Knowledge base','Business tools','Reports','GUI interface','MCP tools','People','Agents'];
-  assert.deepEqual(labels,expected,'Row-major card order including gateway');
-}
 // Test actual beam setup, timing, pause/resume and resize with deterministic geometry.
 const beamSource = await readFile(new URL('../src/lib/heroBeam.ts', import.meta.url), 'utf8');
 const module = { exports: {} };
@@ -118,27 +98,63 @@ const before=check();active.forEach(a=>a.currentTime=before.cards[7].start+befor
 fixture.dataset.motion='paused';beam.sync();const paused=active[0].currentTime;assert.ok(active.every(a=>a.state==='paused'));fixture.dataset.motion='playing';beam.sync();assert.equal(active[0].currentTime,paused,'Resume keeps card and arc position');
 panels.forEach((p,i)=>{p.width=i===3?326:155;p.height=70;});resize();active=allAnimations.filter(a=>a.state!=='cancelled');const after=check();assert.ok(Math.abs(active[0].currentTime-(after.cards[7].start+after.cards[7].duration*.4))<1e-8,'Resize preserves card and proportional perimeter position');
 fixture.dataset.motion='static';beam.sync();assert.ok(active.every(a=>a.state==='paused'));beam.destroy();assert.ok(allAnimations.every(a=>a.state==='cancelled'));
-console.log('PASS: constant 260px/s SVG arc speed, 18 clockwise card loops from upper-right, single-card order, resize continuity, pause/resume, switch/session, hover/focus/tooltip/offscreen/hidden/reduced-motion, preserved layout and copy');
+console.log('PASS: constant 260px/s SVG arc speed, 18 clockwise card loops from upper-right, single-card order, resize continuity, pause/resume, switch/session, hover/focus/tooltip/offscreen/hidden/reduced-motion, legacy beam component');
 
-const home = await readFile(new URL('../src/components/HomePage.astro',import.meta.url),'utf8');
-const conversation = await readFile(new URL('../src/components/HeroConversation.astro',import.meta.url),'utf8');
-assert.ok(home.indexOf('<HeroConversation')<home.indexOf('architecture-section')&&home.indexOf('architecture-section')<home.indexOf('<HeroFlow'),'Conversation visual precedes unchanged architecture');
-assert.ok(!conversation.includes('.png'),'No embedded screenshot');
-assert.ok(conversation.includes('构建示例')&&conversation.includes('sample data'));
-assert.ok(!conversation.includes('+33%')&&!conversation.includes('-17%'),'No pretend trend metrics');
-assert.ok(conversation.includes('prefers-reduced-motion:reduce'));
-assert.ok(copy.includes("primary: '快速开始', secondary: 'GitHub'"));
-assert.ok(home.includes('href="#get-started"')&&home.includes('href={SITE.repository}'));
-const demoScript=conversation.match(/<script>([\s\S]*?)<\/script>/)[1];
-const demoEvents={};const tabEvents=[];const tabs=Array.from({length:3},(_,i)=>({attrs:{},tabIndex:0,setAttribute(k,v){this.attrs[k]=v;},focus(){demoEvents.focus=i;},addEventListener(k,f){(tabEvents[i]??={})[k]=f;}}));
-const demoPanels=Array.from({length:3},()=>({hidden:false}));const dialog={open:false,showModal(){this.open=true;},close(){this.open=false;demoEvents.close();},addEventListener(k,f){demoEvents[k]=f;},getBoundingClientRect(){return {left:0,right:100,top:0,bottom:100};}};
-const trigger={focus(){demoEvents.returned=true;},addEventListener(_k,f){demoEvents.trigger=f;}};
-const root={querySelectorAll:s=>s==='[data-demo-tab]'?tabs:demoPanels,querySelector:s=>s==='dialog'?dialog:trigger};
-vm.runInNewContext(ts.transpileModule(demoScript,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,{document:{querySelectorAll:()=>[root]}});
-tabEvents[1].click();assert.equal(tabs[1].attrs['aria-selected'],'true');assert.equal(demoPanels[1].hidden,false);assert.equal(demoPanels[0].hidden,true);
-tabEvents[1].keydown({key:'ArrowRight',preventDefault(){}});assert.equal(demoEvents.focus,2);assert.equal(tabs[2].tabIndex,0);
-tabEvents[2].keydown({key:'Home',preventDefault(){}});assert.equal(demoEvents.focus,0);assert.equal(demoPanels[0].hidden,false);
-tabEvents[0].keydown({key:'ArrowLeft',preventDefault(){}});assert.equal(demoEvents.focus,2);
-demoEvents.trigger();assert.equal(dialog.open,true);demoEvents.click({target:dialog,clientX:110,clientY:110});assert.equal(dialog.open,false);assert.equal(demoEvents.returned,true);
-for(const path of ['../dist/index.html','../dist/zh/index.html']){const html=await readFile(new URL(path,import.meta.url),'utf8');assert.ok(html.includes('data-conversation-demo'));assert.equal((html.match(/data-demo-tab=/g)??[]).length,3);assert.ok(html.includes('sample-conversation'));}
-console.log('PASS: selected new hero copy/CTA targets, no raster hero, explicit sample data, working tabs/keyboard/local-source dialog, reduced-motion static');
+const machine = await readFile(new URL('../src/components/GatewayIllustration.astro',import.meta.url),'utf8');
+assert.ok(machine.includes('prefers-reduced-motion:no-preference'));
+const example = await readFile(new URL('../src/components/ExampleTabs.astro',import.meta.url),'utf8');
+const tabsScript = example.match(/<script>([\s\S]*?)<\/script>/)[1];
+for (const count of [2,3]) {
+  let focused;
+  const tabs = Array.from({length:count}, (_,i)=>({
+    attrs:{}, handlers:{}, tabIndex: -1,
+    setAttribute(k,v){this.attrs[k]=v;},
+    getAttribute(k){if (k==='aria-controls') return 'panel-'+i;},
+    focus(){focused=i;},
+    addEventListener(k,fn){this.handlers[k]=fn;},
+  }));
+  const panels = Object.fromEntries(tabs.map((_,i)=>['panel-'+i,{hidden:i!==0}]));
+  const doc = { querySelectorAll:()=>[{querySelectorAll:()=>tabs}], getElementById:id=>panels[id] };
+  vm.runInNewContext(ts.transpileModule(tabsScript,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText, {document:doc});
+  function checkSelected(index) {
+    tabs.forEach((tab,i)=>{
+      assert.equal(tab.attrs['aria-selected'],String(i===index));
+      assert.equal(tab.tabIndex,i===index?0:-1);
+      assert.equal(panels['panel-'+i].hidden,i!==index);
+    });
+  }
+  tabs[1].handlers.click();
+  checkSelected(1);
+  for (const [key,expected] of [['Home',0],['ArrowLeft',count-1],['ArrowRight',0],['End',count-1]]) {
+    const active = tabs.find(t=>t.tabIndex===0);
+    active.handlers.keydown({key, preventDefault(){}});
+    assert.equal(focused,expected);
+    checkSelected(expected);
+  }
+}
+
+for (const prefix of ['', '/zh']) {
+  const html = await readFile(new URL(`../dist${prefix}/index.html`,import.meta.url),'utf8');
+  const hero = html.match(/<section class="runtime-hero"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(hero.includes(prefix ? '切换 AI 助手' : 'Switch agents.'));
+  assert.ok(hero.includes(prefix ? '保留项目记忆' : 'Keep your history.'));
+  assert.ok(hero.includes('class="flow-machine"') && !/\.(png|jpe?g|webp)\b/.test(hero.replace(/<dialog[\s\S]*?<\/dialog>/,'')), 'Native SVG hero');
+  assert.ok(hero.includes('href="#get-started"')&&hero.includes('data-local-install'));
+  assert.ok(html.includes('BOOTSTRAP_ROOT_PASSWORD') && html.includes('.env'), 'First launch password instructions');
+  assert.ok(hero.includes('preload="none"') && !/<video[^>]*\ssrc=/.test(hero), 'Video stays on demand');
+  assert.equal((hero.match(/data-download-os="/g)??[]).length,5);
+  assert.ok(hero.includes(`href="${prefix}/docs/agent-logs-local/"`));
+  assert.ok(hero.includes(`href="${prefix}/templates/ai-gateway-form-router/"`));
+  assert.ok(html.includes(prefix?'模拟数据':'Sample data'));
+  for (const text of ['EXP-042','50,000','50,001','/v1/models','/v1/messages','FLOWBASE_API_KEY']) assert.ok(html.includes(text),text);
+  for (const [group,count] of Object.entries({history:3,'gateway-client':3,mask:2,install:3})) {
+    for(let i=0;i<count;i++) {
+      assert.ok(html.includes(`aria-controls="${group}-panel-${i}"`));
+      assert.ok(html.includes(`id="${group}-panel-${i}"`));
+      assert.ok(html.includes(`aria-labelledby="${group}-tab-${i}"`));
+    }
+  }
+  assert.ok(html.includes('data-link-location="header"'));
+  assert.match(html, /<a[^>]+href="https:\/\/github.com\/taichuy\/1flowbase"[^>]+data-intent="star"/);
+}
+console.log('PASS: two locales, direct task links, native SVG, lazy video, five packages, synthetic evidence and accessible example tabs');

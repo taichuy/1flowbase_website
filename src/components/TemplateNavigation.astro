@@ -26,7 +26,7 @@ const columns: ProductColumn[] =
           links: [
             { label: 'AI 网关与智能路由', href: localePath(lang, '/#gateway') },
             { label: '流式隐私脱敏', href: localePath(lang, '/docs/privacy-masking/') },
-            { label: '多端 Agent 记忆', href: localePath(lang, '/#capabilities') },
+            { label: '编程助手会话归档', href: localePath(lang, '/#capabilities') },
             { label: '渐进式 MCP 与权限', href: localePath(lang, '/#mcp-engine') },
             { label: '数据表与 React 区块', href: localePath(lang, '/#templates') },
           ],
@@ -59,7 +59,7 @@ const columns: ProductColumn[] =
           links: [
             { label: 'AI Gateway & Routing', href: localePath(lang, '/#gateway') },
             { label: 'Streaming PII Masking', href: localePath(lang, '/docs/privacy-masking/') },
-            { label: 'Cross-Agent Memory', href: localePath(lang, '/#capabilities') },
+            { label: 'Agent Session Archive', href: localePath(lang, '/#capabilities') },
             { label: 'Progressive MCP & RBAC', href: localePath(lang, '/#mcp-engine') },
             { label: 'Tables & React UI Blocks', href: localePath(lang, '/#templates') },
           ],
@@ -116,7 +116,9 @@ const columns: ProductColumn[] =
               class="product-mega-link"
               href={item.href}
               target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noreferrer' : undefined}
+              rel={item.href === SITE.repository ? 'noopener' : item.external ? 'noreferrer' : undefined}
+              referrerpolicy={item.href === SITE.repository ? 'origin' : undefined}
+              data-link-location="product_menu"
             >
               <span>{item.label}</span>
               {item.githubStars && (

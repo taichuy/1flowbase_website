@@ -3,6 +3,7 @@ import { SITE, type Locale, localePath } from '../config';
 import { homeCopy } from '../data/home';
 import Icon from './RuntimeIcon.astro';
 import HomeVisualSections from './HomeVisualSections.astro';
+import IntroVideo from './IntroVideo.astro';
 import '../styles/home.css';
 
 interface Props {
@@ -67,7 +68,6 @@ const jumpIcons = ['route', 'shield', 'database', 'layout'];
           {c.leadBold}{c.leadBody}
         </p>
 
-        <!-- Preserved dual install buttons: Local binary split button + Docker deploy -->
         <div class="hero-actions">
           <div class="local-download">
             <a
@@ -111,6 +111,8 @@ const jumpIcons = ['route', 'shield', 'database', 'layout'];
               </div>
             </details>
           </div>
+
+          <IntroVideo lang={lang} />
 
           <a
             class="button-secondary"

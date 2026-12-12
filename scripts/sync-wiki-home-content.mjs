@@ -226,7 +226,11 @@ try {
   await mkdir(temporaryAssets, { recursive: true });
   const repoAssets = path.join(temporaryDocs, 'assets');
   if (await exists(repoAssets)) {
-    await cp(repoAssets, temporaryAssets, { recursive: true });
+    // Videos are streamed from the docs repository, never shipped as site assets.
+    await cp(repoAssets, temporaryAssets, {
+      recursive: true,
+      filter: (src) => src !== path.join(repoAssets, 'videos'),
+    });
   }
 
   const replaceDir = async (source, destination) => {

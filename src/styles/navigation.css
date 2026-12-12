@@ -87,6 +87,8 @@
 .site-header .language-link { display: inline-flex; align-items: center; gap: 6px; font-size: .83rem; }
 @media (max-width: 959px) {
   .site-header .header-row { gap: 8px; height: 64px; }
+  .mobile-navigation .product-mega-grid { grid-template-columns: minmax(0, 1fr); }
+  .mobile-navigation .product-mega-link { flex-wrap: wrap; white-space: normal; }
   .site-header .github-icon-link { padding: 4px 6px; gap: 6px; }
   .site-header .mobile-menu-toggle { border: 0; width: 36px; }
   .site-header .header-actions { gap: 3px; }

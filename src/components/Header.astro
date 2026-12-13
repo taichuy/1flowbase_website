@@ -1,9 +1,7 @@
 ---
 import Logo from './Logo.astro';
-import CommunityNavigation from './CommunityNavigation.astro';
-import ResourcesNavigation from './ResourcesNavigation.astro';
-import SolutionsNavigation from './SolutionsNavigation.astro';
-import TemplateNavigation from './TemplateNavigation.astro';
+import NavigationPanel from './NavigationPanel.astro';
+import { navigation } from '../data/navigation';
 import '../styles/navigation.css';
 import { SITE, type Locale, localePath } from '../config';
 
@@ -24,24 +22,9 @@ const switchHref =
       ? path.replace(/^\/zh/, '') || '/'
       : `/zh${path === '/' ? '/' : path}`);
 
-const isFeaturesActive = path.startsWith(localePath(lang, '/features/'));
-const isSolutionsActive =
-  path.startsWith(localePath(lang, '/templates/')) ||
-  path.startsWith(localePath(lang, '/use-cases/')) ||
-  path.startsWith(localePath(lang, '/alternatives/')) ||
-  path.startsWith(localePath(lang, '/forward-deployed-engineering/'));
-const isCommunityActive = path.startsWith(localePath(lang, '/blog/'));
-const isResourcesActive =
-  path.startsWith(localePath(lang, '/docs/')) ||
-  path.startsWith(localePath(lang, '/license/'));
-
 const labels =
   lang === 'zh'
     ? {
-        product: '产品',
-        solutions: '方案',
-        community: '社区',
-        resources: '资源',
         language: 'EN',
         menu: '打开导航',
         close: '关闭导航',
@@ -50,10 +33,6 @@ const labels =
         switchLanguage: 'Switch to English',
       }
     : {
-        product: 'Product',
-        solutions: 'Solutions',
-        community: 'Community',
-        resources: 'Resources',
         language: '中文',
         menu: 'Open navigation',
         close: 'Close navigation',
@@ -61,6 +40,7 @@ const labels =
         home: SITE.homeAnchor.en,
         switchLanguage: '切换到中文',
       };
+const menus = navigation(lang,path);
 ---
 
 <header class="site-header" data-site-header>
@@ -71,74 +51,21 @@ const labels =
     </a>
 
     <nav class="desktop-navigation" aria-label={labels.navigation}>
-      <div class="desktop-docs product-disclosure" data-disclosure>
-        <button
-          type="button"
-          class:list={['navigation-toggle', isFeaturesActive && 'is-active-section']}
-          aria-expanded="false"
-          aria-controls="desktop-product-panel"
-          data-disclosure-toggle
-        >
-          {labels.product}
-          <svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
-        </button>
-        <div id="desktop-product-panel" class="desktop-docs-panel product-mega-panel" hidden>
-          <TemplateNavigation lang={lang} />
+      {menus.map((menu)=>(
+        <div class="desktop-docs" data-disclosure>
+          <button type="button" class:list={['navigation-toggle',menu.active && 'is-active-section']}
+            aria-expanded="false" aria-controls={`desktop-${menu.id}-panel`} data-disclosure-toggle>
+            {menu.title}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
+          </button>
+          <div id={`desktop-${menu.id}-panel`} class="desktop-docs-panel" hidden>
+            <NavigationPanel menu={menu} lang={lang}/>
+          </div>
         </div>
-      </div>
-
-      <div class="desktop-docs" data-disclosure>
-        <button
-          type="button"
-          class:list={['navigation-toggle', isSolutionsActive && 'is-active-section']}
-          aria-expanded="false"
-          aria-controls="desktop-solutions-panel"
-          data-disclosure-toggle
-        >
-          {labels.solutions}
-          <svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
-        </button>
-        <div id="desktop-solutions-panel" class="desktop-docs-panel compact-popover-panel" hidden>
-          <SolutionsNavigation lang={lang} />
-        </div>
-      </div>
-
-      <div class="desktop-docs" data-disclosure>
-        <button
-          type="button"
-          class:list={['navigation-toggle', isCommunityActive && 'is-active-section']}
-          aria-expanded="false"
-          aria-controls="desktop-community-panel"
-          data-disclosure-toggle
-        >
-          {labels.community}
-          <svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
-        </button>
-        <div id="desktop-community-panel" class="desktop-docs-panel compact-popover-panel" hidden>
-          <CommunityNavigation lang={lang} />
-        </div>
-      </div>
-
-      <div class="desktop-docs" data-disclosure>
-        <button
-          type="button"
-          class:list={['navigation-toggle', isResourcesActive && 'is-active-section']}
-          aria-expanded="false"
-          aria-controls="desktop-resources-panel"
-          data-disclosure-toggle
-        >
-          {labels.resources}
-          <svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
-        </button>
-        <div id="desktop-resources-panel" class="desktop-docs-panel compact-popover-panel" hidden>
-          <ResourcesNavigation lang={lang} />
-        </div>
-      </div>
-      <a href={localePath(lang, '/docs/')} aria-current={path === localePath(lang, '/docs/') ? 'page' : undefined}>{lang === 'zh' ? '文档' : 'Docs'}</a>
+      ))}
     </nav>
 
     <div class="header-actions">
-      <a class="language-link" href={switchHref} aria-label={labels.switchLanguage} lang={lang === 'zh' ? 'en' : 'zh-CN'}>
+      <a class="language-link" href={switchHref==='/license/' ? localePath('en',switchHref) : switchHref} aria-label={labels.switchLanguage} lang={lang === 'zh' ? 'en' : 'zh-CN'}>
         {labels.language}
       </a>
       <a
@@ -175,31 +102,15 @@ const labels =
 
   <div id="mobile-navigation" class="mobile-navigation" hidden>
     <nav class="site-container" aria-label={labels.navigation}>
-      <div class="mobile-docs" data-disclosure>
-        <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="mobile-product-panel" data-disclosure-toggle>
-          {labels.product}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
-        </button>
-        <div id="mobile-product-panel" hidden><TemplateNavigation lang={lang} /></div>
-      </div>
-      <div class="mobile-docs" data-disclosure>
-        <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="mobile-solutions-panel" data-disclosure-toggle>
-          {labels.solutions}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
-        </button>
-        <div id="mobile-solutions-panel" hidden><SolutionsNavigation lang={lang} /></div>
-      </div>
-      <div class="mobile-docs" data-disclosure>
-        <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="mobile-community-panel" data-disclosure-toggle>
-          {labels.community}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
-        </button>
-        <div id="mobile-community-panel" hidden><CommunityNavigation lang={lang} /></div>
-      </div>
-      <div class="mobile-docs" data-disclosure>
-        <button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="mobile-resources-panel" data-disclosure-toggle>
-          {labels.resources}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
-        </button>
-        <div id="mobile-resources-panel" hidden><ResourcesNavigation lang={lang} /></div>
-      </div>
-      <a class="mobile-primary-link" href={localePath(lang, '/docs/')}>{lang === 'zh' ? '文档' : 'Docs'}</a>
+      {menus.map((menu)=>(
+        <div class="mobile-docs" data-disclosure>
+          <button type="button" class:list={['navigation-toggle',menu.active && 'is-active-section']} aria-expanded="false"
+            aria-controls={`mobile-${menu.id}-panel`} data-disclosure-toggle>
+            {menu.title}<svg aria-hidden="true" viewBox="0 0 12 12"><path d="m2.5 4.5 3.5 3 3.5-3" /></svg>
+          </button>
+          <div id={`mobile-${menu.id}-panel`} hidden><NavigationPanel menu={menu} lang={lang}/></div>
+        </div>
+      ))}
       <a
         class="github-link mobile-github"
         href={SITE.repository}
@@ -216,10 +127,8 @@ const labels =
   </div>
 
   <nav class="navigation-fallback site-container flex flex-wrap gap-4 py-4 text-sm font-semibold" aria-label={labels.navigation}>
-    <a href={localePath(lang, '/features/')}>{labels.product}</a>
-    <a href={localePath(lang, '/templates/')}>{labels.solutions}</a>
-    <a href={localePath(lang, '/blog/')}>{labels.community}</a>
-    <a href={localePath(lang, '/docs/')}>{labels.resources}</a>
+    {menus.map(menu=><a href={localePath(lang,menu.paths[0])}>{menu.title}</a>)}
+    <a href={localePath(lang,'/license/')}>{lang==='zh'?'开源与社区版协议':'Community license'}</a>
     <a href={SITE.repository}>GitHub</a>
   </nav>
 </header>
@@ -257,7 +166,7 @@ const labels =
   const header = document.querySelector<HTMLElement>('[data-site-header]')!;
   const mobileToggle = header.querySelector<HTMLButtonElement>('.mobile-menu-toggle')!;
   const toggles = [...header.querySelectorAll<HTMLButtonElement>('[aria-controls]')];
-  const hoverOpenedAt = new WeakMap<HTMLButtonElement, number>();
+
   const pinnedOpen = new WeakSet<HTMLButtonElement>();
 
   const setExpanded = (toggle: HTMLButtonElement, expanded: boolean) => {
@@ -275,7 +184,6 @@ const labels =
       if (!desktopHover.matches || event.pointerType === 'touch') return;
       toggles.filter((button) => button !== toggle && button !== mobileToggle).forEach((button) => setExpanded(button, false));
       if (toggle.getAttribute('aria-expanded') !== 'true') {
-        hoverOpenedAt.set(toggle, Date.now());
         setExpanded(toggle, true);
       }
     });
@@ -293,8 +201,7 @@ const labels =
   toggles.forEach((toggle) =>
     toggle.addEventListener('click', () => {
       const isCurrentlyOpen = toggle.getAttribute('aria-expanded') === 'true';
-      const openedJustNowByHover = Date.now() - (hoverOpenedAt.get(toggle) ?? 0) < 450;
-      if (isCurrentlyOpen && toggle !== mobileToggle && desktopHover.matches && openedJustNowByHover && !pinnedOpen.has(toggle)) {
+      if (isCurrentlyOpen && toggle !== mobileToggle && desktopHover.matches && !pinnedOpen.has(toggle)) {
         pinnedOpen.add(toggle);
         return;
       }

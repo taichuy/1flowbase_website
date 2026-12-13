@@ -1,0 +1,19 @@
+---
+import type { Locale } from '../config';
+import reader from '../lib/sessionReader.mjs?raw';
+import viewer from '../lib/sessionViewer.js?raw';
+import styles from '../styles/sessionTool.css?raw';
+interface Props {lang:Locale; history:boolean}
+const {lang, history} = Astro.props;
+// Only our static source enters srcdoc. Private files stay inside an opaque-origin frame.
+const doc = `<!doctype html><html lang="${lang}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<style>${styles}</style></head><body data-view="${history?'messages':'usage'}">
+<script type="module">${reader}\n${viewer}</${'script'}></body></html>`;
+---
+<iframe srcdoc={doc} title={lang==='zh'?'本地会话查看与用量分析':'Local session and token viewer'} sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>
+<style>
+iframe{display:block;width:100%;height:490px;border:1px solid #d7e4f4;border-radius:18px;background:white;margin:19px 0;box-shadow:0 8px 30px #19468e0a}
+@media(max-width:600px){iframe{height:565px}}
+</style>

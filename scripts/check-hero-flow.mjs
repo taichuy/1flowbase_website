@@ -107,15 +107,19 @@ const tabsScript = example.match(/<script>([\s\S]*?)<\/script>/)[1];
 for (const count of [2,3]) {
   let focused;
   const tabs = Array.from({length:count}, (_,i)=>({
-    attrs:{}, handlers:{}, tabIndex: -1,
+    id:'history-tab-'+i, attrs:{}, handlers:{}, tabIndex: -1,
     setAttribute(k,v){this.attrs[k]=v;},
     getAttribute(k){if (k==='aria-controls') return 'panel-'+i;},
     focus(){focused=i;},
     addEventListener(k,fn){this.handlers[k]=fn;},
   }));
   const panels = Object.fromEntries(tabs.map((_,i)=>['panel-'+i,{hidden:i!==0}]));
-  const doc = { querySelectorAll:()=>[{querySelectorAll:()=>tabs}], getElementById:id=>panels[id] };
-  vm.runInNewContext(ts.transpileModule(tabsScript,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText, {document:doc});
+  const location = {hash:'#history-tab-1'};
+  const events = {};
+  const window = {addEventListener:(key,fn)=>{events[key]=fn;}};
+  const root = {querySelectorAll:()=>tabs,closest:()=>({id:'capabilities'})};
+  const doc = { querySelectorAll:selector=>selector==='[data-tabs]'?[root]:[], getElementById:id=>panels[id] };
+  vm.runInNewContext(ts.transpileModule(tabsScript,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText, {document:doc,window,location});
   function checkSelected(index) {
     tabs.forEach((tab,i)=>{
       assert.equal(tab.attrs['aria-selected'],String(i===index));
@@ -123,6 +127,10 @@ for (const count of [2,3]) {
       assert.equal(panels['panel-'+i].hidden,i!==index);
     });
   }
+  checkSelected(1);
+  location.hash = '#capabilities';
+  events.hashchange();
+  checkSelected(0);
   tabs[1].handlers.click();
   checkSelected(1);
   for (const [key,expected] of [['Home',0],['ArrowLeft',count-1],['ArrowRight',0],['End',count-1]]) {
@@ -136,15 +144,33 @@ for (const count of [2,3]) {
 for (const prefix of ['', '/zh']) {
   const html = await readFile(new URL(`../dist${prefix}/index.html`,import.meta.url),'utf8');
   const hero = html.match(/<section class="runtime-hero"[\s\S]*?<\/section>/)?.[0] ?? '';
-  assert.ok(hero.includes(prefix ? '切换 AI 助手' : 'Switch agents.'));
-  assert.ok(hero.includes(prefix ? '保留项目记忆' : 'Keep your history.'));
-  assert.ok(hero.includes('class="flow-machine"') && !/\.(png|jpe?g|webp)\b/.test(hero.replace(/<dialog[\s\S]*?<\/dialog>/,'')), 'Native SVG hero');
+  assert.ok(hero.includes(prefix ? '让 AI 用上' : 'Connect AI to'));
+  assert.ok(hero.includes(prefix ? '你的业务数据' : 'your data.'));
+  for (const control of ['data-order','data-record="project"','data-record="order"','data-allowed','data-denied','demo_permission_toggle','/docs/quickstart-mcp/']) assert.ok(hero.includes(control),control);
+  const tour = html.slice(html.indexOf('id="tour"'),html.indexOf('id="comparison"'));
+  assert.ok(!tour.includes('data-order-board') && !tour.includes('home_pillar_click'));
+  assert.ok(!tour.includes('<details'), 'Product demos should be visible without expanding anything');
+  assert.ok(tour.includes('wb-mode-app') && tour.includes('wb-mode-gateway'));
+  assert.ok(tour.includes('data-preview') && tour.includes('type="search"'));
+  for (const id of ['view-0','view-1','view-2']) {
+    assert.ok(tour.includes(`aria-controls="${id}"`) && tour.includes(`id="${id}"`), id);
+  }
+  for (const control of ['data-copy-note','data-mask','data-retry']) assert.ok(tour.includes(control));
+  for (const id of ['capabilities', 'gateway', 'privacy', 'templates']) {
+    assert.match(tour, new RegExp(`<div [^>]*class="[^"]*demo-frame[^"]*"[^>]*id="show-${id}"[^>]*>`));
+    assert.ok(html.includes(`href="${prefix}/#${id}"`) && tour.includes(`id="${id}"`), id);
+  }
+  assert.ok(html.includes(`/images/og-home-${prefix ? 'zh' : 'en'}.png`));
+  for (const location of ['hero', 'closing']) {
+    const link = html.match(/<a\s[^>]+>/g)?.find(tag => tag.includes('data-intent="star"') && tag.includes(`data-link-location="${location}"`));
+    assert.ok(link?.includes('href="https://github.com/taichuy/1flowbase"'), location);
+  }
   assert.ok(hero.includes('href="#get-started"')&&hero.includes('data-local-install'));
   assert.ok(html.includes('BOOTSTRAP_ROOT_PASSWORD') && html.includes('.env'), 'First launch password instructions');
   assert.ok(hero.includes('preload="none"') && !/<video[^>]*\ssrc=/.test(hero), 'Video stays on demand');
   assert.equal((hero.match(/data-download-os="/g)??[]).length,5);
-  assert.ok(hero.includes(`href="${prefix}/docs/agent-logs-local/"`));
-  assert.ok(hero.includes(`href="${prefix}/templates/ai-gateway-form-router/"`));
+  assert.ok(html.includes(`href="${prefix}/docs/agent-logs-local/"`));
+  assert.ok(html.includes(`href="${prefix}/templates/ai-gateway-form-router/"`));
   assert.ok(html.includes(prefix?'模拟数据':'Sample data'));
   for (const text of ['EXP-042','50,000','50,001','/v1/models','/v1/messages','FLOWBASE_API_KEY']) assert.ok(html.includes(text),text);
   for (const [group,count] of Object.entries({history:3,'gateway-client':3,mask:2,install:3})) {
@@ -154,7 +180,16 @@ for (const prefix of ['', '/zh']) {
       assert.ok(html.includes(`aria-labelledby="${group}-tab-${i}"`));
     }
   }
+  const header = html.match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
+  for (const view of ['desktop','mobile']) {
+    for (const group of ['product','solutions','docs','community']) {
+      assert.ok(header.includes(`id="${view}-${group}-panel"`));
+    }
+    assert.ok(!header.includes(`id="${view}-resources-panel"`));
+    const docs = header.split(`id="${view}-docs-panel"`)[1].split(`aria-controls="${view}-community-panel"`)[0];
+    assert.ok(docs.includes(`href="${prefix}/license/"`) && docs.includes(prefix?'社区版协议':'community license'));
+  }
   assert.ok(html.includes('data-link-location="header"'));
   assert.match(html, /<a[^>]+href="https:\/\/github.com\/taichuy\/1flowbase"[^>]+data-intent="star"/);
 }
-console.log('PASS: two locales, direct task links, native SVG, lazy video, five packages, synthetic evidence and accessible example tabs');
+console.log('PASS: two locales, direct task links, interactive workspace, GitHub Star links, lazy video, five packages, synthetic evidence and accessible example tabs');

@@ -1,0 +1,55 @@
+---
+import {localePath, type Locale} from '../config';
+import type {navigation} from '../data/navigation';
+import Icon from './RuntimeIcon.astro';
+
+interface Props {
+  menu: ReturnType<typeof navigation>[number];
+  lang: Locale;
+}
+const {menu,lang} = Astro.props;
+const current = Astro.url.pathname.replace(/index\.html$/, '');
+const isCurrent = (href:string) => href.replace(/index\.html$/, '') === current;
+const license = localePath(lang,'/license/');
+---
+<div class="nav-groups">
+  {menu.groups.map(({heading,items})=>(
+    <div>
+      <p>{heading}</p>
+      <ul>
+        {items.map(({label,href,icon,external})=>(
+          <li><a href={href} target={external?'_blank':undefined} rel={external?'noopener noreferrer':undefined}
+            aria-current={isCurrent(href)?'page':undefined}>
+            <Icon name={icon}/><span>{label}</span>
+            {external && <Icon name="arrowUpRight"/>}
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
+{menu.id==='docs' && (
+  <a class="license-row" href={license} aria-current={isCurrent(license)?'page':undefined}>
+    <Icon name="book"/><span>{lang==='zh'?'开源与社区版协议':'Open-source & community license'}</span>
+    <small>Apache 2.0</small><Icon name="arrow"/>
+  </a>
+)}
+<style>
+.nav-groups{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px 16px 16px}
+.nav-groups>div+div{border-left:1px solid #e5edf5;padding-left:16px}
+p{padding:0 10px 8px;color:#64748b;font-size:12px;font-weight:600;letter-spacing:.04em}
+a{display:flex;align-items:center;gap:10px;color:#1a3349;font-size:14px;line-height:1.45;font-weight:540;padding:11px 10px;border-radius:9px}
+a :global(svg){flex:none;width:17px;height:17px;stroke-width:1.8;color:#52718c}
+a :global(svg:last-child){margin-left:auto;width:14px;height:14px}
+a:hover,a:focus-visible,a[aria-current]{color:#1056c8;background:#eef5ff}
+a:hover :global(svg),a[aria-current] :global(svg){color:inherit}
+.license-row{border-radius:0;border-top:1px solid #e3ebf3;padding:15px 26px;background:#f7fafd}
+small{color:#577389;font-size:11px}
+@media(max-width:959px){
+  .nav-groups{display:block;padding:0 4px 8px}
+  .nav-groups>div+div{border:0;padding:0;margin-top:12px}
+  p{padding-bottom:3px}
+  a{min-height:44px}
+  .license-row{padding:12px 14px;border-radius:8px;flex-wrap:wrap}
+}
+</style>

@@ -1,4 +1,5 @@
 ---
+import ComparisonTrial from './ComparisonTrial.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, localePath, type Locale } from '../config';
 import { alternativesByLocale, type AlternativeComparison } from '../data/alternatives';
@@ -125,6 +126,9 @@ const structuredData = [
             </ul>
           </div>
         </section>
+
+        {['litellm-security-alternative','nocobase','nocobase-retool'].includes(item.slug) &&
+          <ComparisonTrial zh={zh} gateway={['litellm-security-alternative'].includes(item.slug)} />}
 
         <!-- Full Architecture Matrix -->
         <section>

@@ -39,6 +39,21 @@ const { id, label, options } = Astro.props;
       });
       if (focus) tabs[index]?.focus();
     };
+    const followAnchor = () => {
+      const index = tabs.findIndex(tab => '#' + tab.id === location.hash);
+      if (index >= 0) select(index);
+      else if (location.hash && root.closest('section')?.id === location.hash.slice(1)) select(0);
+    };
+    followAnchor();
+    window.addEventListener('hashchange', followAnchor);
+    // A repeated visit to the current hash does not trigger hashchange.
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach(link => {
+      if (tabs.some(tab => link.hash === '#' + tab.id) || link.hash === '#' + root.closest('section')?.id) {
+        link.addEventListener('click', () => {
+          if (location.hash === link.hash) followAnchor();
+        });
+      }
+    });
     tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => select(i));
       tab.addEventListener('keydown', (event) => {

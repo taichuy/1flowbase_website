@@ -1,0 +1,76 @@
+---
+import {localePath,type Locale} from '../config';
+import Icon from './RuntimeIcon.astro';
+interface Props {lang:Locale}
+const {lang}=Astro.props;
+const zh=lang==='zh';
+---
+<div class="order-guide" id="order-demo" style="scroll-margin-top:110px">
+  <p>{zh?'同事问「Bay Books的订单发货了吗？」助手要先通过 MCP 调用你允许它使用的查询工具。下面用三笔模拟订单演示。切换身份，看看同一个问题能得到什么结果。':'“Has the Bay Books order shipped?” An assistant needs an authorized tool to check your order table. Try the same question as two different users with these three sample orders.'}</p>
+  <div class="diagram" data-access-demo>
+    <div class="label">{zh?'权限演示 · 模拟数据':'Access demo · Sample data'}</div>
+    <div class="roles">
+      <button aria-pressed="true" data-action="order_access_demo" data-example="staff">{zh?'客服 · 可查询':'Support · Read access'}</button>
+      <button aria-pressed="false" data-action="order_access_demo" data-example="visitor">{zh?'访客 · 无权限':'Guest · No access'}</button>
+    </div>
+    <div class="route">
+      <span><Icon name="user"/>{zh?'同事提问':'Request'}</span>
+      <i>→</i><span><Icon name="shield"/>{zh?'检查权限':'Check access'}</span>
+      <i data-edge>→</i><span><Icon name="database"/>{zh?'查询订单表':'Read orders'}</span>
+    </div>
+    <label>{zh?'订单号':'Order'} <select>
+      <option>#1048 · Bay Books</option><option>#1050 · Sunset Store</option><option>#1051 · River Books</option>
+    </select></label>
+    <div class="result" aria-live="polite">
+      <p>{zh?'已发货，预计周五送达。':'Shipped. Delivery expected Friday.'}</p>
+      <p hidden>{zh?'正在打包，暂时没有送达日期。':'Packing. No delivery date yet.'}</p>
+      <p hidden>{zh?'没有读取权限。助手不应透露订单内容。':'Access denied. The assistant should reveal no order details.'}</p>
+    </div>
+  </div>
+  <h2>{zh?'在自己的系统里怎么验证？':'How to check your own setup'}</h2>
+  <ol>
+    <li>{zh?'先建测试表。用下方 CSV 里的三笔虚构订单，字段是订单号、客户、状态和预计送达日。示例不包含权限配置。':'Create a test table with the three fictional orders below. Use order ID, customer, status and ETA. The CSV contains data only.'}</li>
+    <li>{zh?'按后文连接客户端。给测试客服开放只读查询工具，访客不授权。只返回状态与预计送达日，别把客户通讯录也交给模型。':'Follow the connection steps below. Grant a test support account read-only access and leave the guest unauthorized. Limit results to status and ETA.'}</li>
+    <li>{zh?'先用 mcp_list 找工具，再用 mcp_get 看它要求的订单号参数。只在有权访问的测试环境里用 mcp_call 查询 1048。工具名和字段以自己的配置为准。':'Locate the tool with mcp_list, then inspect its order ID field using mcp_get. In an authorized test workspace, use mcp_call to query 1048. Tool names and fields depend on your configuration.'}</li>
+    <li>{zh?'换访客账号，新开会话再问一遍。查看原始工具结果。工具不可见或访问被拒，且没有订单数据，才符合预期。':'Start a fresh guest session and repeat. Check the raw result. The tool should be unavailable or access denied, with no order data returned.'}</li>
+  </ol>
+  <a download href="/downloads/orders-sample.csv" data-action="sample_orders_download">{zh?'下载三笔示例订单':'Download sample orders'} · CSV ↓</a>
+  <a href={localePath(lang,'/docs/mcp-tool-checks/')}>{zh?'查看权限校验实例':'Verify tool access'} →</a>
+  <p class="hint">{zh?'这张图只演示授权逻辑。要实际查询，你还需要创建业务表和查询工具，并把它挂到 MCP 实例上。下面先从连接客户端开始。':'This diagram simulates access checks. A real lookup requires your own table and a query tool mounted on your MCP instance. Start with the client connection below.'}</p>
+</div>
+<script>
+  const demo=document.querySelector<HTMLElement>('[data-access-demo]')!;
+  const roles=demo.querySelectorAll('button');
+  const order=demo.querySelector('select')!;
+  function render(guest:boolean) {
+    roles.forEach((button,i)=>button.setAttribute('aria-pressed',String(guest===(i===1))));
+    demo.classList.toggle('blocked',guest);
+    demo.querySelector('[data-edge]')!.textContent=guest?'×':'→';
+    const index=guest?2:Math.min(1,order.selectedIndex);
+    demo.querySelectorAll<HTMLElement>('.result p').forEach((item,i)=>item.hidden=i!==index);
+  }
+  roles.forEach((button,i)=>button.onclick=()=>render(i===1));
+  order.onchange=()=>render(demo.classList.contains('blocked'));
+</script>
+<style>
+.order-guide{color:#344e66;line-height:1.8;overflow-wrap:anywhere}
+.diagram{margin:22px 0;padding:22px;background:linear-gradient(145deg,#eff7ff,#eefaf7);border:1px solid #dbe9ee;border-radius:20px;font-size:14px}
+.label{color:#536e83;font-size:13px}
+.roles,.route,label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.roles{margin:12px 0}
+button,select{background:white;padding:8px 12px;border:1px solid #ccdfeb;cursor:pointer;border-radius:9px;max-width:100%}
+button[aria-pressed=true]{background:#135bcd;color:white;border-color:#135bcd}
+.route{margin:22px 0;justify-content:space-around;flex-wrap:nowrap}
+.route span{display:grid;text-align:center;justify-items:center;gap:6px;font-weight:600}
+.route :global(svg){width:44px;height:44px;padding:10px;border-radius:14px;background:white;color:#1768dd;box-shadow:0 6px 12px #21469812}
+i{color:#217bcb;font-size:22px;font-style:normal}
+.blocked .route span:last-child{opacity:.48}
+.result{margin-top:12px;background:white;border-radius:10px;padding:12px;color:#006456;font-weight:600}
+.blocked .result,.blocked [data-edge]{color:#a14014}
+h2{font-size:21px;font-weight:700;margin:20px 0 8px}
+ol{padding-left:22px;list-style:decimal}
+li{margin:9px 0}
+a{display:inline-block;color:#006755;margin:6px 15px 6px 0;font-weight:620}
+.hint{margin:14px 0;color:#536b7e;font-size:14px}
+@media(max-width:540px){.diagram{padding:13px;font-size:12px}button{padding:8px}.route{gap:3px}i{font-size:16px}.route span{flex:1}}
+</style>

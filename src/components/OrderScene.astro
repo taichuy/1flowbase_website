@@ -1,0 +1,147 @@
+---
+import { localePath, type Locale } from '../config';
+import Icon from './RuntimeIcon.astro';
+interface Props { lang: Locale }
+const {lang} = Astro.props;
+const zh = lang === 'zh';
+const connections = [
+  [106,108,'claude-color','M106 115v42q0 13 13 20l121 66'],
+  [523,98,'codex-color','M523 105v52q0 13-13 20l-121 66'],
+  [72,291,'deepseek-color','M72 298l54-31q12-7 25 0l62 34q12 7 25 0l55-31'],
+  [563,280,'postgresql','M563 287l-54-31q-12-7-25 0l-62 34q-12 7-25 0l-55-31']
+] as const;
+---
+<div class="order-scene">
+  <svg class="art" viewBox="0 0 640 420" aria-hidden="true">
+    <defs>
+      <pattern id="iso-grid" width="84" height="46" patternUnits="userSpaceOnUse">
+        <path d="M0 0 84 46M84 0 0 46" fill="none" stroke="#89afe3" stroke-width=".7" opacity=".4"/>
+      </pattern>
+      <radialGradient id="iso-fade"><stop stop-color="white"/><stop offset=".66" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
+      <mask id="iso-mask"><ellipse cx="320" cy="230" rx="480" ry="248" fill="url(#iso-fade)"/></mask>
+      <linearGradient id="iso-glass" x2="1" y2="1">
+        <stop stop-color="#fcffff"/><stop offset=".4" stop-color="#dff9ff"/><stop offset="1" stop-color="#74bdff"/>
+      </linearGradient>
+      <linearGradient id="iso-edge">
+        <stop stop-color="#0964eb"/><stop offset=".035" stop-color="#51b8ff"/><stop offset=".07" stop-color="#078df8"/><stop offset=".45" stop-color="#0961e7"/><stop offset=".495" stop-color="#41bffd"/><stop offset=".52" stop-color="#87ecff"/><stop offset=".57" stop-color="#4ab6ff"/><stop offset=".93" stop-color="#80e6ff"/><stop offset="1" stop-color="#248df5"/>
+      </linearGradient>
+      <linearGradient id="iso-top" x1=".15" y1="0" x2=".8" y2="1">
+        <stop stop-color="#eaffff"/><stop offset=".44" stop-color="#fff"/><stop offset="1" stop-color="#d2f2ff"/>
+      </linearGradient>
+      <linearGradient id="iso-base"><stop stop-color="#41ffdc"/><stop offset=".46" stop-color="#21d8e9"/><stop offset="1" stop-color="#3478ff"/></linearGradient>
+      <linearGradient id="iso-white"><stop stop-color="#9ec7ec"/><stop offset=".1" stop-color="#e9f8ff"/><stop offset=".46" stop-color="#bbdcfc"/><stop offset=".52" stop-color="#fff"/><stop offset=".88" stop-color="#d2e6fa"/><stop offset="1" stop-color="#afcfef"/></linearGradient>
+      <filter id="iso-shadow" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="15"/></filter>
+      <path id="plate" d="M-125 -12 -22 -70 Q0 -82 22 -70 L125 -12 Q146 0 125 12 L22 70 Q0 82 -22 70 L-125 12 Q-146 0 -125 -12Z"/>
+      <path id="rim" d="M-135.5 0V20 Q-135.5 26-125 32L-22 90Q0 102 22 90L125 32Q135.5 26 135.5 20V0Z"/>
+      <g id="key">
+        <use href="#plate" fill="#3577c7" opacity=".35" transform="translate(0 39)" filter="url(#iso-shadow)"/>
+        <use href="#rim" fill="url(#iso-white)" stroke="#a8cef5"/>
+        <use href="#plate" fill="url(#iso-top)" stroke="white" stroke-width="4"/>
+      </g>
+    </defs>
+    <g mask="url(#iso-mask)">
+      <rect x="-220" y="-60" width="1080" height="560" fill="url(#iso-grid)"/>
+      {['M-95 68 342 308 770 74','M40 467 650 132','M600 450 18 132','M-20 250 414 12'].map(d=><path d={d} fill="none" stroke="#91c3fd" stroke-width="1.2"/>)}
+    </g>
+    {connections.map(([x,y,logo,d],i)=><g>
+      <path d={d} fill="none" stroke="white" stroke-width="8"/>
+      <path d={d} fill="none" stroke={i%2?'#528ffc':'#17bfbe'} stroke-width="2" opacity=".72"/>
+      <path class="pulse" pathLength="100" d={d} stroke={i%2?'#165cff':'#00a393'} fill="none" stroke-linecap="round" stroke-width="4" stroke-dasharray="8 92" style={`animation-delay:-${i*.65}s`}/>
+      <g transform={`translate(${x} ${y})`}>
+        <use href="#key" transform="scale(.417 .53)"/>
+        <image href={`/integrations/${logo}.svg`} x="-24" y="-25" width="48" height="48" transform="matrix(.88 .42 -.63 .75 0 -3)"/>
+      </g>
+    </g>)}
+    <g transform="translate(318 0)">
+      <use href="#plate" fill="#1c7ad8" opacity=".33" transform="translate(0 283) scale(1.08)" filter="url(#iso-shadow)"/>
+      {[256,210,164].map((y,i)=><g transform={`translate(0 ${y})`}>
+        <use href="#rim" fill="url(#iso-edge)" opacity={i===1?'.83':'1'}/>
+        <use href="#plate" fill={i===1?'url(#iso-base)':'url(#iso-glass)'} stroke="#f2ffff" stroke-width="2"/>
+        <use href="#plate" fill="none" stroke="#fff" stroke-width="1.5" transform="scale(.91)" opacity=".78"/>
+        <path d="M-123 25 -21 82Q0 94 21 82L123 25" fill="none" stroke="#a4ffff" opacity=".7"/>
+        {[0,1,2].map(j=><circle cx={-100+j*9} cy={36+j*5} r="2.2" fill="#fff"/>)}
+      </g>)}
+      <g class="cap">
+        <use href="#key"/>
+        <image href="/favicon.svg" x="-67" y="-67" width="134" height="134" transform="matrix(.82 .43 -.78 .49 0 -3)"/>
+      </g>
+    </g>
+  </svg>
+  <div class="order" data-order>
+    <div class="line">
+      <div class="kinds">
+        <button class="kind" aria-pressed="true" data-action="home_record_view" data-example="order"><Icon name="database"/>{zh?'查订单':'Orders'}</button>
+        <button class="kind" aria-pressed="false" data-action="home_record_view" data-example="project"><Icon name="layout"/>{zh?'查项目':'Projects'}</button>
+      </div>
+      <small>{zh?'模拟数据':'Sample data'}</small>
+    </div>
+    <div aria-live="polite">
+      <div class="question" data-record="order">{zh?'青屿书店的订单发货了吗？':'Has Bay Books’ order shipped?'}</div>
+      <div class="question" data-record="project" hidden>{zh?'新店开业海报进展如何？':'Is the launch poster ready?'}</div>
+      <div class="answer">
+        <div data-allowed><Icon name="check"/>
+          <span data-record="order"><b>#1048</b>　{zh?'已发货 · 预计周五送达':'Shipped · Due Friday'}</span>
+          <span data-record="project" hidden>{zh?'初稿已完成 · 等待店长确认':'Draft ready · Awaiting review'}</span>
+        </div>
+        <div data-denied hidden><Icon name="shield"/>{zh?'未授予读取权限，无法查询。':'Access denied. No data returned.'}</div>
+      </div>
+    </div>
+    <div class="line">
+      <button role="switch" aria-checked="true" data-action="demo_permission_toggle" data-link-location="hero">
+        <i></i>{zh?'允许 AI 读取':'Allow AI access'}
+      </button>
+      <a href={localePath(lang,'/docs/quickstart-mcp/')}>{zh?'配置权限':'Set permissions'} <Icon name="arrow"/></a>
+    </div>
+  </div>
+</div>
+<script>
+  const order = document.querySelector<HTMLElement>('[data-order]')!;
+  const permission = order.querySelector<HTMLButtonElement>('[role=switch]')!;
+  const choices = order.querySelectorAll<HTMLButtonElement>('.kind');
+  choices.forEach((choice,index)=>choice.addEventListener('click',()=>{
+    choices.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===index)));
+    order.querySelectorAll<HTMLElement>('[data-record]').forEach(item=>item.hidden=item.dataset.record!==choice.dataset.example);
+  }));
+  permission.addEventListener('click',()=>{
+    const allow = permission.getAttribute('aria-checked') !== 'true';
+    permission.setAttribute('aria-checked',String(allow));
+    order.querySelector<HTMLElement>('[data-allowed]')!.hidden = !allow;
+    order.querySelector<HTMLElement>('[data-denied]')!.hidden = allow;
+    order.parentElement!.classList.toggle('locked',!allow);
+  });
+</script>
+<style>
+.order-scene{position:relative;isolation:isolate;min-width:0;padding:0 0 20px}
+.art{width:100%;height:auto;overflow:visible;display:block;position:relative;z-index:-1}
+.cap{transform:translateY(111px)}
+.order{margin:-11% auto 0;width:min(415px,83%);padding:20px 23px 16px;border-radius:20px;background:linear-gradient(130deg,#fff,#fffffff5);box-shadow:0 24px 60px -16px #3365ad3d,0 5px 10px #194da706,0 0 0 5px #ffffff75;border:1px solid #d7e6f6;color:#102b47}
+.line,.kind,.line a,button,.answer>div:not([hidden]){display:flex;align-items:center;gap:8px}
+.line{justify-content:space-between;font-size:13px}
+.kinds{display:flex;gap:4px;background:#f0f5fa;border-radius:9px;padding:3px}
+.kind{font-weight:600;color:#53637a;padding:5px 10px;border-radius:7px;gap:5px}
+.kind[aria-pressed=true]{background:#fff;color:#1455c5;box-shadow:0 1px 4px #09297820}
+.order :global(svg){width:16px;height:16px;stroke-width:2}
+small{color:#687a94;font-size:11px}
+.question{font-weight:680;font-size:18px;letter-spacing:-.03em;margin:12px 0}
+.answer{margin-bottom:14px}
+.answer>div{padding:10px 13px;border-radius:10px;font-size:14px;background:#e7faf4;color:#00644e}
+.answer [data-denied]{background:#fff1e3;color:#904009}
+.line a{color:#165ed6;font-weight:590;gap:4px}
+button{font-size:13px;color:#3a5268;font-weight:520}
+i{display:block;background:#9caab9;border-radius:30px;padding:3px;width:31px}
+i:after{content:'';display:block;width:12px;height:12px;border-radius:50%;background:white;box-shadow:0 1px 2px #1d336c33}
+[aria-checked=true] i{background:#2265ed}
+[aria-checked=true] i:after{transform:translateX(13px)}
+.locked .pulse{display:none}
+@media(prefers-reduced-motion:no-preference){
+.pulse{animation:signal 2.8s linear infinite}
+.cap{animation:float 4s ease-in-out infinite alternate}
+i:after{transition:transform .2s}
+.answer>div{animation:reveal .3s ease-out}
+@keyframes signal{to{stroke-dashoffset:-100}}
+@keyframes float{to{transform:translateY(98px)}}
+@keyframes reveal{from{opacity:0;transform:translateY(4px)}}
+}
+@media(max-width:980px){.order{width:92%;padding:15px}.line,button{font-size:12px}.question{font-size:16px}}
+@media(max-width:420px){.order{width:100%;padding:14px}.kind{padding:5px 7px}.answer>div{font-size:13px} .line,button{font-size:11px;gap:5px}}
+</style>

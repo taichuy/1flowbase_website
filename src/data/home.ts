@@ -17,7 +17,6 @@ interface HomeCopy {
   lead: string;
   primary: string;
   secondary: string;
-  paths: [string, string];
   agentStripTitle: string;
   install: Record<'eyebrow' | 'title' | 'text' | 'copy' | 'copied' | 'copyError' | 'link' | 'reviewScript' | 'note', string>;
   guides: [string, string, string][];
@@ -28,14 +27,13 @@ interface HomeCopy {
 
 export const homeCopy: Record<Locale, HomeCopy> = {
   en: {
-    title: '1flowbase — Self-Hosted AI Gateway & Agent History',
-    heroDescription: 'Back up Claude Code and Codex sessions to PostgreSQL. Route models through a self-hosted AI gateway and turn decisions into searchable project records.',
-    badge: 'Open-source AI gateway',
-    headline: ['Switch agents.', 'Keep your history.'],
-    lead: 'Save Claude Code and Codex sessions in your own PostgreSQL database. With 1flowbase, you can also route models through one API and turn decisions into a team wiki.',
+    title: '1flowbase — Open-Source AI Gateway & Low-Code App Builder',
+    heroDescription: 'Self-host an AI gateway for model routing, privacy masking and usage tracking. Archive Claude Code and Codex sessions and build internal apps on PostgreSQL.',
+    badge: 'Open source · Self-hosted',
+    headline: ['Connect AI to','your data.'],
+    lead: 'Build internal apps for orders, customers and projects with 1flowbase. Give AI access to selected records so teammates can ask what shipped and what’s still in progress.',
     primary: 'Download',
     secondary: 'Deploy with Docker',
-    paths: ['Archive sessions', 'Route models'],
     agentStripTitle: 'Session collectors for',
     install: {
       eyebrow: 'Quick start',
@@ -46,6 +44,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       note: 'Requires Docker and Docker Compose. The default console port is 3100. Review the script before running it.',
     },
     guides: [
+      ['database', 'Back up Claude Code and Codex sessions to PostgreSQL', '/docs/agent-logs-local/'],
+      ['flow', 'Route requests through a self-hosted AI gateway', '/templates/ai-gateway-form-router/'],
       ['book', 'Build a project tracker from agent conversations', '/blog/from-agent-conversations-to-project-tracker/'],
       ['report', 'Trace token costs back to a conversation', '/docs/token-bom/'],
       ['flow', 'Combine model responses in one workflow', '/docs/fusion-workflow/'],
@@ -60,21 +60,20 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       ['What is the open-source license, and is commercial self-hosting allowed?', '1flowbase Community Edition is licensed under Apache-2.0 and free for personal and commercial self-hosted use (please retain official branding outside configurable system settings). Enterprise multi-tenancy is planned as a future commercial tier.'],
     ],
     closing: {
-      title: 'Keep the setup guide handy.',
+      title: 'Star 1flowbase on GitHub.',
       sub: 'Star 1flowbase on GitHub to find the source, installation steps and examples when you need them.',
       action: 'Star on GitHub',
     },
   },
   zh: {
-    title: '1flowbase 开源 AI 网关与编程助手会话归档',
-    heroDescription: '将 Claude Code、Codex 等编程助手的历史会话备份到自己的 PostgreSQL。用 1flowbase 自托管 AI 网关统一接入模型，把已确认的项目决策整理成可查询的知识库。',
-    badge: '开源自托管 AI 网关',
-    headline: ['切换 AI 助手，', '保留项目记忆。'],
-    lead: '用 1flowbase 把 Claude Code 和 Codex 的会话存进自己的 PostgreSQL。你还可以统一接入多个模型，把讨论中确认的决定写进团队知识库。',
+    title: '1flowbase 开源 AI 网关与低代码应用平台 | 模型路由、会话归档与隐私脱敏',
+    heroDescription: '自托管 1flowbase，为不同任务选择模型、隐藏敏感信息，归档 Claude Code 和 Codex 历史会话并核对 Token 用量。用数据表、工作流和角色权限搭建团队内部应用。',
+    badge: '开源 · 自托管',
+    headline: ['让 AI 用上','你的业务数据。'],
+    lead: '用 1flowbase 搭建订单和项目管理应用。给 AI 配好权限，同事就能直接问它「发货了吗？」「项目进展如何？」',
     primary: '下载原生包',
     secondary: 'Docker 部署',
-    paths: ['归档历史会话', '接入多个模型'],
-    agentStripTitle: '支持采集会话',
+    agentStripTitle: '支持会话归档',
     install: {
       eyebrow: '快速开始',
       title: '在自己的电脑上运行',
@@ -84,6 +83,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       note: '需要 Docker 和 Docker Compose。后台默认端口为 3100，建议先阅读部署脚本再执行。',
     },
     guides: [
+      ['database', '将 Claude Code 和 Codex 的会话备份到 PostgreSQL', '/docs/agent-logs-local/'],
+      ['flow', '用自托管 AI 网关配置多模型路由', '/templates/ai-gateway-form-router/'],
       ['book', '把编程助手的对话整理成项目台账', '/blog/from-agent-conversations-to-project-tracker/'],
       ['report', '查清一次对话的 Token 花在了哪里', '/docs/token-bom/'],
       ['flow', '用工作流合并多个模型的回答', '/docs/fusion-workflow/'],
@@ -98,9 +99,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       ['开源协议是怎么规定的？支持商业使用吗？', '1flowbase 社区版采用 Apache-2.0 协议开源，支持个人与商业场景免费自托管使用（除系统设置允许配置的品牌项外，请保留官方标识与链接）。面向大型组织的多租户管理等能力将在后续商业版中提供。'],
     ],
     closing: {
-      title: '把安装步骤和案例收藏起来',
+      title: '给 1flowbase 点一颗星',
       sub: '在 GitHub 给 1flowbase 点个 Star，下一次要归档会话或部署网关时，就能找到源码和指南。',
-      action: '在 GitHub 上 Star',
+      action: 'Star on GitHub',
     },
   },
 };

@@ -27,5 +27,8 @@ export type Locale = 'en' | 'zh';
 
 export const localePath = (locale: Locale, path = '/') => {
   const normalized = path.startsWith('/') ? path : `/${path}`;
+  // Windows treats the root LICENSE file as /license/ in Astro's dev server.
+  // Use the explicit HTML page locally while keeping production URLs unchanged.
+  if (import.meta.env.DEV && import.meta.env.SSR && process.platform === 'win32' && locale === 'en' && normalized === '/license/') return '/license/index.html';
   return locale === 'zh' ? `/zh${normalized === '/' ? '/' : normalized}` : normalized;
 };

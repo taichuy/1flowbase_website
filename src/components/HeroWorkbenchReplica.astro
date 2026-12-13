@@ -11,8 +11,8 @@ const zh = lang === 'zh';
 const initialScene = mode === 'app' ? 1 : mode === 'mcp' ? 2 : 0;
 
 const modeTitles = {
-  gateway: zh ? '工作流构建专属 MaaS 模型端口' : 'Workflow-as-MaaS Model Endpoints',
-  app: zh ? '在线建表与原生 React 页面构建' : 'Live Schema & Native React TSX Builder',
+  gateway: zh ? '按任务选择模型' : 'Route requests by task',
+  app: zh ? '从项目表到交付看板' : 'From a project table to a dashboard',
   mcp: zh ? 'GUI = MCP = 统一系统接口' : 'GUI = MCP = Unified System API',
 } as const;
 
@@ -22,13 +22,13 @@ const gwSubTabs = zh
 
 const gwDescs = zh
   ? [
-      '把编排工作流发布为专属 MaaS 模型端口；主节点按任务类型自动调用对应子模型执行工具循环，再统一返回客户端。',
+      '例如，把图片交给视觉模型，把合同摘要交给文本模型。客户端只需连接一个地址。',
       '主模型一次触发多路分支模型并行推理，经汇总节点交叉校验后合并输出为单一标准模型响应。',
       '既支持免工作流的表单直连，也可按模型名称路由到独立定制处理流，并自动留存全量会话。',
       '在模型供应商「主实例 · 聚合视图」中把多组渠道与密钥并入同一模型端口，支持顺序轮询与 429 自动故障切换。',
     ]
   : [
-      'Publish visual workflows as dedicated MaaS model endpoints—main LLMs route tasks to specialized sub-models and return one clean answer.',
+      'Send images to a vision model and contracts to a text model through the same endpoint.',
       'Trigger multiple parallel branch models in one pass and merge verified results through a synthesis node into a single MaaS endpoint.',
       'Combine zero-workflow form routing with per-model workflow branching while automatically storing every turn.',
       'Pool multiple upstream keys and channels under one MaaS model in Aggregate View with round-robin and automatic 429 failover.',

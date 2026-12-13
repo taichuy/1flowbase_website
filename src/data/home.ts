@@ -57,7 +57,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       ['Can I import older conversations?', 'You can import supported sessions that still exist on disk. A collector cannot recover a deleted file. Check the source directory and take a backup before changing your retention settings.'],
       ['Does a new agent automatically see my history?', 'No. Choose the records to share, grant access to the relevant MCP tools and connect the client. A team can review a decision and save it in a table or wiki with links to the original sessions.'],
       ['Does my data stay on my machine?', 'The database runs on infrastructure you control. A remote model still receives the requests you route to it. Configure masking, collector access and log retention separately. Check all three with synthetic data first.'],
-      ['Can I use 1flowbase commercially?', 'Yes. The community edition is licensed under Apache 2.0. The community asks you to keep the branding and links outside the options available in system settings. Paid multi-tenancy and white-label plans are not yet available.'],
+      ['What is the open-source license, and is commercial self-hosting allowed?', '1flowbase Community Edition is licensed under Apache-2.0 and free for personal and commercial self-hosted use (please retain official branding outside configurable system settings). Enterprise multi-tenancy is planned as a future commercial tier.'],
     ],
     closing: {
       title: 'Keep the setup guide handy.',
@@ -95,7 +95,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       ['以前的聊天记录还能导入吗？', '可以导入磁盘上仍然存在且格式受支持的会话。已经被清理的文件无法通过采集器恢复。建议先检查源目录并备份，再调整保留时间。'],
       ['新接入的助手会自动看到所有历史记录吗？', '不会。你需要选择要共享的记录，为相应的 MCP 工具授权并配置客户端。团队也可以先核对结论，写入业务表或 Wiki，再附上原始会话作为依据。'],
       ['数据会离开本机吗？', '数据库由你部署和管理。使用远程模型时，发往该模型的请求仍会离开本机。请分别设置外发脱敏、采集权限和日志保留策略，先用模拟数据验证。'],
-      ['可以商用吗？', '可以。社区版按 Apache-2.0 协议发布。除系统设置开放的配置项外，社区希望保留 1flowbase 标识和链接。付费多租户和商业白标套餐尚未推出。'],
+      ['开源协议是怎么规定的？支持商业使用吗？', '1flowbase 社区版采用 Apache-2.0 协议开源，支持个人与商业场景免费自托管使用（除系统设置允许配置的品牌项外，请保留官方标识与链接）。面向大型组织的多租户管理等能力将在后续商业版中提供。'],
     ],
     closing: {
       title: '把安装步骤和案例收藏起来',

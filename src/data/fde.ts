@@ -219,9 +219,8 @@ export const fdeCopy: Record<Locale, FdePageCopy> = {
         rest: '，清晰透明的商用边界',
         bullets: [
           '社区版内核遵循 Apache-2.0 协议，允许个人、团队内部与商业自托管交付',
-          '社区希望保留系统设置可配置项以外的 1flowbase 标识与链接，这是自愿请求',
-          '多租户、企业商业插件和白标授权仍在规划中，尚未推出',
-          '分发前请阅读仓库中的许可证和适用的声明',
+          '社区约定：除系统设置允许配置项外，请保留 1flowbase Logo 与官方链接',
+          '多租户、企业商业插件与白标商业授权将在后续作为商业化套餐推出',
         ],
       },
     ],
@@ -245,7 +244,7 @@ export const fdeCopy: Record<Locale, FdePageCopy> = {
       ],
       [
         '商业项目驻场交付可以使用社区版吗？',
-        '可以。Apache-2.0 允许商业使用和交付。保留系统设置可配置项以外的标识与链接是社区自愿请求。多租户和白标授权尚未推出。',
+        '可以。1flowbase 社区版基于 Apache-2.0 协议开源，允许商业场景使用与交付（除系统设置外请保留 1flowbase Logo 与官方链接）；多租户与商业授权套餐将于后续推出。',
       ],
     ],
     closingTitle: '在测试环境中跑通第一个查询',
@@ -407,9 +406,8 @@ export const fdeCopy: Record<Locale, FdePageCopy> = {
         rest: ', Transparent Commercial Terms',
         bullets: [
           'Open-sourced under Apache-2.0 for personal, internal, and commercial self-hosted use',
-          'The community asks that you retain the logo and links outside configurable settings. This request is voluntary',
-          'Multi-tenancy, commercial plugins and white-label licensing are planned and have not been released',
-          'Review the license and applicable notices before redistributing a build',
+          'Community brand guideline: retain the 1flowbase logo and official links outside configurable system settings',
+          'Full multi-tenancy, commercial plugins, and white-label licensing will launch later as separate commercial packages',
         ],
       },
     ],
@@ -433,7 +431,7 @@ export const fdeCopy: Record<Locale, FdePageCopy> = {
       ],
       [
         'Can I use 1flowbase Community Edition for commercial client delivery?',
-        'Yes. Apache 2.0 allows commercial projects. Retaining marks and links outside configurable settings is a voluntary community request. Multi-tenancy and white-label licensing are unreleased.',
+        'Yes. 1flowbase Community Edition is licensed under Apache-2.0 for commercial use (please keep the 1flowbase logo and official links outside configurable system settings). Multi-tenancy and commercial licensing tiers will be released separately later.',
       ],
     ],
     closingTitle: 'Test a first lookup on your own instance',

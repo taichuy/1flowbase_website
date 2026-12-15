@@ -1,147 +1,331 @@
 ---
-import { localePath, type Locale } from '../config';
-import Icon from './RuntimeIcon.astro';
+import type { Locale } from '../config';
+
 interface Props { lang: Locale }
-const {lang} = Astro.props;
-const zh = lang === 'zh';
-const connections = [
-  [106,108,'claude-color','M106 115v42q0 13 13 20l121 66'],
-  [523,98,'codex-color','M523 105v52q0 13-13 20l-121 66'],
-  [72,291,'deepseek-color','M72 298l54-31q12-7 25 0l62 34q12 7 25 0l55-31'],
-  [563,280,'postgresql','M563 287l-54-31q-12-7-25 0l-62 34q-12 7-25 0l-55-31']
-] as const;
+const zh = Astro.props.lang === 'zh';
+const metrics = zh
+  ? ['访客','访问次数','浏览量','跳出率','平均停留']
+  : ['Visitors','Visits','Pageviews','Bounce rate','Avg. time'];
+// Illustrative daily observations and period-to-date totals. Returning visitors
+// count only once in the period, even when they visit on multiple days.
+const days = [
+  {views:620, visitors:360, totals:[360,420,620,82,19], previous:[295,350,510,74,36]},
+  {views:980, visitors:510, totals:[825,990,1600,76,31], previous:[620,740,1120,72,39]},
+  {views:740, visitors:388, totals:[1150,1430,2340,79,27], previous:[980,1180,1860,73,43]},
+  {views:2500, visitors:1300, totals:[2260,2840,4840,62,60], previous:[1410,1670,2770,71,46]},
+  {views:1780, visitors:850, totals:[2970,3800,6620,54,87], previous:[1880,2220,3620,70,47]},
+  {views:1460, visitors:720, totals:[3510,4610,8080,57,79], previous:[2280,2740,4350,69,45]},
+  {views:4400, visitors:2320, totals:[5310,7160,12480,39,124], previous:[2650,3250,5190,68,48]},
+];
+const scale=5000;
+const number=new Intl.NumberFormat('en-US');
+const notes = zh ? [
+  '记录改版前的流量，作为对照。', '', '流量走低，重写首页搜索标题。',
+  '访问增加，检查哪些页面带来了访客。', '', '访问回落，在热门文章里加上指南链接。',
+  '访客增加、跳出率下降，保留指南入口。',
+] : [
+  'Record traffic before changing the site.', '', 'Traffic is down. Rewrite the homepage title.',
+  'Check which pages brought in new visitors.', '', 'Link to the guide from popular articles.',
+  'More visitors, fewer bounces. Keep the guide link.',
+];
+const labels = zh ? ['暂停','继续','重播'] : ['Pause','Play','Replay'];
+const dayLabel = (i:number) => zh ? `第 ${i+1} 天` : `Day ${i+1}`;
+const last = days.length-1;
+const final = days[last];
+const series = ['views','visitors'] as const;
+function curve(key: typeof series[number]) {
+  const y = days.map(day => (1-day[key]/scale)*32);
+  return y.reduce((line,v,i) => {
+    if (!i) return 'M 0 '+v;
+    const x = i*100;
+    return line + ` C ${x-60} ${y[i-1]} ${x-40} ${v} ${x} ${v}`;
+  }, '');
+}
+const units = zh ? ['','','',' 个百分点','s'] : ['','','',' pp','s'];
 ---
-<div class="order-scene">
-  <svg class="art" viewBox="0 0 640 420" aria-hidden="true">
-    <defs>
-      <pattern id="iso-grid" width="84" height="46" patternUnits="userSpaceOnUse">
-        <path d="M0 0 84 46M84 0 0 46" fill="none" stroke="#89afe3" stroke-width=".7" opacity=".4"/>
-      </pattern>
-      <radialGradient id="iso-fade"><stop stop-color="white"/><stop offset=".66" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
-      <mask id="iso-mask"><ellipse cx="320" cy="230" rx="480" ry="248" fill="url(#iso-fade)"/></mask>
-      <linearGradient id="iso-glass" x2="1" y2="1">
-        <stop stop-color="#fcffff"/><stop offset=".4" stop-color="#dff9ff"/><stop offset="1" stop-color="#74bdff"/>
-      </linearGradient>
-      <linearGradient id="iso-edge">
-        <stop stop-color="#0964eb"/><stop offset=".035" stop-color="#51b8ff"/><stop offset=".07" stop-color="#078df8"/><stop offset=".45" stop-color="#0961e7"/><stop offset=".495" stop-color="#41bffd"/><stop offset=".52" stop-color="#87ecff"/><stop offset=".57" stop-color="#4ab6ff"/><stop offset=".93" stop-color="#80e6ff"/><stop offset="1" stop-color="#248df5"/>
-      </linearGradient>
-      <linearGradient id="iso-top" x1=".15" y1="0" x2=".8" y2="1">
-        <stop stop-color="#eaffff"/><stop offset=".44" stop-color="#fff"/><stop offset="1" stop-color="#d2f2ff"/>
-      </linearGradient>
-      <linearGradient id="iso-base"><stop stop-color="#41ffdc"/><stop offset=".46" stop-color="#21d8e9"/><stop offset="1" stop-color="#3478ff"/></linearGradient>
-      <linearGradient id="iso-white"><stop stop-color="#9ec7ec"/><stop offset=".1" stop-color="#e9f8ff"/><stop offset=".46" stop-color="#bbdcfc"/><stop offset=".52" stop-color="#fff"/><stop offset=".88" stop-color="#d2e6fa"/><stop offset="1" stop-color="#afcfef"/></linearGradient>
-      <filter id="iso-shadow" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="15"/></filter>
-      <path id="plate" d="M-125 -12 -22 -70 Q0 -82 22 -70 L125 -12 Q146 0 125 12 L22 70 Q0 82 -22 70 L-125 12 Q-146 0 -125 -12Z"/>
-      <path id="rim" d="M-135.5 0V20 Q-135.5 26-125 32L-22 90Q0 102 22 90L125 32Q135.5 26 135.5 20V0Z"/>
-      <g id="key">
-        <use href="#plate" fill="#3577c7" opacity=".35" transform="translate(0 39)" filter="url(#iso-shadow)"/>
-        <use href="#rim" fill="url(#iso-white)" stroke="#a8cef5"/>
-        <use href="#plate" fill="url(#iso-top)" stroke="white" stroke-width="4"/>
-      </g>
-    </defs>
-    <g mask="url(#iso-mask)">
-      <rect x="-220" y="-60" width="1080" height="560" fill="url(#iso-grid)"/>
-      {['M-95 68 342 308 770 74','M40 467 650 132','M600 450 18 132','M-20 250 414 12'].map(d=><path d={d} fill="none" stroke="#91c3fd" stroke-width="1.2"/>)}
-    </g>
-    {connections.map(([x,y,logo,d],i)=><g>
-      <path d={d} fill="none" stroke="white" stroke-width="8"/>
-      <path d={d} fill="none" stroke={i%2?'#528ffc':'#17bfbe'} stroke-width="2" opacity=".72"/>
-      <path class="pulse" pathLength="100" d={d} stroke={i%2?'#165cff':'#00a393'} fill="none" stroke-linecap="round" stroke-width="4" stroke-dasharray="8 92" style={`animation-delay:-${i*.65}s`}/>
-      <g transform={`translate(${x} ${y})`}>
-        <use href="#key" transform="scale(.417 .53)"/>
-        <image href={`/integrations/${logo}.svg`} x="-24" y="-25" width="48" height="48" transform="matrix(.88 .42 -.63 .75 0 -3)"/>
-      </g>
-    </g>)}
-    <g transform="translate(318 0)">
-      <use href="#plate" fill="#1c7ad8" opacity=".33" transform="translate(0 283) scale(1.08)" filter="url(#iso-shadow)"/>
-      {[256,210,164].map((y,i)=><g transform={`translate(0 ${y})`}>
-        <use href="#rim" fill="url(#iso-edge)" opacity={i===1?'.83':'1'}/>
-        <use href="#plate" fill={i===1?'url(#iso-base)':'url(#iso-glass)'} stroke="#f2ffff" stroke-width="2"/>
-        <use href="#plate" fill="none" stroke="#fff" stroke-width="1.5" transform="scale(.91)" opacity=".78"/>
-        <path d="M-123 25 -21 82Q0 94 21 82L123 25" fill="none" stroke="#a4ffff" opacity=".7"/>
-        {[0,1,2].map(j=><circle cx={-100+j*9} cy={36+j*5} r="2.2" fill="#fff"/>)}
-      </g>)}
-      <g class="cap">
-        <use href="#key"/>
-        <image href="/favicon.svg" x="-67" y="-67" width="134" height="134" transform="matrix(.82 .43 -.78 .49 0 -3)"/>
-      </g>
-    </g>
-  </svg>
-  <div class="order" data-order>
-    <div class="line">
-      <div class="kinds">
-        <button class="kind" aria-pressed="true" data-action="home_record_view" data-example="order"><Icon name="database"/>{zh?'查订单':'Orders'}</button>
-        <button class="kind" aria-pressed="false" data-action="home_record_view" data-example="project"><Icon name="layout"/>{zh?'查项目':'Projects'}</button>
-      </div>
-      <small>{zh?'模拟数据':'Sample data'}</small>
-    </div>
-    <div aria-live="polite">
-      <div class="question" data-record="order">{zh?'青屿书店的订单发货了吗？':'Has Bay Books’ order shipped?'}</div>
-      <div class="question" data-record="project" hidden>{zh?'新店开业海报进展如何？':'Is the launch poster ready?'}</div>
-      <div class="answer">
-        <div data-allowed><Icon name="check"/>
-          <span data-record="order"><b>#1048</b>　{zh?'已发货 · 预计周五送达':'Shipped · Due Friday'}</span>
-          <span data-record="project" hidden>{zh?'初稿已完成 · 等待店长确认':'Draft ready · Awaiting review'}</span>
+<section class="growth" data-growth data-days={JSON.stringify(days)}
+  data-scale={scale} data-labels={JSON.stringify(labels)} data-units={JSON.stringify(units)}
+  aria-label={zh ? '官网流量与 AI 决策演示' : 'Website traffic and AI decisions'}>
+  <div class="dashboard">
+    <div class="stats">
+      {metrics.map((name,i)=>{
+        const delta = final.totals[i]-final.previous[i];
+        return <div class="metric">
+          <span>{name}</span>
+          <strong data-value>{i===4 ? Math.floor(final.totals[i]/60)+':'+String(final.totals[i]%60).padStart(2,'0') : number.format(final.totals[i])+(i===3?'%':'')}</strong>
+          <small data-gain class:list={{negative:i===3 ? delta>0 : delta<0}}>
+            <span>{zh?'较上期 ':'vs prior '}</span><b>{delta>0?'+':''}{number.format(delta)}{units[i]}</b>
+          </small>
         </div>
-        <div data-denied hidden><Icon name="shield"/>{zh?'未授予读取权限，无法查询。':'Access denied. No data returned.'}</div>
-      </div>
+      })}
     </div>
-    <div class="line">
-      <button role="switch" aria-checked="true" data-action="demo_permission_toggle" data-link-location="hero">
-        <i></i>{zh?'允许 AI 读取':'Allow AI access'}
-      </button>
-      <a href={localePath(lang,'/docs/quickstart-mcp/')}>{zh?'配置权限':'Set permissions'} <Icon name="arrow"/></a>
+    <div class="trend">
+      <div class="trend-head">
+        <h2>{zh?'流量趋势':'Traffic trend'}</h2>
+        <span class="sample">{zh?'示例数据':'Sample data'}</span>
+        <span class="interval">{zh?'按天':'Daily'}</span>
+        <button type="button" data-play data-mode="2" aria-label={labels[2]} title={labels[2]}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 4h4v16H6zM14 4h4v16h-4z"/>
+            <path d="M6 3v18l15-9z"/>
+            <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="legend">
+        <span class="views">{metrics[2]} <b data-views>{number.format(final.views)}</b></span>
+        <span class="visitors">{metrics[0]} <b data-visitors>{number.format(final.visitors)}</b></span>
+        <time>{zh ? '今天' : 'Today'}</time>
+      </div>
+      <div class="plot">
+        {[5,4,3,2,1,0].map((v,i)=><div class="gridline" style={`top:${i*20}%`}><span>{v ? v+'k' : 0}</span></div>)}
+        <svg class="lines" viewBox="0 0 600 32" preserveAspectRatio="none" aria-hidden="true">
+          {series.map(key=>(
+            <g class={key}>
+              <linearGradient id={`fill-${key}`} x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="currentColor" stop-opacity=".26"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity=".02"/>
+              </linearGradient>
+              <path d={curve(key)} stroke="currentColor" stroke-opacity=".24" stroke-dasharray="4 5" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>
+            </g>
+          ))}
+          <g class="reveal">
+            {series.map(key=>(
+              <g class={key}>
+                <path d={curve(key)+' L600 32 H0Z'} fill={`url(#fill-${key})`}/>
+                <path d={curve(key)} stroke="currentColor" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>
+              </g>
+            ))}
+          </g>
+        </svg>
+        <div class="tips" aria-hidden="true"><i class="views"></i><i class="visitors"></i></div>
+        {days.map((day,i)=>(
+          <button type="button" class="day" data-day={i} aria-pressed={i===last?'true':'false'}
+            aria-label={`${dayLabel(i)} · ${metrics[2]} ${day.views} · ${metrics[0]} ${day.visitors} · ${notes[i]}`}>
+            <i class="views" style={`bottom:${day.views/scale*100}%`}></i>
+            <i class="visitors" style={`bottom:${day.visitors/scale*100}%`}></i>
+            <span>{dayLabel(i)}</span>
+          </button>
+        ))}
+        {days.map((day,i)=>(
+          <div class="event" data-current={String(i===last)}
+            style={`--x:${(i+.5)*100/7}%;--peak:${day.views/scale*100}%`}>
+            <div class="bubble">
+              <b>{notes[i] ? (zh?'AI 决策':'AI decision') : (zh?'AI 观察':'AI review')}</b>
+              <span>{notes[i] || (zh?'继续观察流量，暂不修改页面。':'Monitor traffic before making another change.')}</span>
+            </div>
+            <span class="stem"></span>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
-</div>
+</section>
+
 <script>
-  const order = document.querySelector<HTMLElement>('[data-order]')!;
-  const permission = order.querySelector<HTMLButtonElement>('[role=switch]')!;
-  const choices = order.querySelectorAll<HTMLButtonElement>('.kind');
-  choices.forEach((choice,index)=>choice.addEventListener('click',()=>{
-    choices.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===index)));
-    order.querySelectorAll<HTMLElement>('[data-record]').forEach(item=>item.hidden=item.dataset.record!==choice.dataset.example);
-  }));
-  permission.addEventListener('click',()=>{
-    const allow = permission.getAttribute('aria-checked') !== 'true';
-    permission.setAttribute('aria-checked',String(allow));
-    order.querySelector<HTMLElement>('[data-allowed]')!.hidden = !allow;
-    order.querySelector<HTMLElement>('[data-denied]')!.hidden = allow;
-    order.parentElement!.classList.toggle('locked',!allow);
-  });
+  for (const root of document.querySelectorAll<HTMLElement>('[data-growth]')) {
+    const days: { views:number; visitors:number; totals:number[]; previous:number[] }[] = JSON.parse(root.dataset.days!);
+    const labels: string[] = JSON.parse(root.dataset.labels!);
+    const units: string[] = JSON.parse(root.dataset.units!);
+    const get = (selector:string) => root.querySelector<HTMLElement>(selector)!;
+    const all = (selector:string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
+    const metrics = all('[data-value]'), gains = all('[data-gain]'), events = all('.event');
+    const buttons = all('[data-day]'), control = get('[data-play]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const last = days.length-1;
+    const holds = [1500,1500,2200,2200,1550,2250,1800];
+    const format = new Intl.NumberFormat('en-US');
+    const scale = Number(root.dataset.scale);
+    const values = [get('[data-views]'),get('[data-visitors]')];
+    const tips = all('.tips i');
+    const changes = all('[data-gain] b');
+    const plot = get('.plot');
+    let index = last, playing = false, visible = false;
+    let elapsed = 0, started = 0, frame = 0;
+    const legendDate = root.querySelector('time')!;
+    const descriptions = buttons.map(button => button.getAttribute('aria-label')!);
+    let dates: string[] = [];
+    let midnightTimer: number;
+    function displayDate() {
+      legendDate.dateTime = dates[index];
+      legendDate.textContent = dates[index];
+    }
+    function refreshDates() {
+      const now = new Date();
+      const year = now.getFullYear(), month = now.getMonth(), today = now.getDate();
+      const pad = (value:number) => String(value).padStart(2,'0');
+      // Use local calendar days so DST and UTC offsets cannot shift the labels.
+      dates = buttons.map((button,i) => {
+        const d = new Date(year,month,today-last+i,12);
+        const label = pad(d.getMonth()+1)+'-'+pad(d.getDate());
+        const full = d.getFullYear()+'-'+label;
+        button.querySelector('span')!.textContent = label;
+        button.setAttribute('aria-label',full+' · '+descriptions[i]);
+        return full;
+      });
+      displayDate();
+      clearTimeout(midnightTimer);
+      midnightTimer = window.setTimeout(refreshDates,new Date(year,month,today+1).getTime()-now.getTime());
+    }
+    refreshDates();
+    window.addEventListener('pageshow',refreshDates);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden) refreshDates()});
+    function draw(t:number) {
+      const day = days[index], before = days[index-1] || day;
+      const progress = t*t*(3-2*t);
+      const mix = (a:number,b:number) => a+(b-a)*progress;
+      const from = index === 0 ? [0,0,0,0,0] : before.totals;
+      day.totals.forEach((target,k)=>{
+        const v = Math.round(mix(from[k],target));
+        metrics[k].textContent = k===4 ? Math.floor(v/60)+':'+String(v%60).padStart(2,'0') : format.format(v)+(k===3?'%':'');
+        const diff = Math.round(mix(index===0 ? 0 : from[k]-before.previous[k],target-day.previous[k]));
+        gains[k].classList.toggle('negative', k===3 ? diff>0 : diff<0);
+        changes[k].textContent = (diff>0 ? '+' : '')+format.format(diff)+units[k];
+      });
+      // Match the cubic paths so both markers follow the leading edge.
+      const x = index===0 ? 0 : index-1+progress+1.2*t*(1-t)*(1-2*t);
+      plot.style.setProperty('--cut', (last-x)*100/last+'%');
+      plot.style.setProperty('--tip', (x+.5)*100/days.length+'%');
+      (['views','visitors'] as const).forEach((key,k)=>{
+        const v = mix(before[key],day[key]);
+        values[k].textContent = format.format(Math.round(v));
+        tips[k].style.bottom = v/scale*100+'%';
+      });
+      plot.toggleAttribute('data-drawing',t<1 && index>0);
+    }
+    function show(i:number,animate:boolean) {
+      index=i;
+      elapsed=animate ? 0 : holds[i];
+      displayDate();
+      buttons.forEach((button,j)=>{
+        button.toggleAttribute('data-future',j>i);
+        button.setAttribute('aria-pressed',String(j===i));
+        events[j].dataset.current=String(j===i);
+      });
+      draw(animate ? 0 : 1);
+    }
+    function tick(now:number) {
+      const duration=Math.min(holds[index]*.84,1500);
+      const drawing=elapsed<duration;
+      if(started) elapsed+=Math.min(100,now-started);
+      started=now;
+      if(drawing) draw(Math.min(1,elapsed/duration));
+      if(elapsed>=holds[index]){
+        if(index===last){playing=false;sync();return}
+        show(index+1,true);
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    function sync(){
+      cancelAnimationFrame(frame);
+      started=0;
+      const mode=playing ? 0 : index===last && elapsed>=holds[last] ? 2 : 1;
+      control.dataset.mode=String(mode);
+      control.title=labels[mode];
+      control.setAttribute('aria-label',labels[mode]);
+      if(visible && playing && !document.hidden) frame=requestAnimationFrame(tick);
+    }
+    function select(i:number,run:boolean){
+      playing=run;
+      show(i,run);
+      sync();
+    }
+    control.addEventListener('click',()=>{
+      if(control.dataset.mode==='2') select(0,true);
+      else {playing=!playing;sync()}
+    });
+    buttons.forEach((button,i)=>button.addEventListener('click',()=>select(i,false)));
+    reduced.addEventListener('change',()=>{if(reduced.matches)select(last,false)});
+    document.addEventListener('visibilitychange',sync);
+    new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.2;sync()},{threshold:.2}).observe(root);
+    if(!reduced.matches) select(0,true);
+  }
 </script>
+
 <style>
-.order-scene{position:relative;isolation:isolate;min-width:0;padding:0 0 20px}
-.art{width:100%;height:auto;overflow:visible;display:block;position:relative;z-index:-1}
-.cap{transform:translateY(111px)}
-.order{margin:-11% auto 0;width:min(415px,83%);padding:20px 23px 16px;border-radius:20px;background:linear-gradient(130deg,#fff,#fffffff5);box-shadow:0 24px 60px -16px #3365ad3d,0 5px 10px #194da706,0 0 0 5px #ffffff75;border:1px solid #d7e6f6;color:#102b47}
-.line,.kind,.line a,button,.answer>div:not([hidden]){display:flex;align-items:center;gap:8px}
-.line{justify-content:space-between;font-size:13px}
-.kinds{display:flex;gap:4px;background:#f0f5fa;border-radius:9px;padding:3px}
-.kind{font-weight:600;color:#53637a;padding:5px 10px;border-radius:7px;gap:5px}
-.kind[aria-pressed=true]{background:#fff;color:#1455c5;box-shadow:0 1px 4px #09297820}
-.order :global(svg){width:16px;height:16px;stroke-width:2}
-small{color:#687a94;font-size:11px}
-.question{font-weight:680;font-size:18px;letter-spacing:-.03em;margin:12px 0}
-.answer{margin-bottom:14px}
-.answer>div{padding:10px 13px;border-radius:10px;font-size:14px;background:#e7faf4;color:#00644e}
-.answer [data-denied]{background:#fff1e3;color:#904009}
-.line a{color:#165ed6;font-weight:590;gap:4px}
-button{font-size:13px;color:#3a5268;font-weight:520}
-i{display:block;background:#9caab9;border-radius:30px;padding:3px;width:31px}
-i:after{content:'';display:block;width:12px;height:12px;border-radius:50%;background:white;box-shadow:0 1px 2px #1d336c33}
-[aria-checked=true] i{background:#2265ed}
-[aria-checked=true] i:after{transform:translateX(13px)}
-.locked .pulse{display:none}
-@media(prefers-reduced-motion:no-preference){
-.pulse{animation:signal 2.8s linear infinite}
-.cap{animation:float 4s ease-in-out infinite alternate}
-i:after{transition:transform .2s}
-.answer>div{animation:reveal .3s ease-out}
-@keyframes signal{to{stroke-dashoffset:-100}}
-@keyframes float{to{transform:translateY(98px)}}
-@keyframes reveal{from{opacity:0;transform:translateY(4px)}}
-}
-@media(max-width:980px){.order{width:92%;padding:15px}.line,button{font-size:12px}.question{font-size:16px}}
-@media(max-width:420px){.order{width:100%;padding:14px}.kind{padding:5px 7px}.answer>div{font-size:13px} .line,button{font-size:11px;gap:5px}}
+  .growth{container-type:inline-size;min-width:0;color:#132821;font-variant-numeric:tabular-nums;--blue:#217aff;--green:#00ae80}
+  .dashboard{padding:clamp(10px,2.6cqi,20px);background:linear-gradient(125deg,#e3f5ef,#f6faf8 50%,#eaf7f2);border:1px solid #d4ebe4;border-radius:19px;box-shadow:0 20px 46px -24px #255e6b42;font-size:13px}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible{outline:2px solid #1463ed;outline-offset:2px}
+  .trend-head,.legend,.legend span{display:flex;align-items:center;gap:9px}
+  .interval{margin-left:auto;color:#60756d;font-size:12px}
+  [data-play]{background:#fff;border:1px solid #cfded8;border-radius:8px}
+  .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:12px}
+  .metric,.trend{background:#fff;border:1px solid #dfebe6;border-radius:12px}
+  .metric{display:flex;flex-direction:column;align-items:flex-start;padding:14px 8px;gap:8px}
+  .metric>span{color:#587068;font-size:clamp(12px,2.25cqi,14px)}
+  .metric strong{font-size:clamp(25px,4.77cqi,34px);font-weight:750;line-height:1.2;letter-spacing:-.055em;white-space:nowrap}
+  .metric small{font-size:clamp(10px,1.86cqi,12px);color:#008354;line-height:1.4}
+  .metric b{font-weight:550;white-space:nowrap}
+  .metric:nth-child(4) small{font-size:11px;letter-spacing:-.04em}
+  .metric:nth-child(4){padding-inline:6px}
+  .metric .negative{color:#d73843}
+  .trend-head{padding:9px 15px;border-bottom:1px solid #e8efec}
+  .trend-head h2{font-size:15px;margin:0;font-weight:700;letter-spacing:0}
+  .sample{font-size:11px;color:#5a7169;background:#eff6f3;border-radius:5px;padding:2px 6px}
+  [data-play]{display:grid;place-items:center;padding:6px}
+  [data-play] path{display:none}
+  [data-mode="0"] path:first-child,[data-mode="1"] path:nth-child(2),[data-mode="2"] path:last-child{display:block}
+  .legend{padding:14px 16px 0;gap:22px;font-weight:600}
+  .legend span{gap:6px}
+  .legend span:before{content:'';width:10px;height:10px;background:var(--color);border-radius:3px}
+  .metric:first-child strong{color:#008761}
+  .metric:nth-child(3) strong{color:#1768e4}
+  .legend b{font-size:1.35em;min-width:3.2em;color:var(--color)}
+  .legend time{color:#60776e;font-weight:400}
+  .views{--color:var(--blue)}
+  .visitors{--color:var(--green)}
+  .plot{margin:95px 14px 42px 39px;height:clamp(145px,29cqi,195px);position:relative;display:flex}
+  .gridline{position:absolute;inset-inline:0;border-top:1px solid #e7f0ec}
+  .gridline span{position:absolute;right:calc(100% + 9px);transform:translateY(-50%);color:#60766d;font-size:12px}
+  .lines{position:absolute;left:calc(50% / 7);width:calc(600% / 7);height:100%;overflow:visible}
+  .lines g{color:var(--color)}
+  .reveal{clip-path:inset(0 var(--cut,0%) 0 0)}
+  .day{flex:1;display:flex;justify-content:center;position:relative;border:0;padding:0;background:none;min-width:0}
+  .day:hover{background:#2686ff0a}
+  .day i{position:absolute;left:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,50%);background:var(--color);border:2px solid #fff}
+  .day[aria-pressed=true] i{width:14px;height:14px;box-shadow:0 0 0 4px color-mix(in srgb,var(--color) 18%,transparent)}
+  .day[data-future] i,.plot[data-drawing] .day[aria-pressed=true] i{opacity:0}
+  .tips i{display:none;position:absolute;left:var(--tip);width:13px;height:13px;transform:translate(-50%,50%);background:var(--color);border:2px solid white;border-radius:50%;box-shadow:0 0 0 5px color-mix(in srgb,var(--color) 20%,transparent);pointer-events:none}
+  .plot[data-drawing] .tips i{display:block}
+  .plot[data-drawing] .stem{opacity:0}
+  .stem{transition:opacity .25s}
+  .day .visitors{width:8px;height:8px;border-width:1px}
+  .day[aria-pressed=true] .visitors{width:11px;height:11px}
+  .day span{position:absolute;top:calc(100% + 10px);font-size:12px;white-space:nowrap;color:#526961}
+  .day[aria-pressed=true] span{color:#095ec8;font-weight:700}
+  .event{display:none;pointer-events:none;--bubble:min(330px,100%);--start:clamp(0px,var(--x) - var(--bubble)/2,100% - var(--bubble))}
+  .event[data-current=true]{display:block}
+  .bubble{position:absolute;left:var(--start);bottom:calc(100% + 17px);width:var(--bubble);border:1px solid #b9d8ff;background:#f0f7ff;color:#15365e;border-radius:11px;padding:10px 13px;display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.5;box-shadow:0 4px 10px #155eaf0c}
+  .bubble b{white-space:nowrap;color:#105fcc}
+  .stem{position:absolute;left:var(--x);bottom:calc(var(--peak) + 6px);height:calc(100% - var(--peak) + 11px);border-left:1.5px dashed #6099df}
+
+  @media(prefers-reduced-motion:no-preference){
+    .event[data-current=true] .bubble{animation:pop .35s ease-out both}
+    @keyframes pop{from{opacity:0;transform:translateY(7px) scale(.97)}}
+  }
+  @container(max-width:565px){
+    .stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .metric{grid-column:span 2}
+    .metric:nth-child(n+4){grid-column:span 3}
+    .metric{padding:8px;gap:3px}
+    .metric strong{font-size:clamp(18px,6.45cqi,31px)}
+    .metric:nth-child(4) small{letter-spacing:normal}
+    .metric small{font-size:11px}
+    .legend{gap:14px;font-size:12px}
+  }
+  @container(max-width:420px){
+    .stats{gap:5px}
+    .metric{padding:8px 5px}
+    .legend time{margin-left:auto}
+    .legend b{font-size:1.2em}
+    .trend-head,.legend{padding-inline:9px;gap:8px}
+    .legend{font-size:11px;flex-wrap:wrap}
+    .legend span{gap:4px}
+    .plot{margin:105px 6px 38px 26px}
+    .day span{font-size:11px}
+    .day:nth-of-type(even) span{visibility:hidden}
+
+    .bubble{font-size:12px;padding:8px;gap:6px}
+  }
 </style>

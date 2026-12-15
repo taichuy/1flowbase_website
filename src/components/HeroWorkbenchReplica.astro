@@ -11,8 +11,8 @@ const zh = lang === 'zh';
 const initialScene = mode === 'app' ? 1 : mode === 'mcp' ? 2 : 0;
 
 const modeTitles = {
-  gateway: zh ? '按任务选择模型' : 'Route requests by task',
-  app: zh ? '从项目表到交付看板' : 'From a project table to a dashboard',
+  gateway: zh ? '按闭环任务调度模型' : 'Route agent tasks by role',
+  app: zh ? '从业务数据表到增长复盘工作台' : 'From business tables to an outcome workspace',
   mcp: zh ? 'GUI = MCP = 统一系统接口' : 'GUI = MCP = Unified System API',
 } as const;
 
@@ -142,7 +142,7 @@ const gwDescs = zh
               <i class="af-port p-l" data-port="m0-b0-l"></i>
               <div class="af-hd">
                 <span class="af-ico llm">⚡</span>
-                <strong>{zh ? '搜索知识库' : 'kb_search'}</strong>
+                <strong>{zh ? '查历史经验' : 'read_rules'}</strong>
                 <em class="sr-loop-chip">{zh ? '↻ 工具循环' : '↻ Tool Loop'}</em>
               </div>
               <div class="af-bd model-row">
@@ -155,18 +155,18 @@ const gwDescs = zh
             <div class="af-node compact sr-branch-tr" data-sr-tr="0">
               <i class="af-port p-l" data-port="m0-tr0-l"></i>
               <div class="af-hd"><span class="af-ico ans">💬</span><strong>Tool Result1</strong></div>
-              <div class="af-bd muted">{zh ? '回调返回子模型执行结果。' : 'Callback sub-LLM output.'}</div>
+              <div class="af-bd muted">{zh ? '返回历史规则与依据。' : 'Return prior rule context.'}</div>
               <i class="af-port p-r"></i>
             </div>
           </div>
 
-          <!-- Tool Branch 1: 搜集资料 -> Tool Result2 -->
+          <!-- Tool Branch 1: 调研与取数 -> Tool Result2 -->
           <div class="sr-tool-row" data-sr-row="1">
             <div class="af-node compact sr-branch-llm" data-sr-llm="1">
               <i class="af-port p-l" data-port="m0-b1-l"></i>
               <div class="af-hd">
                 <span class="af-ico llm">⚡</span>
-                <strong>{zh ? '搜集资料' : 'web_research'}</strong>
+                <strong>{zh ? '调研与取数' : 'data_research'}</strong>
                 <em class="sr-loop-chip">{zh ? '↻ 工具循环' : '↻ Tool Loop'}</em>
               </div>
               <div class="af-bd model-row">
@@ -179,18 +179,18 @@ const gwDescs = zh
             <div class="af-node compact sr-branch-tr" data-sr-tr="1">
               <i class="af-port p-l" data-port="m0-tr1-l"></i>
               <div class="af-hd"><span class="af-ico ans">💬</span><strong>Tool Result2</strong></div>
-              <div class="af-bd muted">{zh ? '回调返回子模型执行结果。' : 'Callback sub-LLM output.'}</div>
+              <div class="af-bd muted">{zh ? '回调站点数据与检索词。' : 'Return metrics & search terms.'}</div>
               <i class="af-port p-r"></i>
             </div>
           </div>
 
-          <!-- Tool Branch 2: 前端任务 -> Tool Result3 -->
+          <!-- Tool Branch 2: 修改页面代码 -> Tool Result3 -->
           <div class="sr-tool-row" data-sr-row="2">
             <div class="af-node compact sr-branch-llm" data-sr-llm="2">
               <i class="af-port p-l" data-port="m0-b2-l"></i>
               <div class="af-hd">
                 <span class="af-ico llm">⚡</span>
-                <strong>{zh ? '前端任务' : 'frontend_task'}</strong>
+                <strong>{zh ? '修改页面代码' : 'edit_pages'}</strong>
                 <em class="sr-loop-chip">{zh ? '↻ 工具循环' : '↻ Tool Loop'}</em>
               </div>
               <div class="af-bd model-row">
@@ -203,18 +203,18 @@ const gwDescs = zh
             <div class="af-node compact sr-branch-tr" data-sr-tr="2">
               <i class="af-port p-l" data-port="m0-tr2-l"></i>
               <div class="af-hd"><span class="af-ico ans">💬</span><strong>Tool Result3</strong></div>
-              <div class="af-bd muted">{zh ? '回调返回子模型执行结果。' : 'Callback sub-LLM output.'}</div>
+              <div class="af-bd muted">{zh ? '回调页面改动与提交记录。' : 'Return diff & commit info.'}</div>
               <i class="af-port p-r"></i>
             </div>
           </div>
 
-          <!-- Tool Branch 3: 后端开发 -> Tool Result4 -->
+          <!-- Tool Branch 3: 撰写与校验 -> Tool Result4 -->
           <div class="sr-tool-row" data-sr-row="3">
             <div class="af-node compact sr-branch-llm" data-sr-llm="3">
               <i class="af-port p-l" data-port="m0-b3-l"></i>
               <div class="af-hd">
                 <span class="af-ico llm">⚡</span>
-                <strong>{zh ? '后端开发' : 'backend_dev'}</strong>
+                <strong>{zh ? '撰写与校验' : 'write_review'}</strong>
                 <em class="sr-loop-chip">{zh ? '↻ 工具循环' : '↻ Tool Loop'}</em>
               </div>
               <div class="af-bd model-row">
@@ -227,7 +227,7 @@ const gwDescs = zh
             <div class="af-node compact sr-branch-tr" data-sr-tr="3">
               <i class="af-port p-l" data-port="m0-tr3-l"></i>
               <div class="af-hd"><span class="af-ico ans">💬</span><strong>Tool Result4</strong></div>
-              <div class="af-bd muted">{zh ? '回调返回子模型执行结果。' : 'Callback sub-LLM output.'}</div>
+              <div class="af-bd muted">{zh ? '回调复盘摘要与候选规则。' : 'Return review & candidate rule.'}</div>
               <i class="af-port p-r"></i>
             </div>
           </div>
@@ -477,14 +477,14 @@ const gwDescs = zh
         <!-- Persistent Inner 1flowbase Frontstage App Bar (authentic UI mode & + 添加菜单 experience) -->
         <div class="s1-appbar">
           <div class="s1-app-nav">
-            <span>route</span>
+            <span>seo_pages</span>
             <span>wiki</span>
-            <span class="s1-new-menu-tab" data-s1-menutab>📋 {zh ? '交付看板' : 'Delivery Ops'}</span>
+            <span class="s1-new-menu-tab" data-s1-menutab>📈 {zh ? '增长工作台' : 'Growth Lab'}</span>
           </div>
           <div class="s1-app-right">
             <span class="s1-add-menu-btn" data-s1-addmenu>+ {zh ? '添加菜单' : 'Add Menu'}</span>
             <span class="s1-ui-toggle" data-s1-uitoggle>UI</span>
-            <span class="s1-ai-pill">AI</span>
+            <span class="s1-ai-pill">MCP</span>
           </div>
         </div>
 
@@ -530,41 +530,41 @@ const gwDescs = zh
                 <div class="ds-trow selected">
                   <span class="ds-radio on"></span>
                   <div class="ds-model-cell">
-                    <strong>Enterprise Delivery Projects</strong>
-                    <code>delivery_projects</code>
+                    <strong>SEO Changes &amp; Experiments</strong>
+                    <code>seo_experiments</code>
                   </div>
                   <span class="ds-type">{zh ? '普通业务表' : 'Standard'}</span>
                   <span class="ds-api-pill" data-s1-target="0">✓ {zh ? '开放 API' : 'Open API'}</span>
-                  <b class="ds-cnt">18</b>
+                  <b class="ds-cnt">14</b>
                 </div>
 
                 <div class="ds-trow">
                   <span class="ds-radio"></span>
                   <div class="ds-model-cell">
-                    <strong>Enterprise Wiki Documents</strong>
-                    <code>wiki_documents</code>
+                    <strong>Verified Business Rules</strong>
+                    <code>business_rules</code>
                   </div>
                   <span class="ds-type">{zh ? '树状表' : 'Ordered Tree'}</span>
                   <span class="ds-api-pill">✓ {zh ? '开放 API' : 'Open API'}</span>
-                  <b class="ds-cnt">16</b>
+                  <b class="ds-cnt">12</b>
                 </div>
 
                 <div class="ds-trow">
                   <span class="ds-radio"></span>
                   <div class="ds-model-cell">
-                    <strong>Bid &amp; Contract Attachments</strong>
-                    <code>bid_audit_files</code>
+                    <strong>Agent Sessions &amp; Metrics</strong>
+                    <code>agent_outcomes</code>
                   </div>
-                  <span class="ds-type">{zh ? '文件关联表' : 'File Table'}</span>
+                  <span class="ds-type">{zh ? '关联结果表' : 'Outcome Log'}</span>
                   <span class="ds-api-pill">✓ {zh ? '开放 API' : 'Open API'}</span>
-                  <b class="ds-cnt">12</b>
+                  <b class="ds-cnt">16</b>
                 </div>
               </div>
 
               <div class="ds-hot-api-bar">
                 <span class="method-tag">POST</span>
-                <code>/api/ex/delivery/audit</code>
-                <span>{zh ? '热发布工作流扩展接口 · 无需重启已生效' : 'Hot-published workflow API · active with zero restart'}</span>
+                <code>/api/ex/seo/sync-metrics</code>
+                <span>{zh ? '热发布工作流接口 · 定时同步站点指标并提醒复核' : 'Hot-published workflow API · sync site metrics & flag reviews'}</span>
               </div>
             </div>
           </div>
@@ -575,15 +575,15 @@ const gwDescs = zh
               <!-- Authentic + 添加菜单 dropdown popover -->
               <div class="s1-menu-pop">
                 <div class="smp-item">📁 {zh ? '新增菜单分组' : 'New Menu Group'}</div>
-                <div class="smp-item active">📄 {zh ? '新增自定义页面 · 交付看板' : 'New Custom Page · Delivery Ops'} <b>✓</b></div>
+                <div class="smp-item active">📈 {zh ? '新增自定义页面 · 官网增长工作台' : 'New Custom Page · Growth Workspace'} <b>✓</b></div>
               </div>
 
               <div class="s1-design-split">
                 <aside class="s1-page-tree">
                   <div class="spt-hd">{zh ? '页面导航树' : 'Page Tree'} <span>+</span></div>
-                  <div class="spt-item active">📊 {zh ? '项目交付总览' : 'Project Overview'} <em>拖拽 · ≣</em></div>
-                  <div class="spt-item">📄 {zh ? '标书合规审校' : 'Bid Rule Audit'}</div>
-                  <div class="spt-item">🧠 {zh ? '现场知识沉淀' : 'Field Wiki'}</div>
+                  <div class="spt-item active">📊 {zh ? '增长与评估总览' : 'Growth Overview'} <em>拖拽 · ≣</em></div>
+                  <div class="spt-item">🧪 {zh ? '页面改版实验' : 'Page Experiments'}</div>
+                  <div class="spt-item">🧠 {zh ? '已验证规则库' : 'Verified Rules'}</div>
                   <div class="spt-add">+ {zh ? '添加子页面' : 'Add Subpage'}</div>
                 </aside>
 
@@ -620,8 +620,8 @@ const gwDescs = zh
                 </div>
 
                 <div class="tm-file-bar">
-                  <span>📄 {zh ? '交付看板 / 项目交付总览.tsx' : 'DeliveryOverviewBlock.tsx'}</span>
-                  <code>antd + /api/delivery_projects</code>
+                  <span>📄 {zh ? '增长工作台 / GrowthOverviewBlock.tsx' : 'GrowthOverviewBlock.tsx'}</span>
+                  <code>antd + /api/seo_experiments</code>
                 </div>
 
                 <div class="tm-body">
@@ -631,11 +631,11 @@ const gwDescs = zh
                   <div class="tm-code" data-s1-code>
                     <div class="tm-cline"><span class="kw">import</span> React <span class="kw">from</span> <span class="str">'react'</span>;</div>
                     <div class="tm-cline"><span class="kw">import</span> &#123; Card, Table, Tag, Button &#125; <span class="kw">from</span> <span class="str">'antd'</span>;</div>
-                    <div class="tm-cline"><span class="cm">// {zh ? '直连动态物理表 CRUD 与热发布工作流接口' : 'Bind physical PostgreSQL table & hot workflow API'}</span></div>
-                    <div class="tm-cline"><span class="kw">export default function</span> <span class="fn">DeliveryBoard</span>() &#123;</div>
-                    <div class="tm-cline">  <span class="kw">const</span> &#123; rows &#125; = useTable(<span class="str">'/api/delivery_projects'</span>);</div>
-                    <div class="tm-cline">  <span class="kw">const</span> runAudit = useAction(<span class="str">'/api/ex/delivery/audit'</span>);</div>
-                    <div class="tm-cline">  <span class="kw">return</span> &lt;<span class="fn">EnterpriseDashboard</span> data=&#123;rows&#125; onAudit=&#123;runAudit&#125; /&gt;;</div>
+                    <div class="tm-cline"><span class="cm">// {zh ? '关联 Agent 改版记录、站点指标与规则复核' : 'Bind agent edits, site metrics & rule review'}</span></div>
+                    <div class="tm-cline"><span class="kw">export default function</span> <span class="fn">GrowthBoard</span>() &#123;</div>
+                    <div class="tm-cline">  <span class="kw">const</span> &#123; rows &#125; = useTable(<span class="str">'/api/seo_experiments'</span>);</div>
+                    <div class="tm-cline">  <span class="kw">const</span> sync = useAction(<span class="str">'/api/ex/seo/sync-metrics'</span>);</div>
+                    <div class="tm-cline">  <span class="kw">return</span> &lt;<span class="fn">OutcomeWorkspace</span> data=&#123;rows&#125; onSync=&#123;sync&#125; /&gt;;</div>
                     <div class="tm-cline">&#125;</div>
                   </div>
                   <div class="tm-gutter" aria-hidden="true">
@@ -653,57 +653,57 @@ const gwDescs = zh
           <div class="s1-act" data-s1-act="3">
             <div class="s1-live-app">
               <aside class="sla-sidebar">
-                <div class="sla-nav active">📊 {zh ? '项目交付总览' : 'Overview'}</div>
-                <div class="sla-nav">📄 {zh ? '标书合规审校' : 'Bid Audit'}</div>
-                <div class="sla-nav">🧠 {zh ? '现场知识沉淀' : 'Field Wiki'}</div>
-                <div class="sla-nav">📈 {zh ? 'Token 成本分摊' : 'Token Ledger'}</div>
+                <div class="sla-nav active">📊 {zh ? '增长评估总览' : 'Overview'}</div>
+                <div class="sla-nav">🧪 {zh ? '页面改版记录' : 'Experiments'}</div>
+                <div class="sla-nav">🧠 {zh ? '已验证规则库' : 'Verified Rules'}</div>
+                <div class="sla-nav">📈 {zh ? 'Token 成本账本' : 'Token Ledger'}</div>
               </aside>
 
               <div class="sla-main">
                 <div class="sla-top">
                   <div>
-                    <strong class="sla-hd-title">{zh ? '企业 AI 现场交付看板' : 'Enterprise AI Delivery Workspace'}</strong>
-                    <small>{zh ? '数据源: delivery_projects · 已启用接口级 RBAC 鉴权' : 'Bound to delivery_projects · Endpoint RBAC enforced'}</small>
+                    <strong class="sla-hd-title">{zh ? '官网 SEO 增长与复盘工作台' : 'Website SEO Growth Workspace'}</strong>
+                    <small>{zh ? '示例数据 · 数据源: seo_experiments · MCP 按权限只读/写入' : 'Sample data · Bound to seo_experiments · MCP RBAC enforced'}</small>
                   </div>
                   <div class="sla-btns">
-                    <span class="sla-btn-ghost">+ {zh ? '新建项目' : 'New'}</span>
-                    <b class="sla-btn-primary" data-s1-target="3">⚡ {zh ? '一键合规审校' : 'Run Audit'}</b>
+                    <span class="sla-btn-ghost">+ {zh ? '新建实验' : 'New'}</span>
+                    <b class="sla-btn-primary" data-s1-target="3">⚡ {zh ? '同步最新指标' : 'Sync Metrics'}</b>
                   </div>
                 </div>
 
                 <div class="sla-kpis">
                   <div class="sla-kpi">
-                    <small>{zh ? '在途私有化交付' : 'Active Deployments'}</small>
-                    <strong>12</strong>
-                    <em>+3 {zh ? '本周新增' : 'this week'}</em>
+                    <small>{zh ? '七天访客' : 'Weekly visitors'}</small>
+                    <strong>5,310</strong>
+                    <em>{zh ? '+2,660 · Umami' : '+2,660 · Umami'}</em>
                   </div>
                   <div class="sla-kpi">
-                    <small>{zh ? '规则自动核验通过' : 'Compliance Pass'}</small>
-                    <strong>98.6%</strong>
-                    <em>POST /api/ex/audit</em>
+                    <small>{zh ? '关联 Agent 会话' : 'Agent Sessions'}</small>
+                    <strong>28</strong>
+                    <em>Claude Code + Codex</em>
                   </div>
                   <div class="sla-kpi">
-                    <small>{zh ? '沉淀可复用模板' : 'Reusable Templates'}</small>
-                    <strong>8 {zh ? '套' : 'apps'}</strong>
-                    <em>React TSX + MCP</em>
+                    <small>{zh ? '已复核有效规则' : 'Verified Rules'}</small>
+                    <strong>6 {zh ? '条' : 'rules'}</strong>
+                    <em>{zh ? '通过 MCP 供下次复用' : 'Shared via MCP'}</em>
                   </div>
                 </div>
 
                 <div class="sla-rows">
                   <div class="sla-row">
-                    <strong>{zh ? '智慧园区算力底座招标审校系统' : 'Smart Campus RFP Compliance App'}</strong>
-                    <code>MinerU + TSX</code>
-                    <span class="sla-tag ok">{zh ? '生产运行中' : 'Production'}</span>
+                    <strong>{zh ? '在热门文章中添加安装指南链接' : 'Add guide links to top articles'}</strong>
+                    <code>Codex + 14d</code>
+                    <span class="sla-tag blue">{zh ? '正向变化 · 待复核' : 'Positive · Review'}</span>
                   </div>
                   <div class="sla-row">
-                    <strong>{zh ? '金融内网多模型网关与知识库 Wiki' : 'Intranet AI Gateway & Shared Wiki'}</strong>
-                    <code>RBAC + Tree DB</code>
-                    <span class="sla-tag ok">{zh ? '已验收交付' : 'Delivered'}</span>
+                    <strong>{zh ? '补全 /docs/agent-logs-local 检索词' : 'Docs search intent alignment'}</strong>
+                    <code>Claude Code</code>
+                    <span class="sla-tag ok">{zh ? '已沉淀规则' : 'Verified Rule'}</span>
                   </div>
                   <div class="sla-row">
-                    <strong>{zh ? '研发团队多端 Agent 轨迹日报台账' : 'Engineering Agent Trajectory Digest'}</strong>
-                    <code>CLI + Cron Flow</code>
-                    <span class="sla-tag blue">{zh ? '自动流转中' : 'Scheduled'}</span>
+                    <strong>{zh ? '新增本地会话查看器入口页' : 'Local Session Viewer entry'}</strong>
+                    <code>Codex + MCP</code>
+                    <span class="sla-tag ok">{zh ? '观察中' : 'Observing'}</span>
                   </div>
                 </div>
               </div>
@@ -715,10 +715,10 @@ const gwDescs = zh
       <!-- Bottom 4-Act Stepper Bar -->
       <div class="s1-stepper-bar" role="group" aria-label={zh ? '切换自定义页面构建步骤' : 'Switch custom page building step'}>
         {[
-          [zh ? '01 物理表与接口' : '01 Tables & Hot API', zh ? 'PostgreSQL 自动 CRUD' : 'PostgreSQL · Open API'],
-          [zh ? '02 UI 新建页面' : '02 UI Mode & Menu', zh ? '+ 添加菜单 · 创建区块' : '+ Add Menu · New Block'],
-          [zh ? '03 编写 TSX 源码' : '03 Native TSX Code', zh ? '流式编码并点击运行' : 'Write TSX & click Run'],
-          [zh ? '04 交付自定义页' : '04 Live Custom Page', zh ? '实时渲染完整业务系统' : 'Live enterprise app'],
+          [zh ? '01 建闭环数据表' : '01 Outcome Tables', zh ? 'PostgreSQL · 自动 API' : 'PostgreSQL · Open API'],
+          [zh ? '02 UI 搭工作台' : '02 UI Mode & Menu', zh ? '+ 添加菜单 · 创建区块' : '+ Add Menu · New Block'],
+          [zh ? '03 编排 TSX 视图' : '03 Native TSX Code', zh ? '绑定指标并点击运行' : 'Bind metrics & click Run'],
+          [zh ? '04 评估与沉淀规则' : '04 Review & Reuse', zh ? '对照指标 · 供 MCP 读取' : 'Compare & share via MCP'],
         ].map(([title, sub], idx) => (
           <button type="button" class:list={['s2-step-btn', idx === 0 && 'active']} data-s1-step={idx}>
             <strong>{title}</strong>
@@ -885,9 +885,9 @@ const gwDescs = zh
   // 0.64..0.82 (260ms): Single Tool Result callback returns to Main LLM
   // 0.82..1.00 (260ms): Immediately outputs result to upstream client (Main LLM -> Answer)
   const SR_REQ_MS = 1430;
-  const SR_ROUTE_ORDER = [2, 0, 1, 3]; // 前端任务 -> 搜索知识库 -> 搜集资料 -> 后端开发
-  const SR_NODE_NAMES_ZH = ['搜索知识库', '搜集资料', '前端任务', '后端开发'];
-  const SR_NODE_NAMES_EN = ['kb_search', 'web_research', 'frontend_task', 'backend_dev'];
+  const SR_ROUTE_ORDER = [2, 0, 1, 3]; // 修改页面代码 -> 查历史经验 -> 调研与取数 -> 撰写与校验
+  const SR_NODE_NAMES_ZH = ['查历史经验', '调研与取数', '修改页面代码', '撰写与校验'];
+  const SR_NODE_NAMES_EN = ['read_rules', 'data_research', 'edit_pages', 'write_review'];
 
   // Authentic 1flowbase workflow wires per Gateway sub-mode: [from, to, curveMode, isActivePulse]
   const GW_WIRES: Record<number, WireTuple[]> = {

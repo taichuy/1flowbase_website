@@ -1,0 +1,38 @@
+/* Fixed viewport, motion confined to the control that just changed.
+   Timing follows 1flowbase DESIGN.md §4.5. */
+/* Keep outgoing drawers below the next screen during the crossfade. */
+.studio .pt-ui { isolation: isolate; }
+.studio [data-panel]:not([data-open]) {
+  visibility: hidden;
+  opacity: 0;
+}
+.studio .pt-wide[data-panel] { z-index: 2; }
+.studio .pt-ui.pt-audit .pt-tabs span:nth-child(2) { color:inherit; border:0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio { --tour-ease: cubic-bezier(.22, 1, .36, 1); }
+  .studio [data-choice] {
+    transition: color 160ms ease-out, background-color 160ms ease-out;
+  }
+  .studio [data-panel] {
+    transition: opacity 180ms ease-out, transform 220ms var(--tour-ease), visibility 220ms;
+  }
+  .studio .pt-drawer[data-panel]:not([data-open]) { transform:translateX(12px); }
+  @starting-style {
+    .studio [data-panel][data-open] { opacity:0; }
+    .studio .pt-drawer[data-panel][data-open] { transform:translateX(12px); }
+  }
+  .studio .pt-chart i {
+    animation: tour-bar 240ms 90ms var(--tour-ease) both;
+  }
+  .studio .pt-chat .pt-answer {
+    animation: tour-reply 220ms 360ms ease-out both;
+  }
+  .studio .pt-flow path {
+    stroke-dasharray:640;
+    animation: tour-link 240ms 100ms ease-out both;
+  }
+  @keyframes tour-bar { from { transform:scaleY(.8) } }
+  @keyframes tour-reply { from { opacity:0 } }
+  @keyframes tour-link { from { stroke-dashoffset:640 } }
+}

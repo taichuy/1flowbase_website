@@ -144,22 +144,33 @@ for (const count of [2,3]) {
 for (const prefix of ['', '/zh']) {
   const html = await readFile(new URL(`../dist${prefix}/index.html`,import.meta.url),'utf8');
   const hero = html.match(/<section class="runtime-hero"[\s\S]*?<\/section>/)?.[0] ?? '';
-  assert.ok(hero.includes(prefix ? '让 AI 用上' : 'Connect AI to'));
-  assert.ok(hero.includes(prefix ? '你的业务数据' : 'your data.'));
-  for (const control of ['data-order','data-record="project"','data-record="order"','data-allowed','data-denied','demo_permission_toggle','/docs/quickstart-mcp/']) assert.ok(hero.includes(control),control);
+  const heading = hero.match(/<h1[^>]*>(.*?)<\/h1>/s)?.[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  assert.equal(heading, prefix ? '用业务变化来量化 Agent 工作任务' : 'Measure AI by business results.');
+  assert.ok(hero.replace(/<[^>]*>/g, '').includes(prefix ? '将 AI 的工作记录与增长率、转化率等业务指标关联起来，以MCP 开放给agent让 Agent 的每次决策都可量化、可追溯、可复盘。' : 'conversion rates and delivery times'));
+  assert.ok(!hero.includes('data-filter') && !hero.includes('data-reset'));
+  for (const control of ['data-growth','data-value','data-gain','data-views','data-visitors','data-play','data-day="6"','fill-views','fill-visitors','class="reveal']) assert.ok(hero.includes(control),control);
+  assert.ok(html.includes('id="why-loop"') && html.includes('loop-reasons') && html.includes('loop-diagram-card'));
   const tour = html.slice(html.indexOf('id="tour"'),html.indexOf('id="comparison"'));
-  assert.ok(!tour.includes('data-order-board') && !tour.includes('home_pillar_click'));
-  assert.ok(!tour.includes('<details'), 'Product demos should be visible without expanding anything');
-  assert.ok(tour.includes('wb-mode-app') && tour.includes('wb-mode-gateway'));
-  assert.ok(tour.includes('data-preview') && tour.includes('type="search"'));
-  for (const id of ['view-0','view-1','view-2']) {
-    assert.ok(tour.includes(`aria-controls="${id}"`) && tour.includes(`id="${id}"`), id);
+  let previous = -1;
+  for (const [scene,count] of Object.entries({logs:4,app:5,memory:3,team:4,gateway:3,plugins:3,wechat:3,privacy:3})) {
+    const index = tour.indexOf(`data-studio="${scene}"`);
+    assert.ok(index>previous,scene);
+    previous=index;
+    assert.equal(tour.split(`aria-controls="tour-panel-${scene}"`).length-1,count);
+    assert.ok(tour.includes(`id="tour-panel-${scene}"`));
   }
-  for (const control of ['data-copy-note','data-mask','data-retry']) assert.ok(tour.includes(control));
-  for (const id of ['capabilities', 'gateway', 'privacy', 'templates']) {
-    assert.match(tour, new RegExp(`<div [^>]*class="[^"]*demo-frame[^"]*"[^>]*id="show-${id}"[^>]*>`));
-    assert.ok(html.includes(`href="${prefix}/#${id}"`) && tour.includes(`id="${id}"`), id);
+  assert.ok(!tour.includes('tour-banner') && !tour.includes('@taichuy/ssh'));
+  for (const file of ['history','trace','collector','react','tools','traffic','quota','routing','umami','reply','audit']) {
+    assert.ok(tour.includes('data-choice="'+file+'"'),file);
   }
+  assert.ok(!/<(?:img|picture)\b|\.webp/i.test(tour));
+  assert.equal(tour.split('<button type="button" data-tour-expand').length-1,8);
+  for (const id of ['capabilities','gateway','privacy','templates','memory','team','extensions']) {
+    assert.ok(html.includes(`href="${prefix}/#${id}"`) && tour.includes(`id="${id}"`),id);
+  }
+  for (const id of ['scenarios','architecture','free-tools','mcp-engine','explore','comparison','faq','get-started']) assert.ok(html.includes(`id="${id}"`),id);
+  assert.ok(html.indexOf('id="faq"')<html.indexOf('id="get-started"'));
+  assert.equal(html.split('class="faq-item"').length-1,9);
   assert.ok(html.includes(`/images/og-home-${prefix ? 'zh' : 'en'}.png`));
   for (const location of ['hero', 'closing']) {
     const link = html.match(/<a\s[^>]+>/g)?.find(tag => tag.includes('data-intent="star"') && tag.includes(`data-link-location="${location}"`));
@@ -171,9 +182,9 @@ for (const prefix of ['', '/zh']) {
   assert.equal((hero.match(/data-download-os="/g)??[]).length,5);
   assert.ok(html.includes(`href="${prefix}/docs/agent-logs-local/"`));
   assert.ok(html.includes(`href="${prefix}/templates/ai-gateway-form-router/"`));
-  assert.ok(html.includes(prefix?'模拟数据':'Sample data'));
-  for (const text of ['EXP-042','50,000','50,001','/v1/models','/v1/messages','FLOWBASE_API_KEY']) assert.ok(html.includes(text),text);
-  for (const [group,count] of Object.entries({history:3,'gateway-client':3,mask:2,install:3})) {
+  assert.ok(html.includes(prefix?'示例数据':'Sample data'));
+  for (const text of ['5,310','2,660','Umami','MCP']) assert.ok(html.includes(text),text);
+  for (const [group,count] of Object.entries({install:3})) {
     for(let i=0;i<count;i++) {
       assert.ok(html.includes(`aria-controls="${group}-panel-${i}"`));
       assert.ok(html.includes(`id="${group}-panel-${i}"`));
@@ -192,4 +203,4 @@ for (const prefix of ['', '/zh']) {
   assert.ok(html.includes('data-link-location="header"'));
   assert.match(html, /<a[^>]+href="https:\/\/github.com\/taichuy\/1flowbase"[^>]+data-intent="star"/);
 }
-console.log('PASS: two locales, direct task links, interactive workspace, GitHub Star links, lazy video, five packages, synthetic evidence and accessible example tabs');
+console.log('PASS: two locales, business loop overview, product demos, team settings, plugins, FAQ, GitHub Star links, lazy video, and five packages');

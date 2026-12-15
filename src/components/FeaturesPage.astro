@@ -1,5 +1,6 @@
 ---
 import DecisionExample from './DecisionExample.astro';
+import Workbench from './HeroWorkbenchReplica.astro';
 import { SITE, localePath, type Locale } from '../config';
 import { featuresCopy, pageCopy } from '../data/copy';
 import '../styles/solution.css';
@@ -84,6 +85,21 @@ const heroModules = zh
           <span>Apache-2.0</span>
           <b>Linux · macOS · Windows · Docker</b>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sol-section">
+    <div class="site-container">
+      <div class="sol-intro">
+        <span class="sol-eyebrow">{zh ? '统一系统架构演示' : 'UNIFIED RUNTIME ARCHITECTURE'}</span>
+        <h2>{zh ? '人机同源：GUI 与 MCP 共享一套系统接口' : 'Human GUI and Agent MCP share the exact same API'}</h2>
+        <p>{zh
+          ? '人类在浏览器点选配置，Agent 通过渐进式 MCP 调用接口，共同驱动模型网关、工作流、PostgreSQL 数据表与 React 页面。'
+          : 'Configure visually in the browser or let agents operate the exact same endpoints via progressive MCP across gateway, workflows, PostgreSQL, and React UI.'}</p>
+      </div>
+      <div class="mt-8">
+        <Workbench lang={lang} mode="mcp" />
       </div>
     </div>
   </section>

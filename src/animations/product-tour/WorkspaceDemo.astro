@@ -1,0 +1,64 @@
+---
+import type { Locale } from '../../config';
+import { productScene } from './screens';
+import './screens.css';
+import { scenes } from './steps';
+import './motion.css';
+interface Props {lang:Locale;scene:keyof typeof scenes}
+const {lang,scene}=Astro.props;
+const t=(cn:string,en:string)=>lang==='zh'?cn:en;
+const steps=scenes[scene];
+const id='tour-panel-'+scene;
+---
+<div class="studio" data-studio={scene}>
+  <div class="choices">
+    {steps.map(([key,cn,en],i)=><button type="button" data-choice={key} aria-pressed={i===0?'true':'false'} aria-controls={id}>{t(cn,en)}</button>)}
+  </div>
+  <div id={id} class="screen">
+    <div data-frame aria-hidden="true" set:html={productScene(steps[0][0],lang==='zh')}/>
+  </div>
+  <div class="track"><i></i></div>
+  <div class="controls">
+    <button type="button" data-playback>{t('播放','Play')}</button>
+    <span>{t('界面演示','UI demo')}</span>
+    <span data-index>1 / {steps.length}</span>
+    <button type="button" data-tour-expand>{t('放大演示','Enlarge')} ↗</button>
+  </div>
+  <dialog aria-label={t('产品演示','Product demo')}>
+    <div class="viewer">
+      <button type="button" data-prev aria-label={t('上一张','Previous')}>←</button>
+      <strong></strong>
+      <button type="button" data-next aria-label={t('下一张','Next')}>→</button>
+      <button type="button" data-view-play></button>
+      <button type="button" data-close>{t('关闭','Close')} ×</button>
+    </div>
+    <div class="pan"><div class="screen" aria-hidden="true"></div></div>
+  </dialog>
+</div>
+<script>
+  import { installTours } from './player';
+  installTours();
+</script>
+<style>
+  :global(body:has(.studio dialog[open])){overflow:hidden}
+  .studio{min-width:0;color:#173d38;font-size:14px}
+  .choices,.controls,.viewer{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .choices{margin-bottom:12px}
+  button{cursor:pointer;font:inherit;font-weight:550;color:#415967;padding:7px 11px;border-radius:7px;background:transparent;border:0}
+  button:hover{background:#e5f3ef}
+  button[aria-pressed=true]{background:#086957;color:white}
+  .track{height:3px;margin:5px 6px 0;background:#dcece7;overflow:hidden;border-radius:3px}
+  .track i{display:block;transform:scaleX(0);height:100%;background:#00a477;transform-origin:left}
+  .screen{container-type:inline-size;aspect-ratio:2.14;position:relative;border-radius:10px;overflow:hidden;background:#eef5f3;box-shadow:0 12px 34px -16px #143c4240;border:1px solid #cbdeda}
+  [data-frame]{position:absolute;inset:0;cursor:zoom-in}
+  dialog [data-frame]{cursor:default}
+  .controls{margin-top:3px;font-size:13px;font-variant-numeric:tabular-nums;color:#546779}
+  .controls button{color:#086957}
+  [data-tour-expand],[data-close]{margin-left:auto}
+  dialog{position:fixed;inset:0;margin:auto;border:0;border-radius:12px;padding:0;width:min(96vw,1500px);max-width:96vw;max-height:96dvh;color:inherit;background:white}
+  dialog::backdrop{background:#071d2ccd}
+  .viewer{padding:6px 10px}
+  .pan{overflow:auto;background:#edf4f2;max-height:78dvh}
+  .pan .screen{min-width:min(980px,160vw)}
+  @media(max-width:600px){.choices{gap:3px;font-size:13px}button{padding:8px 7px}}
+</style>

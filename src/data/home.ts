@@ -14,7 +14,10 @@ interface HomeCopy {
   heroDescription: string;
   badge: string;
   headline: [string, string];
+  leadIntro?: string;
   lead: string;
+  leadConclusion?: string;
+  leadEmphasis?: string;
   primary: string;
   secondary: string;
   agentStripTitle: string;
@@ -27,14 +30,14 @@ interface HomeCopy {
 
 export const homeCopy: Record<Locale, HomeCopy> = {
   en: {
-    title: '1flowbase — Open-Source AI Gateway & Low-Code App Builder',
-    heroDescription: 'Self-host an AI gateway for model routing, privacy masking and usage tracking. Archive Claude Code and Codex sessions and build internal apps on PostgreSQL.',
+    title: '1flowbase — Measure AI by business results',
+    heroDescription: 'Measure the business impact of AI agents with 1flowbase. Compare Codex and Claude Code changes with conversion rates and delivery times to see what worked.',
     badge: 'Open source · Self-hosted',
-    headline: ['Connect AI to','your data.'],
-    lead: 'Build internal apps for orders, customers and projects with 1flowbase. Give AI access to selected records so teammates can ask what shipped and what’s still in progress.',
+    headline: ['Measure AI', 'by business results.'],
+    lead: '1flowbase is an open-source workspace you can host yourself. Compare what your AI agents changed with results like conversion rates and delivery times. Trace each decision, measure its impact, and review what worked.',
     primary: 'Download',
     secondary: 'Deploy with Docker',
-    agentStripTitle: 'Session collectors for',
+    agentStripTitle: 'Works with the agents you already use',
     install: {
       eyebrow: 'Quick start',
       title: 'Run 1flowbase on your own machine.',
@@ -46,34 +49,41 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     guides: [
       ['database', 'Back up Claude Code and Codex sessions to PostgreSQL', '/docs/agent-logs-local/'],
       ['flow', 'Route requests through a self-hosted AI gateway', '/templates/ai-gateway-form-router/'],
-      ['book', 'Build a project tracker from agent conversations', '/blog/from-agent-conversations-to-project-tracker/'],
       ['report', 'Trace token costs back to a conversation', '/docs/token-bom/'],
-      ['flow', 'Combine model responses in one workflow', '/docs/fusion-workflow/'],
+      ['book', 'Build a shared team wiki from agent conversations', '/templates/cross-agent-memory-wiki/'],
+      ['shield', 'Mask API keys and DB URLs before sending prompts', '/docs/privacy-masking/'],
       ['database', 'Send agent traces to Langfuse', '/docs/agent-logs-langfuse/'],
     ],
     faqTitle: 'Before you install',
     faqs: [
-      ['Do I need to change my model provider?', 'No. Local collectors sync sessions independently of the gateway. Keep using your existing client and provider. If you also want to route model requests, publish a model and point a compatible client at its endpoint.'],
-      ['Can I import older conversations?', 'You can import supported sessions that still exist on disk. A collector cannot recover a deleted file. Check the source directory and take a backup before changing your retention settings.'],
-      ['Does a new agent automatically see my history?', 'No. Choose the records to share, grant access to the relevant MCP tools and connect the client. A team can review a decision and save it in a table or wiki with links to the original sessions.'],
-      ['Does my data stay on my machine?', 'The database runs on infrastructure you control. A remote model still receives the requests you route to it. Configure masking, collector access and log retention separately. Check all three with synthetic data first.'],
-      ['What is the open-source license, and is commercial self-hosting allowed?', '1flowbase Community Edition is licensed under Apache-2.0 and free for personal and commercial self-hosted use (please retain official branding outside configurable system settings). Enterprise multi-tenancy is planned as a future commercial tier.'],
+      ['Do I need a new gateway?', 'No. Collect supported local sessions with Agent Logs while keeping your current client and provider. Gateway routing and retry details require gateway logs.'],
+      ['Can I import older conversations?', 'You can explicitly import supported Claude Code and Codex files that are still on disk. Missing messages and billing records cannot be reconstructed.'],
+      ['How do the interface, API, and MCP relate?', 'A person uses the app interface, software calls the API, and an agent can invoke selected API operations through MCP. Each request uses the permissions of its calling identity.'],
+      ['Can agents change every record?', 'No. Register the tools you want to expose and limit access by role. Test with a read-only account before granting write access.'],
+      ['Can I measure financial return?', 'Compare usage and task records with business metrics. Calculating ROI also requires full costs and attributable benefits. A rise in visits alone cannot establish revenue impact.'],
+      ['Can I use data from an existing business system?', 'Connect a supported plugin or use a workflow to read an authorized API. Check the connector, credentials, and access scope for your system.'],
+      ['How can an agent use an earlier decision?', 'Save the reviewed decision, evidence, and scope in a table or wiki. Let the next session query those records with an authorized tool.'],
+      ['Does self-hosting keep every prompt local?', 'An external model receives the content you send to it. Configure access rules and test masking on the relevant gateway paths.'],
+      ['Can I use it commercially?', 'The community edition is available under Apache 2.0 for personal and commercial use. Check the license and any separate terms for extensions and model providers.'],
     ],
     closing: {
       title: 'Star 1flowbase on GitHub.',
-      sub: 'Star 1flowbase on GitHub to find the source, installation steps and examples when you need them.',
+      sub: 'Star 1flowbase on GitHub to explore the source code, deployment scripts, and real-world templates.',
       action: 'Star on GitHub',
     },
   },
   zh: {
-    title: '1flowbase 开源 AI 网关与低代码应用平台 | 模型路由、会话归档与隐私脱敏',
-    heroDescription: '自托管 1flowbase，为不同任务选择模型、隐藏敏感信息，归档 Claude Code 和 Codex 历史会话并核对 Token 用量。用数据表、工作流和角色权限搭建团队内部应用。',
+    title: '1flowbase｜用业务结果，衡量 AI 的工作',
+    heroDescription: '1flowbase 是开源、可自托管的 AI 工作平台。对照 Codex 和 Claude Code 的工作记录与转化率、交付时间等业务指标，评估 AI 工作效果，找出值得复用的做法。',
     badge: '开源 · 自托管',
-    headline: ['让 AI 用上','你的业务数据。'],
-    lead: '用 1flowbase 搭建订单和项目管理应用。给 AI 配好权限，同事就能直接问它「发货了吗？」「项目进展如何？」',
+    headline: ['用业务变化来量化 ', 'Agent 工作任务'],
+    leadIntro: '1flowbase 是一个开源、可自托管、对 AI 友好的工作平台。',
+    lead: '将 AI 的工作记录与增长率、转化率等业务指标关联起来，以MCP 开放给agent',
+    leadConclusion: '让 Agent 的每次决策都',
+    leadEmphasis: '可量化、可追溯、可复盘。',
     primary: '下载原生包',
     secondary: 'Docker 部署',
-    agentStripTitle: '支持会话归档',
+    agentStripTitle: '支持你正在用的 AI 助手',
     install: {
       eyebrow: '快速开始',
       title: '在自己的电脑上运行',
@@ -85,22 +95,26 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     guides: [
       ['database', '将 Claude Code 和 Codex 的会话备份到 PostgreSQL', '/docs/agent-logs-local/'],
       ['flow', '用自托管 AI 网关配置多模型路由', '/templates/ai-gateway-form-router/'],
-      ['book', '把编程助手的对话整理成项目台账', '/blog/from-agent-conversations-to-project-tracker/'],
       ['report', '查清一次对话的 Token 花在了哪里', '/docs/token-bom/'],
-      ['flow', '用工作流合并多个模型的回答', '/docs/fusion-workflow/'],
+      ['book', '把编程助手的对话整理成团队共享经验 Wiki', '/templates/cross-agent-memory-wiki/'],
+      ['shield', '发给模型前自动拦截密钥与数据库连接串', '/docs/privacy-masking/'],
       ['database', '把会话轨迹发送到 Langfuse', '/docs/agent-logs-langfuse/'],
     ],
     faqTitle: '安装前常见问题',
     faqs: [
-      ['采集会话需要更换模型供应商吗？', '不需要。采集器独立于网关运行，可以保留当前客户端和模型配置。如果还需要统一分发模型，再发布模型并将兼容客户端指向网关。'],
-      ['以前的聊天记录还能导入吗？', '可以导入磁盘上仍然存在且格式受支持的会话。已经被清理的文件无法通过采集器恢复。建议先检查源目录并备份，再调整保留时间。'],
-      ['新接入的助手会自动看到所有历史记录吗？', '不会。你需要选择要共享的记录，为相应的 MCP 工具授权并配置客户端。团队也可以先核对结论，写入业务表或 Wiki，再附上原始会话作为依据。'],
-      ['数据会离开本机吗？', '数据库由你部署和管理。使用远程模型时，发往该模型的请求仍会离开本机。请分别设置外发脱敏、采集权限和日志保留策略，先用模拟数据验证。'],
-      ['开源协议是怎么规定的？支持商业使用吗？', '1flowbase 社区版采用 Apache-2.0 协议开源，支持个人与商业场景免费自托管使用（除系统设置允许配置的品牌项外，请保留官方标识与链接）。面向大型组织的多租户管理等能力将在后续商业版中提供。'],
+      ['需要更换现在的 AI 客户端或网关吗？','不需要。可以保留现有客户端和供应商，先用 Agent Logs 采集支持的本地会话。要查看网关路由与重试详情，需要有对应的网关记录。'],
+      ['以前的聊天记录可以导入吗？','可以手动导入磁盘上仍然存在且格式受支持的 Claude Code、Codex 等会话文件。缺失的消息和账单不会自动补齐。'],
+      ['GUI、API 和 MCP 有什么关系？','人在页面上操作，程序调用接口，Agent 通过 MCP 使用你开放的接口功能。三个入口可以操作同一条记录，具体权限取决于调用身份。'],
+      ['Agent 能修改所有后台数据吗？','你可以选择挂载哪些工具，再通过角色限制读写权限。建议先使用只读账号验证可查询的范围。'],
+      ['怎样衡量 AI 的业务回报？','把任务用量、改动时间和业务指标放在一起复查。计算财务回报还需要完整成本和可归因收益，流量上涨本身不能证明收入增加。'],
+      ['能接入已有的业务数据库吗？','可以先确认现有系统是否有适配的插件，或通过工作流调用已授权的业务接口。能否直接连接某种数据库取决于相应的数据源和配置。'],
+      ['怎样让 Agent 使用之前的经验？','把复核过的结论、原始依据和适用条件存入业务表或知识库，再通过授权工具让新会话查询这些记录。'],
+      ['私有化部署后，数据还会发给第三方吗？','使用外部模型时，模型供应商会收到实际提交的内容。请按需配置访问范围，并在相关网关路径上验证脱敏规则。'],
+      ['可以免费使用和商用吗？','1flowbase 社区版采用 Apache 2.0 协议，支持个人和商业场景自托管。插件和模型服务可能有独立条款或费用。'],
     ],
     closing: {
       title: '给 1flowbase 点一颗星',
-      sub: '在 GitHub 给 1flowbase 点个 Star，下一次要归档会话或部署网关时，就能找到源码和指南。',
+      sub: '在 GitHub 给 1flowbase 点个 Star，随时获取源码、自托管脚本和真实闭环模板。',
       action: 'Star on GitHub',
     },
   },

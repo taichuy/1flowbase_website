@@ -15,13 +15,16 @@ const menuTree: Menu[] = [
     groups: [
       ['产品概览', 'Overview', [
         ['cube', '全部功能', 'All features', '/features/'],
+        ['database', '聊天与工作轨迹', 'Agent activity', '/#capabilities'],
         ['layout', '数据表与应用页面', 'Tables & app builder', '/#templates'],
         ['flow', 'MCP 与访问权限', 'MCP & permissions', '/#mcp-engine'],
       ]],
       ['AI 管理', 'AI management', [
+        ['book', '业务上下文与记忆', 'Context & memory', '/#memory'],
+        ['layout', '团队与模板', 'Teams & templates', '/#team'],
+        ['flow', '插件与消息渠道', 'Plugins & messaging', '/#extensions'],
         ['route', 'AI 网关与模型路由', 'AI gateway & routing', '/#gateway'],
         ['shield', '隐私与脱敏', 'Privacy & masking', '/#privacy'],
-        ['database', 'AI 会话归档', 'Session archive', '/#capabilities'],
       ]],
     ],
   },

@@ -1,0 +1,102 @@
+---
+import type { Locale } from '../config';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+
+const reasons = zh
+  ? [
+      ['看清投入', '统计每项任务的模型调用、Token 消耗与执行时间，了解 AI 的使用成本。'],
+      ['衡量产出', '结合真实业务指标，评估 Agent 的工作是否改善了转化、增长和交付效率。'],
+      ['优化决策', '通过历史任务与业务结果的复盘，识别值得复用的工作方式，为下一次投入提供依据。'],
+    ]
+  : [
+      ['Track your costs', 'Review model calls, token usage, and execution time to understand what each AI task costs.'],
+      ['Measure results', 'Check your business metrics to see whether your agents improved conversion rates, accelerated growth, or shortened delivery times.'],
+      ['Decide where to invest next', 'Review past tasks alongside their results to see which approaches are worth repeating and where to invest next.'],
+    ];
+---
+
+<section class="home-section loop-overview" id="why-loop">
+  <div class="site-container">
+    <div class="loop-split">
+      <div class="loop-left">
+        <div class="section-intro">
+          <span class="micro-label">{zh ? '从 AI 投入到业务回报' : 'From AI investment to business results'}</span>
+          <h2>{zh ? 'AI 的投入，带来了多少回报？' : 'What are you getting back from AI?'}</h2>
+        </div>
+        <ol class="loop-reasons">
+          {reasons.map(([title, body]) => (
+            <li><strong>{title}</strong><p>{body}</p></li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="loop-diagram-card" aria-label={zh ? '1flowbase 核心业务闭环' : '1flowbase core business loop'}>
+        <div class="loop-card-hd">
+          <strong>{zh ? '1flowbase 的核心业务闭环' : '1flowbase Core Business Loop'}</strong>
+          <span>{zh ? '点击节点查看对应能力' : 'Click any step to jump'}</span>
+        </div>
+
+        <div class="loop-flow">
+          <div class="loop-feedback-rail" aria-hidden="true">
+            <svg viewBox="0 0 38 360" fill="none" preserveAspectRatio="none">
+              <path d="M36 332 H10 V28 H32" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" />
+              <path d="M25 22 L33 28 L25 34" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <div class="loop-nodes">
+            <a href="#templates" class="lnode tone-slate">
+              <strong>{zh ? '业务目标与历史经验' : 'Goals & Business Context'}</strong>
+              <span>{zh ? '这次要改善什么？上次试过什么？' : 'What is the goal? What worked before?'}</span>
+            </a>
+
+            <div class="larrow" aria-hidden="true">↓</div>
+
+            <a href="#gateway" class="lnode tone-blue">
+              <strong>{zh ? 'AI Agent 执行任务' : 'AI Agent Executes Task'}</strong>
+              <span>{zh ? 'Claude Code 或 Codex 按权限调用工具' : 'Claude Code or Codex uses approved tools'}</span>
+            </a>
+
+            <div class="lfork" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </div>
+
+            <div class="lsplit">
+              <a href="#capabilities" class="lnode tone-purple">
+                <strong>{zh ? 'Agent 工作轨迹' : 'Agent Work Traces'}</strong>
+                <span>{zh ? '决策、工具、成本' : 'Decisions, tools, cost'}</span>
+              </a>
+              <a href="#templates" class="lnode tone-teal">
+                <strong>{zh ? '真实业务数据' : 'Real Business Data'}</strong>
+                <span>{zh ? '转化、订单、交付' : 'Conversions, orders, delivery'}</span>
+              </a>
+            </div>
+
+            <div class="lmerge" aria-hidden="true">
+              <span></span>
+            </div>
+
+            <a href="#templates" class="lnode tone-green">
+              <strong>{zh ? '评估业务结果' : 'Evaluate Business Outcomes'}</strong>
+              <span>{zh ? '对照目标，检查指标变化和其他影响因素' : 'Check the goal and other possible causes'}</span>
+            </a>
+
+            <div class="larrow" aria-hidden="true">↓</div>
+
+            <a href="#capabilities" class="lnode tone-amber">
+              <strong>{zh ? '把有效做法留给下次任务' : 'Reuse verified practices'}</strong>
+              <span>{zh ? '记录依据和适用条件' : 'Save the evidence and when it applies'}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -23,42 +23,42 @@ const tabs = zh
 const tickerSamples = zh
   ? [
       {
-        stage: 'OpenAI Key 拦截',
-        raw: 'sk-proj-9a8f2c1b4e7d...',
+        stage: 'Cloudflare / API Key 拦截',
+        raw: 'cf-api-9a8f2c1b4e7d...',
         tok: '{{API_KEY_1}}',
-        restored: 'SSE 返回实时还原为 sk-proj-9a8f...',
+        restored: 'SSE 返回实时还原为 cf-api-9a8f...',
       },
       {
-        stage: '数据库连接串密码',
+        stage: '业务数据库连接串密码',
         raw: 'postgres://admin:S3cr3tPwd@db:5432',
         tok: 'postgres://admin:{{PASSWORD_1}}@db:5432',
         restored: '审计零明文 · 客户端收包自动还原',
       },
       {
-        stage: 'PEM / SSH 私钥块',
-        raw: '-----BEGIN OPENSSH PRIVATE KEY-----',
-        tok: '{{PRIVATE_KEY_1}}',
-        restored: '阻止完整私钥出网 · 返回自动恢复',
+        stage: '内部域名与自定义词库',
+        raw: 'staging-crm.internal.corp',
+        tok: '{{INTERNAL_HOST_1}}',
+        restored: '阻止内部域名出网 · 返回自动恢复',
       },
     ]
   : [
       {
-        stage: 'API Key Intercept',
-        raw: 'sk-proj-9a8f2c1b4e7d...',
+        stage: 'Cloudflare / API Key Intercept',
+        raw: 'cf-api-9a8f2c1b4e7d...',
         tok: '{{API_KEY_1}}',
         restored: 'Restored live in SSE stream',
       },
       {
-        stage: 'Connection Password',
+        stage: 'Business DB Password',
         raw: 'postgres://admin:S3cr3tPwd@db:5432',
         tok: 'postgres://admin:{{PASSWORD_1}}@db:5432',
         restored: 'Zero plaintext stored · client intact',
       },
       {
-        stage: 'PEM / SSH Private Key',
-        raw: '-----BEGIN OPENSSH PRIVATE KEY-----',
-        tok: '{{PRIVATE_KEY_1}}',
-        restored: 'Key stays in local VPC boundary',
+        stage: 'Internal Host & Custom Term',
+        raw: 'staging-crm.internal.corp',
+        tok: '{{INTERNAL_HOST_1}}',
+        restored: 'Host stays in local boundary',
       },
     ];
 
@@ -137,7 +137,7 @@ const logRows = zh
       {
         time: '17:21:08',
         cat: 'secrets',
-        src: 'codex (Agent-Flow)',
+        src: 'codex (官网增长工作台)',
         target: 'OpenAI · gpt-5.4',
         policy: '双向还原',
         hits: ['{{API_KEY_1}} ×1', '{{TOKEN_2}} ×1'],
@@ -155,10 +155,10 @@ const logRows = zh
       {
         time: '17:14:15',
         cat: 'custom',
-        src: '标书合规审校 (Agent-Flow)',
+        src: '业务数据接入 (Agent-Flow)',
         target: 'DeepSeek · deepseek-v3',
         policy: '脱敏入库',
-        hits: ['{{TERM_CUSTOM_1}} ×3'],
+        hits: ['{{INTERNAL_HOST_1}} ×3'],
         count: 3,
       },
     ]
@@ -166,7 +166,7 @@ const logRows = zh
       {
         time: '17:21:08',
         cat: 'secrets',
-        src: 'codex (Agent-Flow)',
+        src: 'codex (Growth Workspace)',
         target: 'OpenAI · gpt-5.4',
         policy: 'Bidirectional',
         hits: ['{{API_KEY_1}} ×1', '{{TOKEN_2}} ×1'],
@@ -184,10 +184,10 @@ const logRows = zh
       {
         time: '17:14:15',
         cat: 'custom',
-        src: 'Contract Audit (Agent-Flow)',
+        src: 'Business Data Sync (Agent-Flow)',
         target: 'DeepSeek · deepseek-v3',
         policy: 'Masked Audit',
-        hits: ['{{TERM_CUSTOM_1}} ×3'],
+        hits: ['{{INTERNAL_HOST_1}} ×3'],
         count: 3,
       },
     ];
@@ -458,7 +458,7 @@ const logRows = zh
           <div class="pmx-subject-item">
             <div>
               <span class="pmx-subj-kind">Agent-Flow</span>
-              <strong>{zh ? '标书合规审校' : 'contract-audit'}</strong>
+              <strong>{zh ? '官网与业务数据同步' : 'site-ops-sync'}</strong>
               <code>01b42c90-7712-43ef-9201-e819a7cc1402</code>
             </div>
             <span class="pmx-switch is-on" aria-hidden="true"><i></i></span>

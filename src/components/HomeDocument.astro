@@ -7,6 +7,9 @@ import { homeCopy } from '../data/home';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const copy = homeCopy[lang];
+const imageAlt = lang === 'zh'
+  ? '1flowbase｜用业务结果衡量 AI 的工作。示例图在 7 天访客趋势上标出 AI 改写首页标题和添加指南链接的时间。'
+  : '1flowbase — Measure AI by business results. A sample seven-day visitor chart marks when AI rewrote the homepage title and added a guide link.';
 const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
 const url = new URL(localePath(lang), site);
 const inLanguage = lang === 'zh' ? 'zh-CN' : 'en';
@@ -57,6 +60,6 @@ const structuredData = [
 ];
 ---
 
-<BaseLayout lang={lang} title={copy.title} image={`/images/og-home-${lang}.png`} description={copy.heroDescription} structuredData={structuredData}>
+<BaseLayout lang={lang} title={copy.title} image={`/images/og-home-results-${lang}-v2.png`} imageAlt={imageAlt} description={copy.heroDescription} structuredData={structuredData}>
   <HomePage lang={lang} />
 </BaseLayout>

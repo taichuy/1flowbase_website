@@ -171,7 +171,14 @@ for (const prefix of ['', '/zh']) {
   for (const id of ['scenarios','architecture','free-tools','mcp-engine','explore','comparison','faq','get-started']) assert.ok(html.includes(`id="${id}"`),id);
   assert.ok(html.indexOf('id="faq"')<html.indexOf('id="get-started"'));
   assert.equal(html.split('class="faq-item"').length-1,9);
-  assert.ok(html.includes(`/images/og-home-${prefix ? 'zh' : 'en'}.png`));
+  const sharePath = `/images/og-home-results-${prefix ? 'zh' : 'en'}-v2.png`;
+  for (const tag of ['og:image', 'twitter:image']) {
+    assert.ok(html.includes(`"${tag}" content="https://1flowbase.taichuy.com${sharePath}"`));
+    assert.ok(html.includes(`"${tag}:alt" content="1flowbase`));
+  }
+  const card = await readFile(new URL(`../dist${sharePath}`, import.meta.url));
+  assert.equal(card.readUInt32BE(16),1200);
+  assert.equal(card.readUInt32BE(20),630);
   for (const location of ['hero', 'closing']) {
     const link = html.match(/<a\s[^>]+>/g)?.find(tag => tag.includes('data-intent="star"') && tag.includes(`data-link-location="${location}"`));
     assert.ok(link?.includes('href="https://github.com/taichuy/1flowbase"'), location);

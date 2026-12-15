@@ -152,3 +152,5 @@ public/.wiki-content/
 # Local video projects and exports
 /videos/
 AGENTS.md
+tmp
+docs/draf/*

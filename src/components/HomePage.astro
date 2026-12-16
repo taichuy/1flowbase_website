@@ -2,6 +2,7 @@
 import { SITE, type Locale, localePath } from '../config';
 import { agents, homeCopy } from '../data/home';
 import Icon from './RuntimeIcon.astro';
+import HomeComparison from './HomeComparison.astro';
 import HomeLoopOverview from './HomeLoopOverview.astro';
 import HomeVisualSections from './HomeVisualSections.astro';
 
@@ -148,40 +149,13 @@ const deployPath = localePath(lang, '/docs/docker-aliyun-deploy/');
     <HomeVisualSections lang={lang} />
   </div>
 
-  <section class="home-section" id="comparison">
-    <div class="site-container home-columns" id="explore">
-      <div class="section-intro">
-        <span class="micro-label">{zh ? '选型对比' : 'Compare tools'}</span>
-        <h2>{zh ? '已经有 AI 工具，为什么还需要 1flowbase？' : 'Where does 1flowbase fit in your stack?'}</h2>
-        <p>{zh ? '网关能告诉你调用了哪些模型，统计工具能告诉你业务发生了什么变化。在 1flowbase 里，你可以按任务把两边的记录放在一起，复查当时的决定，再把结论交给下一次任务。' : 'Your gateway tracks calls and your analytics tools track changes in the business. Bring the records together by task, review the decision, and share the findings with your next agent.'}</p>
-        <a class="text-link" href={localePath(lang,'/alternatives/')}>{zh?'查看全部对比':'Compare all options'} <Icon name="arrow"/></a>
-      </div>
-      <div class="guide-list selection">
-        {(zh ? [
-          ['模型网关 · New API','将调用用量与任务结果对照','/alternatives/new-api-sub2api-magpie/'],
-          ['调用追踪 · Langfuse','通过插件导入轨迹或导出会话','/docs/agent-logs-langfuse/'],
-          ['会话记忆 · Mem0 / Claude-Mem','为历史结论补充指标、依据和适用条件','/alternatives/claude-mem-mem0/'],
-          ['低代码应用 · NocoBase','将业务表操作按权限开放给 Agent','/alternatives/nocobase/'],
-          ['工作流 · Dify','将任务执行记录与复查结果关联','/alternatives/dify/'],
-          ['网站分析 · Umami','把站点变化放回具体改动中查看','#extensions']
-        ] : [
-          ['AI gateways · LiteLLM','Compare model usage with task outcomes','/alternatives/litellm-security-alternative/'],
-          ['Tracing · Langfuse','Import traces or export sessions with a plugin','/docs/agent-logs-langfuse/'],
-          ['Memory · Claude-Mem / Mem0','Keep evidence alongside decisions','/alternatives/claude-mem-mem0/'],
-          ['App builders · NocoBase / Retool','Grant agents access to selected operations','/alternatives/nocobase-retool/'],
-          ['Routing · Bifrost / Portkey','Review routing alongside business results','/alternatives/bifrost-portkey/'],
-          ['Analytics · Umami','Review traffic alongside site changes','#extensions']
-        ]).map(([title,detail,path])=><a href={path.startsWith('#') ? path : localePath(lang,path)}><span>{title}<small>{detail}</small></span><Icon name="arrowUpRight"/></a>)}
-      </div>
-    </div>
-  </section>
+  <HomeComparison lang={lang} />
   <section class="home-section faq-section" id="faq" data-faq-section="true">
     <div class="site-container home-columns">
       <div class="section-intro">
         <span class="micro-label">FAQ</span>
         <h2>{c.faqTitle}</h2>
         <div class="faq-links">
-          <a class="text-link" href={localePath(lang, '/alternatives/')}>{zh ? '对比其他开源方案' : 'Compare alternatives'} <Icon name="arrow" /></a>
           <a class="text-link" href={localePath(lang, '/license/')}>{zh ? '开源协议与品牌约定' : 'License and branding'} <Icon name="arrow" /></a>
         </div>
       </div>

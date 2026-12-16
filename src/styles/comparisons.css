@@ -1,0 +1,70 @@
+.compare {
+  --line: #d8e6e4;
+  --accent: #006952;
+  --text: #44566b;
+  --heading: #0b1c32;
+  --soft: #eff9f5;
+  color: var(--heading);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.compare.guide { width:min(1080px,89%); margin:auto; padding:42px 0 88px }
+.compare nav,.compare .links { display:flex; align-items:center; gap:10px 22px; flex-wrap:wrap }
+.compare nav { font-size:.88rem; color:var(--text); gap:8px 12px; margin-bottom:38px }
+.compare a { font-weight:650; color:var(--accent); text-underline-offset:4px }
+.compare a:hover { text-decoration:underline }
+.compare :is(h1,h2,h3) { text-wrap:balance; letter-spacing:-.033em; font-weight:690; line-height:1.25 }
+.compare h1 { font-size:clamp(1.85rem,3.6vw,3rem); max-width:990px; margin:14px 0 16px }
+.compare h2 { font-size:clamp(1.42rem,2.5vw,2rem); margin-bottom:16px }
+.compare h3 { font-size:1.1rem }
+.compare p,.compare ul { color:var(--text); max-width:82ch; line-height:1.8 }
+.compare .intro { max-width:840px; font-size:clamp(1rem,1.3vw,1.125rem); margin:0 }
+.compare table { table-layout:fixed; width:100%; border-collapse:separate; border-spacing:0; text-align:left; margin:32px 0 0; background:white; border:1px solid var(--line); border-radius:16px; overflow:hidden }
+.compare :is(td,th) { padding:19px 24px; vertical-align:middle; text-align:left; border-bottom:1px solid var(--line) }
+.compare th { font-weight:650 }
+.compare thead th { font-size:.94rem; color:#415566; background:#f3f7fa; padding-block:14px }
+.compare th:first-child { width:26% }
+article.compare th:first-child { width:18% }
+.compare.guide th a { display:inline-block; text-wrap:balance }
+.compare td { color:var(--text); font-size:.97rem }
+.compare :is(td,th):last-child { background:var(--soft); color:#1c4e43 }
+.compare thead th:last-child { background:#ddf3e9; color:var(--accent) }
+.compare tbody tr:last-child > * { border-bottom:0 }
+.compare td strong { color:var(--heading); font-weight:650 }
+.compare table span { display:block; font-size:.9rem; color:#52677a; font-weight:450 }
+.compare.guide > section { margin-top:48px }
+.compare .verdict,.compare .notes { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:28px }
+.compare .verdict section { background:white; border:1px solid var(--line); border-radius:15px; padding:24px }
+.compare .verdict section:last-child { background:var(--soft); border-color:#acdaca }
+.compare .verdict h2 { font-size:1.22rem; margin:0 0 10px }
+.compare .verdict section:last-child h2 { color:var(--accent) }
+.compare section table { margin:22px 0 }
+.compare details { border-bottom:1px solid var(--line); padding:17px 0 }
+.compare summary { cursor:pointer; font-weight:620 }
+.compare summary::marker { color:var(--accent) }
+.compare details p,.compare ul { margin-top:10px }
+.compare ul { list-style:disc; padding-left:1.2em }
+.compare li+li { margin-top:10px }
+.compare .notes { padding-bottom:12px }
+.compare ol { counter-reset:trial; margin-top:22px }
+.compare ol li { position:relative; padding:6px 0 8px 52px }
+.compare ol li::before { counter-increment:trial; content:counter(trial,decimal-leading-zero); position:absolute; left:0; top:2px; color:var(--accent); font-size:1.14rem; font-weight:700 }
+.compare ol p { margin-top:5px }
+.compare .links { margin-top:18px }
+.compare .back { display:inline-block; margin-top:46px }
+@media(max-width:800px) {
+  .compare.guide { padding:28px 0 60px }
+  .compare .verdict,.compare .notes { display:grid; grid-template-columns:1fr; gap:14px }
+  .compare table,.compare tbody,.compare tr,.compare tbody :is(th,td) { display:block; width:100%!important }
+  .compare table { margin-top:22px; background:transparent; border:0; border-radius:0 }
+  .compare thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .compare tbody tr { border:1px solid var(--line); border-radius:13px; overflow:hidden; background:white }
+  .compare tr+tr { margin-top:14px }
+  .compare tbody :is(th,td) { padding:14px 17px; border:0 }
+  .compare tbody th { font-size:1.05rem; padding-bottom:0 }
+  .compare td[data-label]::before { display:block; content:attr(data-label); font-weight:650; font-size:.87rem; margin-bottom:3px }
+  .compare td:last-child::before { color:var(--accent) }
+  .compare .verdict section { padding:18px }
+  .compare.guide > section { margin-top:34px }
+  .compare .links { align-items:flex-start; flex-direction:column }
+}

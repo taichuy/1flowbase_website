@@ -6,7 +6,6 @@ export interface AlternativeComparison {
   pairedSlug?: string;
   competitorName: string;
   competitorCategory: string;
-  badge: string;
   title: string;
   metaTitle: string;
   description: string;
@@ -20,7 +19,7 @@ export interface AlternativeComparison {
   solutionSteps: [title: string, body: string][];
   recommendedTemplates: [label: string, href: string][];
   sources: [label: string, href: string][];
-  starHook: string;
+  fit: [existing: string, added: string];
   faqs: [question: string, answer: string][];
 }
 
@@ -29,15 +28,15 @@ export const alternativesHubCopy = {
     metaTitle: 'AI 网关、记忆与低代码平台选型对比 | 1flowbase',
     description: '从模型分发、会话归档、知识库和业务应用四个角度比较 1flowbase、New API、Magpie、NocoBase、Dify、Claude-Mem 与 Mem0，附官方资料和试用方法。',
     eyebrow: '技术选型',
-    title: '按接下来的工作选工具',
-    subtitle: '想统一模型入口、保留会话，还是交付一套业务系统？每篇对比列出适用场景、官方资料和一个可以自己验证的任务。',
+    title: '什么时候需要 1flowbase？',
+    subtitle: '先看你要解决的问题。如果现有工具已经够用，可以继续用。需要把 AI 的工作和业务结果放在一起复盘时，再看哪个环节适合接入 1flowbase。',
   },
   en: {
     metaTitle: 'Compare 1flowbase with AI Gateways and Application Platforms',
     description: 'Compare 1flowbase with LiteLLM, Bifrost, Portkey, Claude-Mem, Mem0, NocoBase and Retool. Use a practical evaluation and official sources.',
     eyebrow: 'Technology choices',
-    title: 'Choose a tool for the work ahead.',
-    subtitle: 'Compare model routing, session history and business applications. Each guide includes a small evaluation you can run and links to project documentation.',
+    title: 'When do you need 1flowbase?',
+    subtitle: 'Start with the task your current tools handle. Consider adding 1flowbase when you need to review an agent’s work alongside business results.',
   },
 };
 
@@ -56,7 +55,7 @@ const nocobaseSources: AlternativeComparison['sources'] = [
 export const zhAlternatives: AlternativeComparison[] = [
   {
     slug: 'new-api-sub2api-magpie', lang: 'zh',
-    competitorName: 'New API / Sub2API / Magpie', competitorCategory: 'AI 网关', badge: '模型分发',
+    competitorName: 'New API / Sub2API / Magpie', competitorCategory: 'AI 网关',
     title: 'New API、Sub2API、Magpie 和 1flowbase 怎么选？',
     metaTitle: '1flowbase 与 New API、Sub2API、Magpie 的模型路由对比',
     description: '从模型路由、会话记录、敏感词处理与业务工作流比较四种网关。用一轮模拟请求验证两种客户端能否正常工作。',
@@ -80,12 +79,12 @@ export const zhAlternatives: AlternativeComparison[] = [
     solutionTitle: '用同一个模型做一轮对照',
     solutionSummary: '先保留现有入口。用单独的测试应用和模拟问题核对路由，再决定是否需要迁移。',
     solutionSteps: [
-      ['固定输入', '选择获准使用的上游和模型，记录两个客户端版本，用 EXP-042 标记测试。'],
-      ['比较输出', '检查首个响应、流式结束、工具调用和实际记录。逐项确认哪些字段是你需要的。'],
+      ['固定输入', '让两个客户端使用同一模型，为同一篇文章各拟一个搜索标题。用 SEO-042 标记任务。'],
+      ['比较输出', '核对两次请求的模型、耗时和用量。检查能否从发布记录找到最终采用的标题和原始对话。'],
       ['只改必要的部分', '如果只想集中保存历史，可以先装采集器，继续使用原来的模型入口。'],
     ],
     recommendedTemplates: [['配置网关', '/zh/templates/ai-gateway-form-router/'], ['导入会话', '/zh/docs/agent-logs-local/']],
-    starHook: '收藏主仓库，保留网关配置和客户端接入示例。',
+    fit: ["需要统一管理模型渠道、令牌、额度或回退策略。","还要把用量和原始会话关联到某次发布，交给负责人复查。"],
     faqs: [
       ['已有路由工具需要全部替换吗？', '不需要。先核实历史采集、记录权限和成本，确认确实有新增价值后再调整生产流量。'],
       ['1flowbase 可以直接使用所有订阅吗？', '不能做这种假设。按已安装供应商插件支持的认证方式和上游条款配置。'],
@@ -94,8 +93,8 @@ export const zhAlternatives: AlternativeComparison[] = [
   },
   {
     slug: 'nocobase', lang: 'zh',
-    competitorName: 'NocoBase', competitorCategory: '业务应用', badge: '应用搭建',
-    title: '比较 1flowbase 和 NocoBase 的业务应用开发与部署',
+    competitorName: 'NocoBase', competitorCategory: '业务应用',
+    title: 'NocoBase 和 1flowbase 怎么选？',
     metaTitle: '1flowbase 与 NocoBase 的开发方式、部署和 AI 会话对比',
     description: '用一张项目决策表对比 NocoBase Core、NocoBase 2 和 1flowbase。核对 Windows 原生部署、表单与区块、权限和模板复用。',
     subtitle: 'NocoBase Core 和 NocoBase 2 的开发流程不同。先选定要评估的版本，再拿同一张项目决策表比较部署、界面调整和数据权限。',
@@ -117,8 +116,8 @@ export const zhAlternatives: AlternativeComparison[] = [
     solutionTitle: '用一张项目决策表验收',
     solutionSummary: '给两个环境相同的字段和权限要求，记录从安装到修改页面的实际操作。',
     solutionSteps: [
-      ['创建表', '加入工单编号、状态、负责人、原始来源四个字段。'],
-      ['变更需求', '增加复核日期和待确认视图，让普通成员只能读取有权查看的内容。'],
+      ['创建表', '用 SEO-042 记录一次首页改版，填入原始标题、上线标题、发布时间和负责人。'],
+      ['变更需求', '增加自然搜索点击量和复核日期，让编辑能更新数据，访客只能查看已发布的标题。'],
       ['换环境', '在独立实例上还原页面定义，确认权限、插件和数据依赖。对比相同硬件上的空闲与运行资源。'],
     ],
     recommendedTemplates: [['原生包与 Docker', '/zh/docs/docker-aliyun-deploy/'], ['项目台账示例', '/zh/blog/from-agent-conversations-to-project-tracker/']],
@@ -126,13 +125,13 @@ export const zhAlternatives: AlternativeComparison[] = [
       ['Windows 体验 1flowbase 需要预装 Docker 吗？', '使用 Windows x64 原生包时不需要。完整解压后设置管理员密码，再打开 1flowbase.exe。'],
       ['能直接迁移 NocoBase 插件吗？', '插件接口和数据模型不同。先在测试环境映射字段、接口和权限，再决定是否重写插件。'],
     ],
-    starHook: '在主仓库收藏原生包、部署文档和项目示例。',
+    fit: ["已有表单、权限和插件，主要工作是维护业务应用。","希望从 Agent 会话建立改版记录，再把业务表按权限开放给 Agent。"],
     sources: nocobaseSources,
   },
   {
     slug: 'dify', lang: 'zh',
-    competitorName: 'Dify', competitorCategory: 'AI 工作流', badge: '知识与业务',
-    title: 'Dify 和 1flowbase 如何分工？从知识问答到项目台账',
+    competitorName: 'Dify', competitorCategory: 'AI 工作流',
+    title: 'Dify 和 1flowbase 如何分工？',
     metaTitle: 'Dify 与 1flowbase 的工作流、知识库和项目台账对比',
     description: '用一个知识问答任务和一条项目决定比较 Dify 与 1flowbase，核对检索、流程发布、结构化写入、证据来源与权限。',
     subtitle: '同一个问题可以只需要一条有依据的回答，也可能需要修改业务记录。先明确谁能查看、谁能批准和谁能写入。',
@@ -147,8 +146,8 @@ export const zhAlternatives: AlternativeComparison[] = [
     solutionTitle: '从只读问答开始，再单独验证写入',
     solutionSummary: '保留当前知识源，确保回答能引用证据。只有经负责人确认后才允许写入。',
     solutionSteps: [
-      ['提问', '问 EXP-042 的临界值是多少，查看引用的文档和版本。'],
-      ['建议变更', '让助手提出一条候选更新，保留旧值、新值和依据。'],
+      ['提问', '问“上次首页标题为什么改了？”核对回答引用的改版记录和发布日期。'],
+      ['建议变更', '让助手提出一个新标题，记录原标题、候选标题和搜索数据来源。'],
       ['审批与冲突', '用无权用户和已过期的记录分别测试拒绝路径，确认没有覆盖新内容。'],
     ],
     recommendedTemplates: [['Wiki 案例', '/zh/templates/cross-agent-memory-wiki/'], ['工具权限检查', '/zh/docs/mcp-tool-checks/']],
@@ -157,15 +156,15 @@ export const zhAlternatives: AlternativeComparison[] = [
       ['需要一次迁移所有工作流吗？','可以先让现有流程请求一个获准读取的业务接口，核对协议与权限后再扩展。'],
     ],
     sources: [['Dify',repo+'langgenius/dify'], ['Dify Docs','https://docs.dify.ai/']],
-    starHook: '收藏主仓库，方便回查 Wiki 和受控业务写入示例。',
+    fit: ["需要知识库问答、文档检索或 AI 工作流。","要把 AI 建议、审核人和最终上线版本写入同一条可查询的记录。"],
   },
   {
     slug: 'claude-mem-mem0', pairedSlug: 'claude-mem-mem0', lang: 'zh',
-    competitorName: 'Claude-Mem / Mem0', competitorCategory: '会话与记忆', badge: '项目上下文',
+    competitorName: 'Claude-Mem / Mem0', competitorCategory: '会话与记忆',
     title: 'Claude-Mem、Mem0 和 1flowbase 分别适合保存什么？',
     metaTitle: '1flowbase、Claude-Mem 与 Mem0 的会话和记忆管理对比',
     description: '用同一个项目决定比较自动上下文、应用记忆和 PostgreSQL 会话归档，核对来源追踪、纠错与读取权限。',
-    subtitle: '下次对话需要自动获得提示，还是需要查出谁确认了什么决定？以 EXP-042 为例，分别比较最适合保存的内容和纠错方式。',
+    subtitle: '下次对话需要自动获得提示，还是需要查出谁确认了什么决定？以一次首页标题改版为例，分别比较最适合保存的内容和纠错方式。',
     whenCompetitorWins: ['希望在 Claude Code、Codex 等工具之间复用自动整理的观察和会话上下文，可以先看 Claude-Mem。','已有应用，希望通过 SDK 或服务增加按用户或场景组织的记忆，可以评估 Mem0。'],
     whenOneFlowWins: ['需要同时保留会话来源、业务状态和人工核对过的决定。','希望用 PostgreSQL 存储记录，并通过表、低代码页面和授权工具读写。'],
     matrixHeaders: ['问题', 'Claude-Mem 与 Mem0', '1flowbase'],
@@ -174,26 +173,26 @@ export const zhAlternatives: AlternativeComparison[] = [
       ['如何找到', '按产品与配置验证自动注入、搜索或 SDK 查询。', '按授权范围查询会话，或按工单、负责人和状态查自建表。'],
       ['如何纠错', '在实际版本中验证更新和删除后，下一轮检索能否获得新值。', '修改项目记录并保留证据链接。审批、版本控制和自动提炼需单独设计。'],
     ],
-    solutionTitle: '用一次规则变更检查记忆是否过期',
+    solutionTitle: '改版结论变了，下一次会话能查到吗？',
     solutionSummary: '三个工具可以服务不同的阶段。先用你自己的工作方式确定哪一层负责最终结论。',
     solutionSteps: [
-      ['保留依据', '让两段会话都带 EXP-042，并记录初始阈值 50,000 行。'],
-      ['更新规则', '让负责人把模拟阈值改为 60,000 行，保留旧结论的来源。'],
-      ['重新开始会话', '让另一个客户端查询当前值和依据，再用无权角色核对数据边界。'],
+      ['保留依据', '在任务 SEO-042 中记录初步判断：“改标题后访客增加，建议沿用。”附上当周的流量报表。'],
+      ['修正判断', '假设新增访客主要来自广告。请负责人把结论改为“等待自然搜索数据”，并保留原记录。'],
+      ['重新开始会话', '换一个客户端询问是否沿用新标题。核对它能否找到最新判断、原始报表和修改原因。'],
     ],
     recommendedTemplates: [['备份本地历史', '/zh/docs/agent-logs-local/'], ['会话到 Wiki', '/zh/templates/cross-agent-memory-wiki/']],
     faqs: [
       ['Claude-Mem 只能在 Claude Code 里用吗？','它也支持 Codex、OpenCode 等工具。具体安装与会话共享范围请查看当前版本说明。'],
       ['1flowbase 会自动把归档写入新会话吗？','归档后需要配置应用查询或授权 MCP 工具。若希望自动形成摘要并注入新会话，还需要设计相应的流程。'],
     ],
-    sources: memorySources, starHook: '收藏主仓库，方便以后复查历史导入和权限设置。',
+    sources: memorySources, fit: ["希望新会话能找回上次讨论的内容。","需要查到结论来自哪次改动、当时的数据和现在是否仍然适用。"],
   },
 ];
 
 export const enAlternatives: AlternativeComparison[] = [
   {
     slug: 'litellm-security-alternative', lang: 'en',
-    competitorName: 'LiteLLM', competitorCategory: 'Model infrastructure', badge: 'AI gateways',
+    competitorName: 'LiteLLM', competitorCategory: 'Model infrastructure',
     title: 'Compare LiteLLM and 1flowbase for a self-hosted AI gateway',
     metaTitle: 'LiteLLM vs 1flowbase for a Self-Hosted AI Gateway',
     description: 'Compare provider support, privacy rules, deployment and PostgreSQL history. Follow one request from model selection to a reviewed project record.',
@@ -217,7 +216,7 @@ export const enAlternatives: AlternativeComparison[] = [
     solutionTitle: 'Test compatibility before moving traffic',
     solutionSummary: 'Choose two clients and one upstream model. Keep a copy of the existing configuration and a clear rollback path.',
     solutionSteps: [
-      ['Publish a test route', 'Use a synthetic ticket to check normal replies, streaming, tool calls and errors.'],
+      ['Publish a test route', 'Ask two clients to rewrite the same homepage title. Tag both requests SEO-042 and check streaming and tool calls.'],
       ['Check persistence', 'Inspect the request at a controlled upstream and test which fields survive in logs. Verify access as a second user.'],
       ['Compare operations', 'Measure cost, latency, resource use and backup recovery on the same workload. Keep your current proxy if it already fits.'],
     ],
@@ -227,11 +226,11 @@ export const enAlternatives: AlternativeComparison[] = [
       ['Can I try the archive without switching my proxy?', 'Yes. Use an approved machine and an independent session collector. Check uploads and permissions before importing older conversations.'],
     ],
     sources: [['LiteLLM',repo+'BerriAI/litellm'], ['MCP gateway','https://docs.litellm.ai/docs/mcp'], ['PII masking','https://docs.litellm.ai/docs/proxy/guardrails/pii_masking_v2']],
-    starHook: 'Star the project to keep the gateway examples and deployment options handy.',
+    fit: ["You need one model endpoint, virtual keys and spend tracking.","You also want to trace a release back to the conversation and review its cost and results."],
   },
   {
     slug: 'bifrost-portkey', lang: 'en',
-    competitorName: 'Bifrost / Portkey', competitorCategory: 'Gateway operations', badge: 'Model routing',
+    competitorName: 'Bifrost / Portkey', competitorCategory: 'Gateway operations',
     title: 'Choosing between Bifrost, Portkey and 1flowbase',
     metaTitle: 'Compare Bifrost, Portkey and 1flowbase AI Gateways',
     description: 'Choose a gateway for provider routing, failover, trace retention and project handoff. Test a two-provider route before replacing an existing deployment.',
@@ -250,7 +249,7 @@ export const enAlternatives: AlternativeComparison[] = [
     solutionTitle: 'Exercise a two-provider route',
     solutionSummary: 'Use the same model where possible and separate failures in routing from failures in downstream review.',
     solutionSteps: [
-      ['Check a normal request', 'Capture the selected provider, usage, time to first response and completed answer.'],
+      ['Check a normal request', 'Ask for a new homepage title. Record the model, usage, time to first response and the proposed title.'],
       ['Test a planned failure', 'Use a controlled test upstream. Compare retries, stream completion and repeated side effects.'],
       ['Check the handoff', 'Ask a reviewer to locate the run, verify the evidence and record a decision. Measure the steps that require manual transfer.'],
     ],
@@ -260,11 +259,11 @@ export const enAlternatives: AlternativeComparison[] = [
       ['Can we keep our existing gateway?', 'Yes. Try the session archive first. If you chain gateways, check retry and timeout budgets so one component does not multiply calls from another.'],
     ],
     sources: [['Bifrost',repo+'maximhq/bifrost'], ['Portkey Gateway',repo+'Portkey-AI/gateway']],
-    starHook: 'Save the repository to revisit the routing and project handoff examples.',
+    fit: ["You need to route traffic across providers and manage failures.","A reviewer needs the run, evidence and release decision in an editable record."],
   },
   {
     slug: 'claude-mem-mem0', pairedSlug: 'claude-mem-mem0', lang: 'en',
-    competitorName: 'Claude-Mem / Mem0', competitorCategory: 'Agent history', badge: 'Memory',
+    competitorName: 'Claude-Mem / Mem0', competitorCategory: 'Agent history',
     title: 'What should you keep in Claude-Mem, Mem0 or 1flowbase?',
     metaTitle: 'Claude-Mem vs Mem0 vs 1flowbase for Agent Memory',
     description: 'Compare automatic context, application memory and PostgreSQL session history. Check one updated decision for freshness, source links and permissions.',
@@ -280,23 +279,23 @@ export const enAlternatives: AlternativeComparison[] = [
       ['How is it retrieved?', 'Check automatic context, search and SDK queries in the product you select.', 'Read authorized turns or query a table by ticket, owner and status.'],
       ['What if it changes?', 'Test updates, deletion and retrieval in a new session.', 'Edit the approved record and retain evidence links. Configure version checks and approvals separately.'],
     ],
-    solutionTitle: 'Try a decision that changes',
-    solutionSummary: 'Identify the authoritative record for a team decision. A useful memory should still lead the next client to the current rule.',
+    solutionTitle: 'Can the next session find a revised decision?',
+    solutionSummary: 'Identify the authoritative record for a team decision. A useful memory should still lead the next client to the latest decision.',
     solutionSteps: [
-      ['Keep two sources', 'Use EXP-042 in both conversations. Start with a 50,000-row export limit.'],
-      ['Change the rule', 'Have the reviewer approve a new synthetic limit of 60,000 and keep the old sources.'],
-      ['Start another session', 'Ask for the current value and its source. Repeat the check with an account that lacks access.'],
+      ['Keep two sources', 'Record a first impression for SEO-042. Traffic rose after the homepage title changed, so the editor wants to keep it.'],
+      ['Revise the decision', 'Suppose paid ads drove most new visits. Have the editor mark the decision pending organic search data and keep the report.'],
+      ['Start another session', 'Ask whether to keep the title and verify the answer against the revised record. Repeat the check with an account that lacks access.'],
     ],
     recommendedTemplates: [['Import history','/docs/agent-logs-local/'], ['Create a wiki entry','/templates/cross-agent-memory-wiki/']],
     faqs: [
       ['Does Claude-Mem work with Codex?', 'Yes. Claude-Mem lists support for Codex, OpenCode and other clients. Check the current setup and cross-client settings for your version.'],
       ['Will 1flowbase automatically insert the archive into a new prompt?', 'No. Configure authorized queries or MCP tools to access it. Automatic summarization and context injection require additional workflow logic.'],
     ],
-    sources: memorySources, starHook: 'Star the project to keep the history import and access guides within reach.',
+    sources: memorySources, fit: ["You want an agent to recall relevant context in its next session.","You need a source record showing who revised a decision and which metrics they checked."],
   },
   {
     slug: 'nocobase-retool', lang: 'en',
-    competitorName: 'NocoBase / Retool', competitorCategory: 'Internal tools', badge: 'Applications',
+    competitorName: 'NocoBase / Retool', competitorCategory: 'Internal tools',
     title: 'NocoBase, Retool and 1flowbase for internal applications',
     metaTitle: 'NocoBase vs Retool vs 1flowbase for Internal Tools',
     description: 'Compare application development, native deployment, data sources and access controls. Build a project tracker and check it on another instance.',
@@ -315,8 +314,8 @@ export const enAlternatives: AlternativeComparison[] = [
     solutionTitle: 'Build the same decision tracker',
     solutionSummary: 'Start with a small data model and a permission change. Include the work of running and maintaining the application.',
     solutionSteps: [
-      ['Create a table', 'Add a ticket ID, status, owner and source reference.'],
-      ['Make a change', 'Add a review date and a pending view. Verify access as a regular team member.'],
+      ['Create a table', 'Record the original homepage title, the published version, the release date and the editor for SEO-042.'],
+      ['Make a change', 'Add organic search clicks and a review date. Verify which fields a regular team member can edit.'],
       ['Move environments', 'Restore the definition on a fresh instance. Check dependencies, secrets and data separately.'],
     ],
     recommendedTemplates: [['Native installation','/docs/docker-aliyun-deploy/'], ['Project tracker example','/blog/from-agent-conversations-to-project-tracker/']],
@@ -325,7 +324,7 @@ export const enAlternatives: AlternativeComparison[] = [
       ['Can we move an existing plugin as is?', 'Assume you need to map data, interfaces and authorization rules. Test one small feature before planning a wider migration.'],
     ],
     sources: [...nocobaseSources,['Retool Docs','https://docs.retool.com/']],
-    starHook: 'Star 1flowbase to find the native packages and example tracker when you run your trial.',
+    fit: ["Your team already runs internal apps, forms and permissions there.","You want to open a release record from an agent session and let authorized agents query it."],
   },
 ];
 

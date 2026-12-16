@@ -1,4 +1,5 @@
 ---
+import '../styles/comparisons.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, localePath, type Locale } from '../config';
 import { alternativesByLocale, alternativesHubCopy } from '../data/alternatives';
@@ -43,82 +44,36 @@ const structuredData = [
   hasTranslation={true}
   structuredData={structuredData}
 >
-  <section class="dark-panel border-b border-line">
-    <div class="site-container relative z-10 py-14 sm:py-20">
-      <nav aria-label={zh ? '面包屑导航' : 'Breadcrumb'} class="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
-        <a class="text-emerald hover:underline" href={localePath(lang)}>{SITE.homeAnchor[lang]}</a>
-        <span aria-hidden="true">/</span>
-        <span>{zh ? '选型对比' : 'Alternatives & Comparisons'}</span>
-      </nav>
-      <p class="mt-7 font-mono text-xs font-black uppercase tracking-[0.12em] text-emerald">{hub.eyebrow}</p>
-      <h1 class="docs-page-title mt-3 max-w-4xl text-[clamp(2.2rem,4.8vw,3.5rem)] text-ink">{hub.title}</h1>
-      <p class="mt-4 max-w-3xl text-base leading-8 text-muted">{hub.subtitle}</p>
-    </div>
-  </section>
-
-  <section class="py-12 sm:py-16">
-    <div class="site-container">
-      <div class="grid gap-6 md:grid-cols-2">
-        {items.map((item) => (
-          <article class="group flex flex-col justify-between rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_12px_36px_rgb(4_61_49_/_5%)] transition hover:-translate-y-0.5 hover:border-emerald/40">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="rounded-full bg-[#ecfdf5] px-3 py-1 text-[11px] font-extrabold text-[#047857]">{item.badge}</span>
-                <span class="text-xs font-semibold text-muted">{item.competitorCategory}</span>
-              </div>
-              <h2 class="mt-4 text-xl font-extrabold leading-snug tracking-tight text-ink group-hover:text-emerald">
-                <a href={localePath(lang, `/alternatives/${item.slug}/`)}>{item.title}</a>
-              </h2>
-              <p class="mt-2.5 text-sm leading-7 text-muted">{item.subtitle}</p>
-            </div>
-            <div class="mt-6 flex items-center justify-between border-t border-[#edf5f2] pt-4">
-              <span class="font-mono text-xs font-bold text-[#3b5b52]">vs. {item.competitorName}</span>
-              <a
-                class="inline-flex items-center gap-1 text-sm font-extrabold text-emerald hover:text-forest"
-                href={localePath(lang, `/alternatives/${item.slug}/`)}
-              >
-                {zh ? '查看详细对比与方案' : 'Read comparison'} →
-              </a>
-            </div>
-          </article>
-        ))}
+  <div class="compare guide">
+    <nav aria-label={zh ? '面包屑导航' : 'Breadcrumb'}>
+      <a href={localePath(lang)}>{zh ? '首页' : 'Home'}</a> / {zh ? '选型对比' : 'Compare tools'}
+    </nav>
+    <h1>{hub.title}</h1>
+    <p class="intro">{hub.subtitle}</p>
+    <table>
+      <thead><tr>
+        <th scope="col">{zh ? '工具与用途' : 'Tools and use cases'}</th>
+        <th scope="col">{zh ? '现有工具就够用' : 'Keep your current tools if…'}</th>
+        <th scope="col">{zh ? '可以考虑 1flowbase' : 'Consider 1flowbase if…'}</th>
+      </tr></thead>
+      <tbody>{items.map(item=>
+        <tr>
+          <th scope="row">
+            <span>{item.competitorCategory}</span>
+            <a href={localePath(lang, `/alternatives/${item.slug}/`)}>{item.competitorName}&nbsp;→</a>
+          </th>
+          <td data-label={zh?'现有工具就够用':'Keep your tools'}>{item.fit[0]}</td>
+          <td data-label={zh?'考虑 1flowbase':'Consider 1flowbase'}>{item.fit[1]}</td>
+        </tr>
+      )}</tbody>
+    </table>
+    <section>
+      <h2>{zh?'想保留现有工具，怎么接入？':'How can I keep my existing tools?'}</h2>
+      <div class="links">
+        <a href={localePath(lang,'/docs/agent-logs-langfuse/')}>{zh?'用插件导入 Langfuse 轨迹':'Import Langfuse traces'} →</a>
+        <a href={localePath(lang)+'#extensions'}>{zh?'查看 Umami 流量接入演示':'See the Umami integration'} →</a>
+        <a href={localePath(lang,'/docs/agent-logs-local/')}>{zh?'从本地采集已有会话':'Collect local sessions'} →</a>
       </div>
-
-      <aside class="mt-14 rounded-2xl border border-emerald/25 bg-gradient-to-br from-[#effaf5] via-white to-[#f2f8ff] p-7 sm:p-9">
-        <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div class="max-w-2xl">
-            <h2 class="text-2xl font-extrabold tracking-tight text-ink">
-              {zh ? '选一个场景，试试实际配置' : 'Try a setup from the templates library'}
-            </h2>
-            <p class="mt-2 text-sm leading-7 text-muted">
-              {zh
-                ? '选择一个实际任务，查看配置、示例输出和验证步骤。可以先试会话归档、模型路由、隐私脱敏或微信助手。'
-                : 'Choose a task and check the expected result. Try session archiving, model routing, privacy masking or a WeChat assistant.'}
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-3">
-            <a
-              class="inline-flex items-center gap-2 rounded-xl bg-[#08231c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#064e3b]"
-              href={SITE.repository}
-              target="_blank"
-              rel="noopener" referrerpolicy="origin"
-              data-intent="star"
-              data-link-location="alternatives_hub"
-            >
-              <span>★ {zh ? '前往 GitHub 点 Star' : 'Star on GitHub'}</span>
-              <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs text-emerald-200" data-github-stars hidden>
-                <span data-github-stars-value></span>
-              </span>
-            </a>
-            <a
-              class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-emerald/40 hover:text-emerald"
-              href={localePath(lang, '/templates/')}
-            >
-              {zh ? '进入模板解决方案库 →' : 'Browse Templates →'}
-            </a>
-          </div>
-        </div>
-      </aside>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>

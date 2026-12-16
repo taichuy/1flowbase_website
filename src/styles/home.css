@@ -488,6 +488,4 @@
   .lsplit { gap: 8px; }
 }
 
-.runtime-home .selection a {padding:15px 0;gap:12px}
-.selection small {display:block;margin-top:4px;font-size:.88rem;font-weight:400;color:#52677b}
 .runtime-home :is(section,details,.example,.links,.home-columns)[id]{scroll-margin-top:94px}

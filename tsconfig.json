@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "exclude": ["dist", "videos"],
+  "exclude": ["dist", "videos", "tmp"],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {

@@ -4,6 +4,9 @@ import { getCollection } from 'astro:content';
 import { SITE, type Locale, localePath } from '../config';
 import SessionGuide from './SessionGuide.astro';
 import OrderGuide from './OrderGuide.astro';
+import GuideStart from './GuideStart.astro';
+import VisionCheck from './VisionCheck.astro';
+import { guideMarkdown, markdownPath } from '../lib/guideText';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MermaidRenderer from './MermaidRenderer.astro';
 
@@ -76,6 +79,7 @@ if (isGuide) {
     'quickstart-mcp': ['order-demo', zh ? '订单权限演示' : 'Order access demo'],
   }[entry.data.slug];
   if (demo) tocHeadings.unshift({depth: 2, slug: demo[0], text: demo[1]});
+  if (entry.data.slug === 'glm-vision') tocHeadings.push({depth: 2, slug: 'vision-check', text: zh ? '生成看图测试卡' : 'Generate a vision test card'});
 }
 const hasToc = tocHeadings.length >= 2;
 
@@ -117,30 +121,16 @@ const copy =
       };
 
 const guideKey = isGuide ? entry.data.slug : '';
-const zh = lang === 'zh';
-const searchCopy: Record<string,[string,string]> = {
-  'token-bom': zh
-    ? ['Claude Code 与 Codex Token 用量分析器', '在浏览器本地打开单个 JSONL 会话，按输入、缓存和输出核对 Token 消耗。用示例文件复算两次调用，了解用量与订阅余额的区别。']
-    : ['Claude Code & Codex Token Usage Analyzer', 'Open a session JSONL file locally to check input, cached and output tokens. Try a sample and learn how session usage differs from subscription limits.'],
-  'agent-logs-local': zh
-    ? ['Claude Code 和 Codex 历史记录在哪？查找、继续和备份会话', '查看 Windows、macOS 和 Linux 的会话目录，用 resume 继续工作，在浏览器本地搜索 JSONL 对话，或将历史记录备份到 PostgreSQL。']
-    : ['Claude Code & Codex History: Find, Resume and Back Up Chats', 'Find local session files on Windows, macOS and Linux. Resume Claude Code or Codex chats, search JSONL history locally and back up sessions to PostgreSQL.'],
-  'quickstart-mcp': zh
-    ? ['用 MCP 连接 Claude Code 和 Codex，按权限查订单', '用三笔示例订单看懂 MCP 权限。连接 Claude Code 或 Codex，验证工具是否可见、账号能读哪些数据，以及如何检查访问被拒的结果。']
-    : ['Connect Claude Code and Codex to Internal Tools via MCP', 'Try a read-only order lookup with two roles. Connect Claude Code or Codex to 1flowbase via MCP, discover tools and check what each account can read.'],
-};
-const title = searchCopy[guideKey]?.[0] ?? (entry.data.title || (isGuide ? copy.docs : copy.licenseBadge));
+const title = entry.data.title || (isGuide ? copy.docs : copy.licenseBadge);
 const badgeLabel = isGuide ? entry.data.category : copy.licenseBadge;
-const summary = searchCopy[guideKey]?.[1] ?? entry.data.description ?? extractSummary(
+const summary = entry.data.description ?? extractSummary(
   entry.body,
   lang === 'zh' ? `${title} — 1flowbase 开发文档。` : `${title} — 1flowbase Documentation.`
 );
 const pageUrl = new URL(Astro.url.pathname, site);
 const homeUrl = new URL(localePath(lang), site);
 const docsUrl = new URL(localePath(lang, '/docs/'), site);
-// Markdown pasted into an editor or a chat no longer has the site's base URL.
-const rawMarkdownPayload = `# ${title}\n\n${entry.body ?? ''}`
-  .replace(/\]\(\/(?!\/)/g, `](${site.origin}/`);
+const rawMarkdownPayload = isGuide ? guideMarkdown(entry, site) : '';
 
 const saveHint = ({
   'agent-logs-local': lang === 'zh'
@@ -199,6 +189,7 @@ const structuredData = [
   alternatePath={alternatePath}
   hasTranslation={Boolean(entry.data.alternatePath)}
   structuredData={structuredData}
+  markdown={isGuide ? markdownPath(entry) : undefined}
 >
   <div class="wiki-surface">
     {isGuide && sectionTabs.length > 0 && (
@@ -230,7 +221,7 @@ const structuredData = [
           <a class="block rounded-lg p-2 hover:bg-paper" data-key="license apache 2.0 community license open-source community edition 开源与社区版协议 社区许可协议 社区协议 许可证 商用" href={localePath(lang,'/license/')}>
             {lang==='zh'?'开源与社区版协议':'Open-source & community license'}
           </a>
-          {allGuides.map(g=><a class="block rounded-lg p-2 hover:bg-paper" data-key={g.data.slug+' '+g.data.title+' '+g.data.navTitle+' '+(searchCopy[g.data.slug]?.[0] ?? '')} href={docHref(g.data.slug)}>{searchCopy[g.data.slug]?.[0] ?? g.data.title}</a>)}
+          {allGuides.map(g=><a class="block rounded-lg p-2 hover:bg-paper" data-key={g.data.slug+' '+g.data.title+' '+g.data.navTitle+' '+(g.data.description ?? '')} href={docHref(g.data.slug)}>{g.data.title}</a>)}
           <p hidden role="status" class="p-2">{lang==='zh'?'未找到相关文档':'No guides found'}</p>
         </div>
       </div>
@@ -351,16 +342,11 @@ const structuredData = [
 
         {['token-bom','agent-logs-local'].includes(guideKey) && <SessionGuide lang={lang} history={guideKey==='agent-logs-local'} />}
         {guideKey==='quickstart-mcp' && <OrderGuide lang={lang} />}
-        {guideKey==='intro' && (
-          <nav class="mb-7 grid gap-2 rounded-xl border border-line bg-paper p-5 text-sm font-semibold text-forest" aria-label={zh?'常用工具':'Popular tools'}>
-            <a href={docHref('agent-logs-local')}>{zh?'找回 Claude Code 或 Codex 对话':'Find a Claude Code or Codex session'} →</a>
-            <a href={docHref('token-bom')}>{zh?'查看一次会话用了多少 Token':'Check token usage for one session'} →</a>
-            <a href={docHref('quickstart-mcp')}>{zh?'让 AI 按权限查询订单':'Connect AI to an order table'} →</a>
-          </nav>
-        )}
+        {guideKey==='intro' && <GuideStart lang={lang} />}
         <div class="prose-site wiki-prose">
           <slot />
         </div>
+        {guideKey === 'glm-vision' && <VisionCheck lang={lang} />}
 
         {isGuide && (
           <aside class="mt-10 rounded-2xl border border-[#d5ebe2] bg-gradient-to-br from-[#f4fcf8] via-white to-[#eefaf4] p-5 sm:p-6" aria-label={lang === 'zh' ? '开源支持与快速体验' : 'Star and quick deploy'}>

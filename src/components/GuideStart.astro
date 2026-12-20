@@ -1,0 +1,45 @@
+---
+import {localePath, type Locale} from '../config';
+
+interface Props { lang: Locale }
+const {lang} = Astro.props;
+const zh = lang === 'zh';
+const shortcuts = [
+  ['/docs/agent-logs-local/', zh ? '找回对话' : 'Find a chat', 'history'],
+  ['/docs/glm-vision/#vision-check', zh ? '生成看图测试卡' : 'Make a vision card', 'vision'],
+  ['/blog/codex-mcp-invalid-transport/#codex-mcp-config', zh ? '生成 Codex 配置' : 'Generate Codex config', 'codex'],
+];
+---
+<nav class="guide-start" aria-label={zh ? '选择上手任务' : 'Pick a starting point'} data-start-guide>
+  <div class="intro">
+    <div>
+      <span>{zh ? '入门实战 · 3 节' : 'Getting started · 3 lessons'}</span>
+      <strong>{zh ? '从一张表开始，做个查单应用' : 'Build an order tracker from scratch'}</strong>
+      <p>{zh ? '登录 1flowbase 后，在浏览器里建表和录入三笔订单。第三节再测试谁能查。' : 'Sign in to 1flowbase, create a table and enter three orders in your browser. Then test who can read them.'}</p>
+    </div>
+    <a class="start" href={localePath(lang,'/docs/first-order-table/')} data-action="order_guide_start" data-link-location="docs_start">
+      {zh ? '开始建表' : 'Create a table'} <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="links">
+    {shortcuts.map(([path, label, example]) =>
+      <a href={localePath(lang,path)} data-action="guide_shortcut_open" data-example={example} data-link-location="docs_start">{label}<span aria-hidden="true">↗</span></a>
+    )}
+  </div>
+</nav>
+<style>
+  .guide-start{margin:0 0 1.7rem;border:1px solid #cfe5dc;border-radius:1rem;overflow:hidden;color:#123f34;background:#f3fbf7;}
+  .intro{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(1rem,3.5vw,1.55rem);}
+  .intro div>span{font-size:.8rem;color:#04684f;font-weight:650;}
+  strong{display:block;margin:.4rem 0;font-size:clamp(1.16rem,2.4vw,1.4rem);line-height:1.32;letter-spacing:-.02em;}
+  p{font-size:.93rem;color:#3b6158;line-height:1.65;max-width:48ch;}
+  a{display:inline-flex;align-items:center;gap:.4rem;font-size:.9rem;font-weight:650;min-height:2.65rem;}
+  .start{flex-shrink:0;justify-content:center;gap:.7rem;min-height:2.85rem;padding:.56rem 1rem;background:#066448;border-radius:.65rem;color:#fff;}
+  .start:hover{background:#044c39;}
+  a:focus-visible{outline:3px solid #079767;outline-offset:3px;}
+  .links{display:flex;flex-wrap:wrap;gap:0 1.3rem;background:#fff;border-top:1px solid #dcece5;padding:.4rem clamp(1rem,3.5vw,1.55rem);}
+  .links a{color:#076d53;}
+  .links a:hover{text-decoration:underline;text-underline-offset:.22em;}
+  .links span{font-size:.78rem;}
+  @media(max-width:670px){.intro{align-items:start;flex-direction:column;}.links{gap:0 .88rem;}.links a{font-size:.85rem;}}
+</style>

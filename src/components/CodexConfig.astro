@@ -1,0 +1,106 @@
+---
+import type { Locale } from '../config';
+import { codexHttpEntry } from '../lib/mcpConfig';
+
+interface Props { lang: Locale }
+const zh = Astro.props.lang === 'zh';
+const sample = 'https://example.invalid/mcp';
+---
+<section id="codex-mcp-config" class="config" data-lang={Astro.props.lang} aria-labelledby="config-name">
+  <h2 id="config-name">{zh ? '生成 Codex HTTP MCP 配置' : 'Codex HTTP MCP configuration generator'}</h2>
+  <p>{zh ? '只填服务名和不含密钥的端点。示例域名无法连接。工具在浏览器内拼出配置，不会测试地址。' : 'Enter a server name and a public endpoint without secrets. The example domain is intentionally offline. The generator runs locally and never contacts your endpoint.'}</p>
+  <div class="fields" data-js-only hidden>
+    <label>{zh ? '服务名' : 'Server name'}
+      <input type="text" value="orders_demo" data-name autocomplete="off" spellcheck="false" autocapitalize="none" />
+    </label>
+    <label>{zh ? 'MCP 服务地址' : 'MCP endpoint'}
+      <input type="url" value={sample} data-address autocomplete="off" spellcheck="false" aria-describedby="config-error" />
+    </label>
+  </div>
+  <label class="auth" data-js-only hidden>
+    <input type="checkbox" checked data-token />
+    {zh ? '从本机环境变量 ORDERS_MCP_TOKEN 读取令牌' : 'Read the bearer token from ORDERS_MCP_TOKEN'}
+  </label>
+  <p id="config-error" role="alert"></p>
+  <pre tabindex="0">{codexHttpEntry('orders_demo', sample, true).text}</pre>
+  <noscript>{zh ? '以上是静态示例。启用 JavaScript 后可直接修改和复制。' : 'This is a static example. Enable JavaScript to customize and copy it.'}</noscript>
+  <div class="buttons" data-js-only hidden>
+    <button type="button" data-action="mcp_config_copy" data-example="sample">{zh ? '复制 TOML' : 'Copy TOML'}</button>
+    <button type="button" data-reset>{zh ? '还原示例' : 'Reset example'}</button>
+    <span role="status"></span>
+  </div>
+  <small>{zh ? '用于独立 HTTP 服务。请在启动 Codex 的环境里设置令牌，保留其他配置段。对插件管理的服务，请先查插件文档。' : 'For standalone HTTP servers. Set the token in the environment that starts Codex. Keep unrelated sections intact. For plugin-managed servers, check the plugin setup first.'}</small>
+</section>
+<script>
+  import { codexHttpEntry } from '../lib/mcpConfig';
+  const root = document.querySelector<HTMLElement>('#codex-mcp-config');
+  if (root) {
+    const zh = root.dataset.lang === 'zh';
+    const name = root.querySelector<HTMLInputElement>('[data-name]')!;
+    const address = root.querySelector<HTMLInputElement>('[data-address]')!;
+    const token = root.querySelector<HTMLInputElement>('[data-token]')!;
+    const code = root.querySelector('pre')!;
+    const error = root.querySelector<HTMLElement>('#config-error')!;
+    const copy = root.querySelector<HTMLButtonElement>('[data-action]')!;
+    const status = root.querySelector('[role=status]')!;
+    const messages = {
+      name: zh ? '用字母、数字或下划线开头，后面还可用短横线。' : 'Start with a letter, a digit or an underscore. Hyphens are also allowed after the first character.',
+      address: zh ? '请填写不含账号、密钥、查询参数和片段的简单地址。' : 'Use a plain URL without credentials, query strings or fragments.',
+      https: zh ? '远程地址需要 HTTPS。HTTP 仅限本机回环地址。' : 'Use HTTPS for a remote server. HTTP is limited to localhost or loopback.',
+    };
+    function render() {
+      const result = codexHttpEntry(name.value, address.value, token.checked);
+      code.textContent = result.text ?? '';
+      code.hidden = copy.disabled = Boolean(result.error);
+      error.textContent = result.error ? messages[result.error] : '';
+      name.setAttribute('aria-invalid', String(result.error === 'name'));
+      address.setAttribute('aria-invalid', String(!!result.error && result.error !== 'name'));
+      copy.dataset.example = address.value === address.defaultValue ? 'sample' : 'custom';
+      status.textContent = '';
+    }
+    root.addEventListener('input', render);
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      name.value = name.defaultValue;
+      address.value = address.defaultValue;
+      token.checked = true;
+      render();
+    });
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        status.textContent = zh ? '已复制' : 'Copied';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = zh ? '请手动复制选中的内容' : 'Copy the selected text manually';
+      }
+    });
+    root.querySelectorAll<HTMLElement>('[data-js-only]').forEach((node) => node.hidden = false);
+    render();
+  }
+</script>
+<style>
+  .config [hidden] {display:none;}
+  .config {padding:clamp(1rem,3.5vw,1.7rem);border:1px solid #cfdfda;background:#f6fbf8;border-radius:1.1rem;margin:1.75rem 0;scroll-margin-top:7rem;color:#153d32;overflow-wrap:anywhere;}
+  h2 {font-size:clamp(1.18rem,3.6vw,1.4rem);line-height:1.3;font-weight:750;}
+  p {line-height:1.65;margin:.6rem 0 1rem;}
+  .fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.85rem;}
+  label {font-weight:600;font-size:.93rem;}
+  input:not([type=checkbox]) {display:block;background:#fff;width:100%;border:1px solid #c3d6ce;border-radius:.56rem;padding:.65rem;margin-top:.36rem;font-size:1rem;font-weight:400;color:#0e2821;}
+  .auth {display:flex;align-items:baseline;gap:.5rem;margin:1rem 0;line-height:1.45;}
+  input[type=checkbox] {accent-color:#02654c;}
+  #config-error:empty {margin:0;}
+  #config-error {color:#982724;}
+  pre {background:#102e28;color:#dbffed;border-radius:.7rem;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:.9rem;}
+  .buttons {display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:1rem 0;}
+  button {color:#17493b;font-weight:650;background:#fff;border:1px solid #c4dad0;border-radius:.6rem;padding:.65rem 1rem;cursor:pointer;}
+  button[data-action] {background:#006548;color:white;border-color:#006548;}
+  button:disabled {opacity:.5;cursor:default;}
+  button:not(:disabled):hover {filter:brightness(.94);}
+  :is(input,button,pre):focus-visible {outline:3px solid #327fd6;outline-offset:3px;}
+  small {display:block;color:#44675c;font-size:.86rem;line-height:1.6;}
+  @media(max-width:580px){.fields{grid-template-columns:minmax(0,1fr);}}
+</style>

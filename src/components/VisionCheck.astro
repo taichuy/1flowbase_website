@@ -1,0 +1,95 @@
+---
+import type { Locale } from '../config';
+
+interface Props { lang: Locale }
+const zh = Astro.props.lang === 'zh';
+---
+<section class="vision-check" id="vision-check" aria-labelledby="vision-title" data-lang={Astro.props.lang}>
+  <h2 id="vision-title">{zh ? '生成看图测试卡' : 'Generate a vision test card'}</h2>
+  <p>{zh ? '下载一张随机测试图，在 Claude Code 中附上 PNG，再把下面的问题发给模型。' : 'Download the PNG, attach it in Claude Code and send the question below.'}</p>
+  <div class="check-body" hidden>
+    <canvas width="720" height="456" role="img" aria-label={zh ? '测试卡' : 'Test card'}></canvas>
+    <div class="check-task">
+      <strong>{zh ? '向模型提问' : 'Ask the model'}</strong>
+      <p>{zh ? '图中六位字符是什么？它在四格中的哪一格？请给出字符和位置。' : 'What are the six characters in the image? Which corner of the four-cell grid contains them?'}</p>
+      <details>
+        <summary>{zh ? '核对预期答案' : 'Check the expected answer'}</summary>
+        <output aria-live="polite"></output>
+      </details>
+    </div>
+  </div>
+  <div class="controls" hidden>
+    <a download="vision-check.png" data-action="vision_card_download">{zh ? '下载测试图' : 'Download PNG'} ↓</a>
+    <button type="button" data-action="vision_card_refresh">{zh ? '换一张' : 'New card'}</button>
+  </div>
+  <noscript>{zh ? '可自行制作一张四格图，在任意一格写入六位随机字符。' : 'Draw a grid and place six random characters in one cell to run the same test.'}</noscript>
+  <small>{zh ? '测试图在本机生成。发送到客户端后，它会按你的模型配置处理图片，可能产生费用。' : 'The card is generated locally. Sending it through your client uses your model providers and may incur charges.'}</small>
+</section>
+
+<script>
+  const card = document.querySelector<HTMLElement>('#vision-check');
+  if (card) {
+    const canvas = card.querySelector('canvas')!;
+    const context = canvas.getContext('2d');
+    const positions = card.dataset.lang === 'zh'
+      ? ['左上', '右上', '左下', '右下']
+      : ['top left', 'top right', 'bottom left', 'bottom right'];
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    if (context) {
+      function draw(ctx: CanvasRenderingContext2D) {
+        const random = crypto.getRandomValues(new Uint8Array(7));
+        const code = Array.from(random.slice(0, 6), value => alphabet[value % alphabet.length]).join('');
+        const answer = random[6] % 4;
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (const [index, color] of ['#e2f4ec', '#e3ecfc', '#fff0cf', '#f2eafa'].entries()) {
+          const x = (index % 2) * 356 + 182;
+          const y = Math.floor(index / 2) * 224 + 116;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.roundRect(x - 174, y - 108, 348, 216, 20);
+          ctx.fill();
+          if (index === answer) {
+            ctx.fillStyle = '#14352d';
+            ctx.font = 'bold 64px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(code, x, y);
+          } else {
+            ctx.beginPath();
+            ctx.arc(x, y, 17, 0, 2 * Math.PI);
+            ctx.fillStyle = '#73827e';
+            ctx.fill();
+          }
+        }
+        card!.querySelector('details')!.open = false;
+        const result = code + ' · ' + positions[answer];
+        canvas.setAttribute('aria-label', result);
+        card!.querySelector('output')!.value = result;
+        card!.querySelector('a')!.href = canvas.toDataURL('image/png');
+      }
+      draw(context);
+      card.querySelector<HTMLElement>('.check-body')!.hidden = false;
+      card.querySelector<HTMLElement>('.controls')!.hidden = false;
+      card.querySelector('button')!.addEventListener('click', () => draw(context));
+    }
+  }
+</script>
+
+<style>
+  .vision-check [hidden]{display:none;}
+  .vision-check {margin: 2rem 0; scroll-margin-top: 7rem; border: 1px solid #cfe4dc; border-radius: 1.1rem; padding: clamp(1rem, 3vw, 1.5rem); color: #17382f;}
+  h2 {font-size: 1.3rem; font-weight: 750; line-height: 1.35;}
+  p {line-height: 1.65; margin: .5rem 0 1rem;}
+  .check-body {display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); align-items: center;}
+  canvas {width: 100%; height: auto;}
+  summary {color: #04634b; font-weight: 600; cursor: pointer;}
+  output {font: 700 1.1rem monospace;}
+  .controls:not([hidden]) {display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 .7rem;}
+  a,button {padding: .65rem .95rem; border-radius: .55rem; font-size: .9rem; font-weight: 650; cursor: pointer; line-height: 1.4; border: 1px solid #bfdbce;}
+  a {background: #096448; color: white; border-color: transparent;}
+  a:hover {background: #064a36;}
+  button:hover {background: #edf8f4;}
+  :is(a,button,summary):focus-visible {outline: 3px solid #327fd6; outline-offset: 3px;}
+  small {display: block; color: #4e6860; line-height: 1.55;}
+</style>

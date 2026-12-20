@@ -8,7 +8,7 @@ const pair = history ? '/docs/token-bom/' : '/docs/agent-logs-local/';
 ---
 <div class="session-guide" id="session-demo" style="scroll-margin-top:110px">
   {history ? <>
-    <p>{zh?'想接着上次的工作？先回到原项目目录，在终端运行下面的命令。只想找一句原话，可以把已有的会话文件放进下方查看器。':'To pick up where you left off, run one of these commands in your project directory. To find a particular message, open a saved transcript in the viewer below.'}</p>
+    <p>{zh?'想继续上次的工作？在原项目目录运行下面的命令，直接从客户端选择对话。':'Want to pick up where you left off? Run one of these commands in your project directory to select a conversation in the client.'}</p>
     <table>
       <thead><tr><th>{zh?'客户端':'Client'}</th><th>{zh?'继续最近一次':'Continue latest'}</th><th>{zh?'选择历史会话':'Pick a session'}</th></tr></thead>
       <tbody><tr><th>Claude Code</th><td><code>claude --continue</code></td><td><code>claude --resume</code></td></tr>
@@ -22,31 +22,33 @@ const pair = history ? '/docs/token-bom/' : '/docs/agent-logs-local/';
         <li>{zh?'Codex 还要查 archived_sessions。找到文件后先做副本，再查看，不要编辑原文件。':'Check archived_sessions for Codex. Work on a copy and leave the original intact.'}</li>
       </ol>
     </details>
+    <p>{zh?'想看怎么搜？下方已打开模拟对话。输入「周五」，会看到两条匹配的回答。':'Try the sample conversation below. Search for “Friday” to find two matching replies.'}</p>
   </> : <>
-    <p>{zh?'一次对话用了多少 Token？选一个会话文件，就能看到输入、缓存和输出分别占多少。这里只统计日志里的用量，套餐余额和实际费用请到服务商后台查看。':'How many tokens did one session use? Open a transcript to see input, cache and output separately. Check your provider for remaining quota and actual charges.'}</p>
+    <p>{zh?'先看这次示例对话的 5,400 个 Token。切换到「搜索对话」，就能看到两次问答。订阅余额和实际费用请到服务商后台查看。':'Start with the 5,400 tokens in this example. Choose Search chat to see the two exchanges. Check your provider for subscription limits and charges.'}</p>
   </>}
-  <p class="where">{zh?'从这里找一个 .jsonl 文件':'Find one .jsonl file here'}<br/>
-    Claude Code　<code>~/.claude/projects/</code><br/>Codex　<code>~/.codex/sessions/</code></p>
-  <small>{zh?'下方工具只在浏览器内读取文件，不上传、不保存。请只打开有权限查看的日志，避免在共享屏幕时展示私密内容。':'The viewer reads in memory, without uploading or saving your file. Only open authorized logs and avoid sharing your screen.'}</small>
   <SessionTool lang={lang} history={history}/>
-  {history ? <p>{zh?'试着在示例里搜索「周五」。结果会标出原文件的行号，便于你回到原文核对。仅显示支持的用户和助手文本，跳过工具调用和附件。':'Try “Friday” in the sample. Each result shows its original line number. The viewer shows supported user and assistant text, skipping tool calls and attachments.'}</p> :
-    <>
-      <h2>{zh?'为什么第二次多了 2,200 个 Token？':'Why did the second call add 2,200 tokens?'}</h2>
-      <p>{zh?'下载上面的示例即可复算。第一轮共 3,200。第二轮新增 400 个普通输入、1,600 个缓存读取和 200 个输出，合计变成 5,400。两次调用并不一定是重试，判断原因还要核对原始请求。':'Download the sample to check the math. Call one uses 3,200 tokens. Call two adds 400 fresh input, 1,600 cache reads and 200 output, bringing the total to 5,400. A second call alone does not prove a retry.'}</p>
-      <details><summary>{zh?'为什么 Claude Code 和 Codex 的算法不同？':'How does the count differ by client?'}</summary>
-        <p>{zh?'Claude Code 使用 assistant 消息的 usage，按消息 ID 去重，缺少消息 ID 时用请求 ID。两者都没有的记录跳过。Codex 读取最后一个 total_token_usage 累计快照，缓存已包含在输入中，推理已包含在输出中。日志截断、分支或格式变化会影响统计。':'For Claude Code, the reader keeps the last assistant usage per message ID, falling back to request ID. It skips entries with neither. For Codex, it uses the last total_token_usage snapshot. Cached tokens are part of input and reasoning is part of output. Truncated, branched or changed logs may be incomplete.'}</p>
-      </details>
-    </>}
+  {history && <p class="follow">
+    {zh?'示例回答写着「已发货」。要核实它，可以用同一笔订单建一张测试表。':'The sample says “shipped.” Build a table with the same fictional order to verify the answer.'}
+    <a href={localePath(lang,'/docs/first-order-table/')} data-link-location="session_example" data-action="order_guide_start">{zh?'建表核对 1048':'Check order 1048'} →</a>
+  </p>}
+  <details class="where">
+    <summary>{zh?'想查看自己的会话文件？':'Want to open your own session?'}</summary>
+    <p>{zh?'在对应目录内选一个有权查看的 .jsonl 文件。查看器只在当前浏览器读取，不上传、不保存。':'Choose a .jsonl file you have permission to read. The viewer reads it in memory without uploading or saving it.'}</p>
+    <p>Claude Code　<code>~/.claude/projects/</code><br/>Codex　<code>~/.codex/sessions/</code></p>
+    <p>{zh?'在 Windows 资源管理器地址栏中，把开头的 ~ 换成 %USERPROFILE%。如果客户端使用自定义目录，按客户端的实际配置查找。':'In Windows File Explorer, use %USERPROFILE% in place of ~. If you set a custom directory, check your client settings.'}</p>
+  </details>
+  {history && <p>{zh?'搜索结果会标出原文件的行号，便于你回到原文核对。仅显示支持的用户和助手文本，跳过工具调用和附件。':'Each result shows its original line number. The viewer shows supported user and assistant text, skipping tool calls and attachments.'}</p>}
   <a href={localePath(lang,pair)}>{history?(zh?'按会话核对 Token 用量':'Check token usage by session'):(zh?'查找、继续和备份历史会话':'Find, resume and back up sessions')} →</a>
   {history && <a href={localePath(lang,'/templates/cross-agent-memory-wiki/')}>{zh?'交接给另一个助手':'Hand off to another assistant'} →</a>}
 </div>
 <style>
 .session-guide{line-height:1.8;color:#314b60;overflow-wrap:anywhere;margin:18px 0 28px}
+.follow{font-size:.93rem;line-height:1.7}.follow a{margin-left:.35rem}
 p,details,table{margin:14px 0}table{width:100%;font-size:14px;text-align:left;table-layout:fixed}
 th,td{border-bottom:1px solid #dfe8ef;padding:10px 6px}thead{background:#eef5fa}th:first-child{width:24%}
 code{font-size:.91em;color:#124e99}.where{border-left:3px solid #3986ec;padding:9px 15px;background:#f5f9fe}
 small{display:block;color:#556a7a;line-height:1.6}
 a,summary{font-weight:650;color:#086454;cursor:pointer}a{display:inline-block;margin-right:18px}
-ol{list-style:decimal;padding-left:24px}li{margin-top:7px} h2{font-size:21px;font-weight:700}
+ol{list-style:decimal;padding-left:24px}li{margin-top:7px}
 @media(max-width:560px){th,td{font-size:12px;padding:8px 3px}.session-guide{font-size:15px}}
 </style>

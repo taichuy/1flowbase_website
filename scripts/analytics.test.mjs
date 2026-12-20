@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { entryContext, eventFor, githubDestination, pageContext, setupAnalytics } from '../src/lib/analytics.ts';
+import { entryContext, eventFor, githubDestination, orderLessonClick, pageContext, setupAnalytics } from '../src/lib/analytics.ts';
 
 const root = 'https://github.com/taichuy/1flowbase';
 const home = 'https://1flowbase.taichuy.com';
@@ -69,6 +69,22 @@ test('README campaign replaces the previous visit, with locale and task kept sep
   assert.equal(pageContext('/docs/agent-logs-local/').page_type, 'guide');
   assert.equal(pageContext('/').page_type, 'home');
   assert.equal(entryContext(next, 'https://google.com/', storage).entry_source, 'google');
+});
+
+test('lesson clicks are same-origin only and keep no pasted data', () => {
+  const src = new URL(home + '/docs/');
+  for (const prefix of ['', '/zh']) {
+    for (const [slug,expected] of [['first-order-table','order_guide_start'],['order-entry-page','order_page_open'],['order-lookup-mcp','order_verify_open']]) {
+      const dest = new URL(home + prefix + '/docs/' + slug + '/?ignored=private#example');
+      assert.equal(pageContext(dest.pathname).task, 'orders');
+      assert.equal(orderLessonClick(src, dest), expected);
+      assert.equal(orderLessonClick(dest, dest), undefined);
+      assert.equal(orderLessonClick(src, new URL(dest.pathname, 'https://example.invalid')), undefined);
+    }
+  }
+  assert.equal(orderLessonClick(src, null), undefined);
+  assert.equal(orderLessonClick(src, new URL(home + '/docs/quickstart-mcp/')), undefined);
+  assert.equal(pageContext('/zh/docs/glm-vision/').task, 'vision');
 });
 
 test('blocked storage does not break attribution', () => {

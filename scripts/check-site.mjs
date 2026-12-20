@@ -19,6 +19,8 @@ const pages = new Map();
 const resources = new Set();
 const labels = {title: new Map(),description: new Map()};
 const links = [];
+const markdownLinks = new Set([...read('llms.txt').matchAll(/\]\((https?:\/\/[^\s)]+\/markdown\/[^\s)]+\.md)\)/g)].map(m => m[1]));
+let guideCount = 0;
 for (const url of urls) {
   const path = url.pathname;
   if (url.origin !== site.origin || !path.endsWith('/') || url.hash || url.search) issue(path,'Unexpected sitemap URL');
@@ -30,6 +32,20 @@ for (const url of urls) {
   const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(m=>decode(m[1]));
   const lang = tags('html')[0]?.lang;
   const alternates = head.filter(l=>l.hreflang);
+  const guide = path.match(/^\/(zh\/)?docs\/(?:([a-z0-9-]+)\/)?$/);
+  if (guide) {
+    guideCount++;
+    const md = '/markdown/' + (guide[1] ? 'zh' : 'en') + '/' + (guide[2] ?? 'intro') + '.md';
+    const href = new URL(md, site).href;
+    if (!head.some(l => l.rel === 'alternate' && l.type === 'text/markdown' && l.href === href)) issue(path, 'Missing Markdown alternate');
+    if (!markdownLinks.delete(href)) issue(path, 'Missing from llms.txt');
+    const article = read(md);
+    if (!article.startsWith('# ') || !article.includes('](' + url.href + ')')) issue(path, 'Markdown missing heading or web link');
+    if (/\]\(\/(?!\/)/.test(article)) issue(path, 'Markdown contains a relative link');
+    // The copy attribute includes code blocks and quoted ">" characters.
+    const copy = html.match(/\bdata-copy-markdown="([^"]*)"/)?.[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    if (copy?.trim() !== article.trim()) issue(path, 'Copied and downloaded Markdown differ');
+  }
   const children = new Set();
   pages.set(path,{ ids:new Set(ids), lang, alternates, children });
   if (lang !== (path.startsWith('/zh/')?'zh-CN':'en')) issue(path, 'Wrong document language');
@@ -81,6 +97,8 @@ for (const url of urls) {
   }
   for (const img of tags('img')) if (!('alt' in img) || !img.width || !img.height) issue(path,'Image missing alt or dimensions '+img.src);
 }
+assert(guideCount > 0 && !markdownLinks.size, 'Check unexpected Markdown entries in llms.txt: ' + [...markdownLinks].join(', '));
+console.log('Checked ' + guideCount + ' Markdown guides, HTML alternates and copy buttons.');
 for (const [path,{lang,alternates}] of pages) {
   for (const {href,hreflang} of alternates) {
     const target = new URL(href);

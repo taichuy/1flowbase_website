@@ -2,7 +2,7 @@
 const zh = document.documentElement.lang === 'zh';
 const t = (cn,en)=>zh?cn:en;
 const sample = [
-  {type:'user',message:{role:'user',content:t('青屿书店的订单什么时候到？','When will the Bay Books order arrive?')}},
+  {type:'user',message:{role:'user',content:t('Bay Books 的订单什么时候到？','When will the Bay Books order arrive?')}},
   {type:'assistant',message:{id:'a',role:'assistant',content:[{type:'text',text:t('订单 #1048 已发货，预计周五送达。','Order #1048 shipped and is due Friday.')}],usage:{input_tokens:1600,cache_read_input_tokens:700,cache_creation_input_tokens:300,output_tokens:600}}},
   {type:'user',message:{role:'user',content:t('请再确认一下日期。','Can you double-check the date?')}},
   {type:'assistant',message:{id:'b',role:'assistant',content:[{type:'text',text:t('发货记录写的是周五，实际以签收为准。','The shipping record says Friday. Delivery may change.')}],usage:{input_tokens:400,cache_read_input_tokens:1600,cache_creation_input_tokens:0,output_tokens:200}}}
@@ -11,8 +11,8 @@ const $ = id=>document.getElementById(id);
 const fmt = n=>n===null?'—':n.toLocaleString('en-US');
 document.body.innerHTML = `
 <div class="actions">
-  <label class="open">${t('打开本地 JSONL','Open local JSONL')}<input id="file" type="file" accept=".jsonl,.ndjson"></label>
-  <button id="load">${t('载入示例','Load sample')}</button>
+  <button id="load">${t('重看示例','Reload sample')}</button>
+  <label class="open">${t('打开自己的 JSONL','Open your JSONL')}<input id="file" type="file" accept=".jsonl,.ndjson"></label>
   <button id="clear">${t('清空','Clear')}</button>
 </div>
 <div id="info" role="status"></div>
@@ -112,7 +112,7 @@ function show(raw,isSample){
   const data=readSession(raw);
   if(data.error)return reset(data.error==='mixed'?t('请选择单个会话。','Choose one session.'):t('无法识别格式，请选择 Claude Code 或 Codex 的 JSONL。','Choose a Claude Code or Codex JSONL transcript.'));
   session=data;
-  $('info').textContent=(isSample?t('模拟示例','Sample'):t('本地文件','Local file'))+' · '+data.format+(data.invalid?t(' · 跳过 '+data.invalid+' 行',' · Skipped lines: '+data.invalid):'');
+  $('info').textContent=(isSample?t('示例会话 · 无需文件','Sample · No file needed'):t('本地文件','Local file'))+' · '+data.format+(data.invalid?t(' · 跳过 '+data.invalid+' 行',' · Skipped lines: '+data.invalid):'');
   render();
 }
 $('file').onchange=async e=>{
@@ -129,7 +129,7 @@ $('file').onchange=async e=>{
 $('usage').onclick=()=>{view='usage';render()};
 $('messages').onclick=()=>{view='messages';render()};
 $('load').onclick=()=>{reset('');show(sample,true)};
-$('clear').onclick=()=>reset(t('已清空。打开文件或载入示例。','Cleared. Open a file or load the sample.'));
+$('clear').onclick=()=>reset(t('已清空。可重看示例或打开自己的文件。','Cleared. Reload the sample or open your own file.'));
 $('save').onclick=()=>{
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([sample],{type:'application/octet-stream'}));

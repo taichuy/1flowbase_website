@@ -59,6 +59,8 @@ export function pageContext(pathname: string) {
     : /privacy|masking/.test(path) ? 'privacy'
     : /docker|install/.test(path) ? 'install'
     : /gateway|smart-routing|fusion-workflow/.test(path) ? 'gateway'
+    : /\/docs\/(first-order-table|order-entry-page|order-lookup-mcp)$/.test(path) ? 'orders'
+    : /glm-vision/.test(path) ? 'vision'
     : /mcp/.test(path) ? 'mcp' : /wechat/.test(path) ? 'wechat' : 'explore';
   return { page_path: pathname, page_type: type, page_language: pathname.startsWith('/zh/') ? 'zh-CN' : 'en', task };
 }
@@ -93,6 +95,17 @@ export function eventFor(url: URL | null, action?: string) {
   if (!destination) return null;
   if (destination.is_project_repository && destination.target_type === 'release' && url?.pathname.includes('/download/')) return 'download_binary_click';
   return 'github_resource_click';
+}
+
+// Track clicks into the three lessons, including links written in Markdown.
+// These are navigation signals only. Never capture form values or query strings.
+export function orderLessonClick(from: URL, to: URL | null) {
+  if (!to || from.origin !== to.origin || from.pathname === to.pathname) return;
+  switch (to.pathname.replace(/^\/zh\//, '/')) {
+    case '/docs/first-order-table/': return 'order_guide_start';
+    case '/docs/order-entry-page/': return 'order_page_open';
+    case '/docs/order-lookup-mcp/': return 'order_verify_open';
+  }
 }
 
 /** One outbound event per action. A GitHub visit cannot establish whether the visitor starred the repository. */
@@ -137,7 +150,7 @@ export function setupAnalytics() {
     if (target instanceof HTMLAnchorElement) {
       try { destination = new URL(target.href, location.href); } catch { return; }
     } else if (event.type === 'auxclick') return;
-    const name = eventFor(destination, action);
+    const name = eventFor(destination, action || orderLessonClick(url, destination));
     if (!name) return;
     const info = destination && githubDestination(destination);
     const locationTag = linkLocation || (target.closest('header.site-header') ? 'header' : target.closest('footer') ? 'footer' : 'content');

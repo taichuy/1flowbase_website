@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 import { entryContext, eventFor, githubDestination, orderLessonClick, pageContext, setupAnalytics } from '../src/lib/analytics.ts';
 
@@ -125,4 +127,38 @@ test('one Umami event per eligible click, including middle click, without a Post
   assert.equal(events[0].properties.link_location,'header');
   assert.equal(events[1].properties.link_location,'footer');
   assert.ok(events.every(e=>e.properties.entry_source === 'google'));
+});
+
+const attribution = readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8')
+  .match(/<script is:inline data-campaign-attribution>([\s\S]*?)<\/script>/)[1];
+const landing = home + '/blog/codex-mcp-invalid-transport/';
+function loadHook(search, window = {}) {
+  runInNewContext(attribution, { window, location: new URL(landing + search), URLSearchParams });
+  return window.umamiConfig?.beforeSend;
+}
+
+test('attribute one automatic landing view without sending an extra pageview', () => {
+  const window = { umamiConfig: { custom: true } };
+  const hook = loadHook('?utm_source=X&utm_medium=Social&utm_campaign=Verify&utm_content=A-1&q=secret&utm_term=x#frag', window);
+  assert.equal(loadHook('?ref=other', window), hook);
+  assert.equal(window.umamiConfig.custom, true);
+  const view = { url: landing };
+  const click = { ...view, name: 'link_click' };
+  assert.equal(hook('event', click), click);
+  assert.equal(hook('identify', view), view);
+  assert.equal(hook('event', view).url, landing + '?utm_source=x&utm_medium=social&utm_campaign=verify&utm_content=a-1');
+  assert.equal(hook('event', view), view);
+  assert.equal(hook('event', { url: home }).url, home);
+});
+
+test('accept ref alone or source with medium or campaign, reject repeated and invalid labels', () => {
+  for (const query of ['ref=dev.to', 'utm_source=x&utm_medium=social', 'utm_source=x&utm_campaign=launch']) {
+    assert.equal(loadHook('?' + query + '&utm_content=bad%20text&q=x#frag')('event', { url: landing }).url, landing + '?' + query);
+  }
+  for (const query of ['ref=x&ref=x', 'ref=-x', 'ref=' + 'a'.repeat(65), 'utm_source=x', 'utm_campaign=x', 'utm_source=a&utm_source=b&utm_medium=x']) {
+    assert.equal(loadHook('?' + query), undefined);
+  }
+  const hook = loadHook('?ref=X');
+  assert.equal(hook('event', { url: home }).url, home);
+  assert.equal(hook('event', { url: landing }).url, landing);
 });

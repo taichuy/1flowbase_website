@@ -12,6 +12,17 @@ const { lang } = Astro.props;
 const zh = lang === 'zh';
 const hub = alternativesHubCopy[lang];
 const items = alternativesByLocale[lang];
+const checks = zh ? [
+  ['迁移模型路由', '用同一客户端回放一条请求，核对模型 ID 和错误响应。', '网关迁移实测', '/blog/rust-litellm-alternative-ai-mcp-gateway/'],
+  ['发布多模型评审', '让一个评审节点超时，检查客户端收到的结果。', '虚拟模型示例', '/blog/workflow-backed-virtual-models/'],
+  ['交接项目决策', '从另一台客户端查一条已审核的决策，核对原始会话。', '跨助手 Wiki', '/templates/cross-agent-memory-wiki/'],
+  ['开放业务查询', '用客服和访客身份查询同一订单，核对可见字段。', '订单权限测试', '/docs/order-lookup-mcp/'],
+] : [
+  ['Move a model route', 'Replay a request from the same client and compare the model ID and error response.', 'Gateway migration test', '/blog/rust-litellm-alternative-ai-mcp-gateway/'],
+  ['Combine reviewers', 'Let one reviewer time out and inspect what the client receives.', 'Virtual model example', '/blog/workflow-backed-virtual-models/'],
+  ['Hand off a decision', 'Find a reviewed decision from another client and check it against the original session.', 'Cross-agent wiki', '/templates/cross-agent-memory-wiki/'],
+  ['Share business records', 'Look up one order as a support agent and as a guest. Compare the visible fields.', 'Order access test', '/docs/order-lookup-mcp/'],
+];
 const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
 const pageUrl = new URL(localePath(lang, '/alternatives/'), site);
 const alternatePath = lang === 'zh' ? '/alternatives/' : '/zh/alternatives/';
@@ -67,6 +78,23 @@ const structuredData = [
         </tr>
       )}</tbody>
     </table>
+    <section>
+      <h2>{zh ? '按场景选择' : 'Choose by scenario'}</h2>
+      <table>
+        <thead><tr>
+          <th scope="col">{zh ? '任务' : 'Task'}</th>
+          <th scope="col">{zh ? '先验证什么' : 'First check'}</th>
+          <th scope="col">{zh ? '操作示例' : 'Try it'}</th>
+        </tr></thead>
+        <tbody>{checks.map(([task, check, label, path]) => (
+          <tr>
+            <th scope="row">{task}</th>
+            <td data-label={zh ? '先验证什么' : 'First check'}>{check}</td>
+            <td data-label={zh ? '操作示例' : 'Try it'}><a href={localePath(lang, path)}>{label}</a></td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </section>
     <section>
       <h2>{zh?'想保留现有工具，怎么接入？':'How can I keep my existing tools?'}</h2>
       <div class="links">

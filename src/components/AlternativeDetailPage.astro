@@ -133,6 +133,12 @@ const structuredData = [
       <p>{zh?'功能会随版本、授权和部署方式变化。请按你使用的版本核对以下项目资料。':'Check the documentation for your version, license and deployment.'}</p>
       <div class="links">{item.sources.map(([label,href])=><a href={href}>{label} ↗</a>)}</div>
     </section>
+    <section>
+      <h2>{zh ? '相关对比与延伸阅读' : 'Related comparisons and reading'}</h2>
+      <div class="links">
+        {item.related.map(([label, path]) => <a href={localePath(lang, path)}>{label} →</a>)}
+      </div>
+    </section>
     <a class="back" href={localePath(lang,'/alternatives/')}>← {zh?'返回选型对比':'Back to all comparisons'}</a>
   </article>
 </BaseLayout>

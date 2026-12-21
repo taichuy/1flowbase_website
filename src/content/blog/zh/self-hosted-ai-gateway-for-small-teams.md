@@ -91,3 +91,5 @@ curl --silent --show-error --fail-with-body \
 应用模板与减少源码上下文依赖的 Agent 配置体验仍在完善。构建复杂应用，目前应预期需要工程工作和项目上下文。你可以先使用网关，再按真实需要采用应用运行时的其他能力。
 
 从[评估清单](/zh/docs/gateway-evaluation/)开始；当团队希望围绕执行证据建立内部处理流程时，再看[从 AI 运行日志到内部评审应用](/zh/blog/from-ai-run-logs-to-review-app/)。
+
+如果先验证多客户端接入，可以[对照 New API、Sub2API 和 Magpie 的选型条件](/zh/alternatives/new-api-sub2api-magpie/)。如果一次请求需要多个模型评审，再试试[用一个模型 ID 调用工作流](/zh/blog/workflow-backed-virtual-models/)。

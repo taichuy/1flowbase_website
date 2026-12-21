@@ -56,6 +56,37 @@ const imageUrl = new URL(image, site);
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#041713" />
     {import.meta.env.PROD && (
+      <script is:inline data-campaign-attribution>
+        // Runs before the deferred tracker. Keep its query and fragment filters enabled.
+        (() => {
+          if (window.umamiConfig?.beforeSend) return;
+          const query = new URLSearchParams(location.search);
+          const labels = new URLSearchParams();
+          for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref']) {
+            const values = query.getAll(key);
+            if (values.length === 1 && /^[a-z0-9][a-z0-9_.-]{0,63}$/i.test(values[0])) {
+              labels.set(key, values[0].toLowerCase());
+            }
+          }
+          const campaign = labels.has('utm_source') && (labels.has('utm_campaign') || labels.has('utm_medium'));
+          if (!campaign && !labels.has('ref')) return;
+          let pending = true;
+
+          const page = location.origin + location.pathname;
+          window.umamiConfig = {
+            ...window.umamiConfig,
+            beforeSend(type, payload) {
+              // Attribute the existing landing pageview. Leave named clicks and subsequent pages alone.
+              if (!pending || type !== 'event' || payload.name) return payload;
+              pending = false;
+              if (payload.url !== page) return payload;
+              return { ...payload, url: page + '?' + labels.toString() };
+            },
+          };
+        })();
+      </script>
+    )}
+    {import.meta.env.PROD && (
       <script is:inline defer src="https://umami.taichuy.com/script.js" data-domains="1flowbase.taichuy.com" data-exclude-search="true" data-exclude-hash="true" data-website-id="ceb0503a-7095-44e3-b143-d48e9da5daa3"></script>
     )}
     {import.meta.env.PROD && (

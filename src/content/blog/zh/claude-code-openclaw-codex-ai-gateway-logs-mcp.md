@@ -92,3 +92,5 @@ mcp_call({"tool_id":"application_log_records_query","arguments":{"body":{"keywor
 `mcp_list` 用于找工具，`mcp_get` 核对参数，`mcp_call` 执行查询。长结果若返回引用和游标，可以用 `mcp_result({"result_ref":"<detail.result_ref>","cursor":"<next_cursor>"})` 继续读取。若实例要求 `des_id`，在外层参数中补齐。
 
 确认来源后，可以[把决策写进团队 Wiki](/zh/templates/cross-agent-memory-wiki/)。需要自动选择模型或并行复核时，再看[智能路由](/zh/docs/smart-routing/)和[多模型并行工作流](/zh/docs/fusion-workflow/)。
+
+需要跨客户端找回决策时，可以先[比较 Claude-Mem、Mem0 和人工审核的 Wiki](/zh/alternatives/claude-mem-mem0/)，再决定保留哪些内容。

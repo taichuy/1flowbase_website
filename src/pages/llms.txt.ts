@@ -1,5 +1,7 @@
 import { getCollection } from 'astro:content';
-import { SITE } from '../config';
+import { alternativesByLocale } from '../data/alternatives';
+import { templateSolutions } from '../data/templates';
+import { SITE, localePath } from '../config';
 import { markdownPath } from '../lib/guideText';
 
 export async function GET({ site }: { site?: URL }) {
@@ -12,19 +14,27 @@ export async function GET({ site }: { site?: URL }) {
     const lines = list.map(g => `- [${g.data.title}](${new URL(markdownPath(g), origin)})`);
     return [lang === 'en' ? '## English guides (Markdown)' : '## 中文指南（Markdown）', '', ...lines].join('\n');
   });
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const catalogs = (['en', 'zh'] as const).flatMap(lang => {
+    const articles = posts.map(p => p.data).filter(p => p.lang === lang).sort((a, b) => a.slug.localeCompare(b.slug));
+    return ([
+      ['blog', 'Blog', articles],
+      ['alternatives', 'Alternatives', alternativesByLocale[lang]],
+      ['templates', 'Templates', templateSolutions[lang]],
+    ] as const).map(([dir, name, items]) => [
+      '## ' + name + ' (' + lang + ')', '',
+      ...items.map(item => '- [' + item.title + '](' + new URL(localePath(lang, '/' + dir + '/' + item.slug + '/'), origin) + ')'),
+    ].join('\n'));
+  });
   const pages = [
     ['Install on Windows, Linux or macOS, or use Docker', '/docs/docker-aliyun-deploy/'],
     ['Collect and import coding sessions', '/docs/agent-logs-local/'],
-    ['Connect Claude Code, Codex or OpenClaw to a gateway', '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/'],
-    ['Configure a model route and check the published ID', '/templates/ai-gateway-form-router/'],
     ['Mask a project code and verify both sides of a request', '/docs/privacy-masking/'],
-    ['Build a first order table and form', '/docs/first-order-table/'],
+    ['Create an order table', '/docs/first-order-table/'],
+    ['Build an order entry page with a table and a form', '/docs/order-entry-page/'],
     ['Compare support and guest access to the same order', '/docs/order-lookup-mcp/'],
     ['Connect a client and inspect its MCP catalog', '/docs/quickstart-mcp/'],
-    ['Diagnose invalid transport in Codex', '/blog/codex-mcp-invalid-transport/'],
     ['Test a vision route with a synthetic image', '/docs/glm-vision/'],
-    ['Turn two sessions into a reviewed decision', '/templates/cross-agent-memory-wiki/'],
-    ['Connect a WeChat assistant and inspect event output', '/templates/wechat-ai-assistant-event-cli/'],
     ['Compare approaches and test the differences', '/alternatives/'],
     ['Open-Source & Community License', '/license/'],
   ];
@@ -43,6 +53,8 @@ export async function GET({ site }: { site?: URL }) {
 ## Documentation
 
 ${pages.map(([name, path]) => `- [${name}](${new URL(path, origin)}) · [中文](${new URL('/zh' + path, origin)})`).join('\n')}
+
+${catalogs.join('\n\n')}
 
 ${sections.join('\n\n')}
 

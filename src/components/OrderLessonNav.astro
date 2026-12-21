@@ -1,0 +1,37 @@
+---
+import { localePath, type Locale } from '../config';
+import styles from '../styles/orderLessons.css?inline';
+
+interface Props {
+  lang: Locale;
+  current: string;
+}
+
+const { lang, current } = Astro.props;
+const zh = lang === 'zh';
+const lessons = [
+  { slug: 'first-order-table', label: zh ? '建订单表' : 'Create table' },
+  { slug: 'order-entry-page', label: zh ? '录入订单' : 'Enter orders' },
+  { slug: 'order-lookup-mcp', label: zh ? '验证权限' : 'Test access' },
+];
+const isLesson = lessons.some(lesson => lesson.slug === current);
+---
+
+{isLesson && (
+  <nav class="order-lessons" aria-label={zh ? '订单实操课程' : 'Order tutorial'}>
+    <style is:inline set:html={styles} />
+    <ol>
+      {lessons.map(({ slug, label }, i) => (
+        <li>
+          {current === slug ? (
+            <span aria-current="step"><b>{i + 1}</b>{label}</span>
+          ) : (
+            <a href={localePath(lang, `/docs/${slug}/`)} data-link-location="order_steps">
+              <b>{i + 1}</b>{label}
+            </a>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

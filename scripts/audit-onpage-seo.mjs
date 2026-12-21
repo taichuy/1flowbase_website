@@ -4,6 +4,16 @@ import path from 'node:path';
 const DIST_DIR = path.resolve('dist');
 
 const CORE_PAGES = [
+  { route: '/docs/first-order-table/', file: 'docs/first-order-table/index.html', lang: 'en', keyword: 'order table', maxTokenCoverage: 6.5 },
+  { route: '/zh/docs/first-order-table/', file: 'zh/docs/first-order-table/index.html', lang: 'zh-CN', keyword: '订单表', maxTokenCoverage: 6.5 },
+  { route: '/docs/order-entry-page/', file: 'docs/order-entry-page/index.html', lang: 'en', keyword: 'order entry', maxTokenCoverage: 6.5 },
+  { route: '/zh/docs/order-entry-page/', file: 'zh/docs/order-entry-page/index.html', lang: 'zh-CN', keyword: '订单录入', maxTokenCoverage: 6.5 },
+  { route: '/docs/order-lookup-mcp/', file: 'docs/order-lookup-mcp/index.html', lang: 'en', keyword: 'MCP', maxTokenCoverage: 6.5 },
+  { route: '/zh/docs/order-lookup-mcp/', file: 'zh/docs/order-lookup-mcp/index.html', lang: 'zh-CN', keyword: 'MCP', maxTokenCoverage: 6.5 },
+  { route: '/blog/codex-mcp-invalid-transport/', file: 'blog/codex-mcp-invalid-transport/index.html', lang: 'en', keyword: 'invalid transport', maxTokenCoverage: 6.5 },
+  { route: '/zh/blog/codex-mcp-invalid-transport/', file: 'zh/blog/codex-mcp-invalid-transport/index.html', lang: 'zh-CN', keyword: 'invalid transport', maxTokenCoverage: 6.5 },
+  { route: '/blog/workflow-backed-virtual-models/', file: 'blog/workflow-backed-virtual-models/index.html', lang: 'en', keyword: 'virtual model', maxTokenCoverage: 6.5 },
+  { route: '/zh/blog/workflow-backed-virtual-models/', file: 'zh/blog/workflow-backed-virtual-models/index.html', lang: 'zh-CN', keyword: '虚拟模型', maxTokenCoverage: 6.5 },
   { route: '/', file: 'index.html', lang: 'en', keyword: 'Rust', maxTokenCoverage: 6.5 },
   { route: '/zh/', file: 'zh/index.html', lang: 'zh-CN', keyword: '1flowbase', maxTokenCoverage: 6.5 },
   { route: '/features/', file: 'features/index.html', lang: 'en', keyword: 'AI Gateway', maxTokenCoverage: 6.5 },

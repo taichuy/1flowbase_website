@@ -1,0 +1,55 @@
+.order-lessons {
+  margin: 0 0 1.25rem;
+  container-type: inline-size;
+}
+
+.order-lessons ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border: 1px solid #d8e9e1;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.order-lessons :is(a, span) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  height: 100%;
+  min-height: 44px;
+  padding: .5rem .25rem;
+  border-radius: 9px;
+  font-size: .875rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.35;
+  color: #12604e;
+}
+
+.order-lessons b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: #edf6f1;
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.order-lessons [aria-current] { background: #e5f6ee; color: #064839; }
+.order-lessons [aria-current] b { background: #05664e; color: white; }
+.order-lessons a:hover { background: #f4faf7; text-decoration: underline; text-underline-offset: 3px; }
+.order-lessons a:focus-visible { outline: 2px solid #05664e; outline-offset: -2px; }
+
+@container (max-width: 28rem) {
+  .order-lessons :is(a, span) { gap: .3rem; font-size: .8125rem; }
+  .order-lessons:lang(en) :is(a, span) { flex-direction: column; }
+}
+
+@container (max-width: 20rem) {
+  .order-lessons :is(a, span) { flex-direction: column; }
+}

@@ -67,3 +67,5 @@ I replaced the same server section between runs and issued the same list command
 For a plugin-managed server, start with the plugin's own setup instructions. [Codex issue #49199](https://github.com/openai/codex/issues/49199) describes a plugin timeout hint followed by a configuration failure. [Issue #63222](https://github.com/openai/codex/issues/63222) covers validation when saving profile overrides. The seven tests above cover standalone entries only.
 
 See the [Codex MCP reference](https://developers.openai.com/codex/mcp/) for the fields. If the list works and only a tool call times out, check that the service is running, reachable and authorized before adjusting timeouts.
+
+Once the transport works, [check which tools the client can see](/docs/mcp-tool-checks/) before granting access to project records.

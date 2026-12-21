@@ -92,3 +92,5 @@ mcp_call({"tool_id":"application_log_records_query","arguments":{"body":{"keywor
 Use `mcp_list` to discover tools and `mcp_get` to check the current contract. Only `mcp_call` executes the query. For a longer response, use the returned result reference and continuation cursor in `mcp_result({"result_ref":"<detail.result_ref>","cursor":"<next_cursor>"})`. Supply the outer `des_id` when required by your instance.
 
 Once the source matches, [save a reviewed decision in a wiki](/templates/cross-agent-memory-wiki/). If you need model selection or parallel review, see [smart routing](/docs/smart-routing/) and [parallel workflows](/docs/fusion-workflow/).
+
+If you need to recall a decision across clients, [compare Claude-Mem and Mem0 with a reviewed wiki](/alternatives/claude-mem-mem0/) before choosing what to retain.

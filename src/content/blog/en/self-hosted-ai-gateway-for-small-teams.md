@@ -91,3 +91,5 @@ Self-hosting means operating the service: access control, HTTPS, database backup
 Application templates and reduced-source-context agent setup are still being improved. For complex application work, expect engineering effort and project context. The gateway is a useful first step without requiring you to adopt every part of the application runtime at once.
 
 Start with the [checklist](/docs/gateway-evaluation/), then use the [run-review application guide](/blog/from-ai-run-logs-to-review-app/) when your team needs to turn execution evidence into an internal workflow.
+
+For a routing pilot, [compare Bifrost and Portkey](/alternatives/bifrost-portkey/) using the same client request. If the request needs multiple reviewers, [test a workflow behind one model ID](/blog/workflow-backed-virtual-models/).

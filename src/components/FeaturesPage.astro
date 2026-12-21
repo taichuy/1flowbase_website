@@ -127,6 +127,11 @@ const heroModules = zh
                 ))}
               </ul>
             </div>
+            {linkHref === '/docs/fusion-workflow/' && (
+              <a class="sol-card-link" href={localePath(lang, '/blog/workflow-backed-virtual-models/')}>
+                {zh ? '看客户端如何调用虚拟模型' : 'Call a workflow from a model client'} →
+              </a>
+            )}
             <a class="sol-card-link" href={localePath(lang, linkHref)}>
               <span>{linkLabel}</span>
               <span aria-hidden="true">→</span>

@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import { SITE, type Locale, localePath } from '../config';
 import SessionGuide from './SessionGuide.astro';
 import OrderGuide from './OrderGuide.astro';
+import OrderLessonNav from './OrderLessonNav.astro';
 import GuideStart from './GuideStart.astro';
 import VisionCheck from './VisionCheck.astro';
 import { guideMarkdown, markdownPath } from '../lib/guideText';
@@ -340,6 +341,7 @@ const structuredData = [
           )}
         </header>
 
+        {isGuide && <OrderLessonNav lang={lang} current={guideKey} />}
         {['token-bom','agent-logs-local'].includes(guideKey) && <SessionGuide lang={lang} history={guideKey==='agent-logs-local'} />}
         {guideKey==='quickstart-mcp' && <OrderGuide lang={lang} />}
         {guideKey==='intro' && <GuideStart lang={lang} />}

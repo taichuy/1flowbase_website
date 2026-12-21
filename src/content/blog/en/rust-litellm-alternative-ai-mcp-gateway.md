@@ -63,3 +63,5 @@ If existing clients already work well through LiteLLM, you can try [independent 
 Keep your current gateway if it meets your compatibility, policy and operating requirements. Test 1flowbase further if a shared workspace for traces, editable records and workflow APIs would remove a manual handoff. Before any rollout, document rollback steps and verify access, costs and backups with the [team evaluation guide](/docs/gateway-evaluation/).
 
 See the [gateway comparison](/alternatives/litellm-security-alternative/) for deployment choices and source links.
+
+Before switching traffic, [review the LiteLLM migration checklist](/alternatives/litellm-security-alternative/) and decide who can read the test logs.

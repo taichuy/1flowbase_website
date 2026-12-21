@@ -19,6 +19,7 @@ const pages = new Map();
 const resources = new Set();
 const labels = {title: new Map(),description: new Map()};
 const links = [];
+const orderLessons = ['first-order-table', 'order-entry-page', 'order-lookup-mcp'];
 const markdownLinks = new Set([...read('llms.txt').matchAll(/\]\((https?:\/\/[^\s)]+\/markdown\/[^\s)]+\.md)\)/g)].map(m => m[1]));
 let guideCount = 0;
 for (const url of urls) {
@@ -77,7 +78,26 @@ for (const url of urls) {
       if (!data.length||data.some(item=>!item['@context']||!(item['@type']||item['@graph']))) issue(path,'Incomplete JSON-LD');
     } catch { issue(path,'Invalid JSON-LD'); }
   }
-  for (const a of tags('a')) {
+  const anchors = tags('a');
+  const stepLinks = anchors.filter(a => a['data-link-location'] === 'order_steps');
+  const isOrderLesson = guide && orderLessons.includes(guide[2]);
+  const scripts = [...html.split('</head>')[0].matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const hooks = scripts.filter(m => /\bdata-campaign-attribution\b/.test(m[1]));
+  const tracker = scripts.find(m => attrs(m[1]).src === 'https://umami.taichuy.com/script.js');
+  if (hooks.length !== 1 || !hooks[0][2].includes('beforeSend') || !tracker || hooks[0].index >= tracker.index ||
+      ['data-exclude-search','data-exclude-hash'].some(key => attrs(tracker[1])[key] !== 'true') ||
+      html.includes('data-order-attribution')) issue(path, 'Expected one attribution hook before the filtered tracker');
+  if (isOrderLesson) {
+    const expected = orderLessons.filter(slug => slug !== guide[2]).map(slug => '/' + (guide[1] ?? '') + 'docs/' + slug + '/');
+    if (stepLinks.length !== expected.length || stepLinks.some((a, i) => a.href !== expected[i])) {
+      issue(path, 'Order tutorial must link to the other two lessons in the same language');
+    }
+    const current = [...markup.matchAll(/<span aria-current="step">\s*<b>(\d+)<\/b>/g)];
+    if (current.length !== 1 || Number(current[0][1]) !== orderLessons.indexOf(guide[2])+1) issue(path, 'Incorrect current lesson');
+  } else if (stepLinks.length || markup.includes('aria-current="step"')) {
+    issue(path, 'Order lesson navigation or tracking outside the tutorial');
+  }
+  for (const a of anchors) {
     if (a.href) links.push([url,a.href,'a']);
     if (a['data-intent']==='star' && a.href!=='https://github.com/taichuy/1flowbase') issue(path,'Star link does not open the project');
     if (a['data-action']==='download_binary_click' && !a.href?.includes('/download/') && a['data-link-location']!=='hero_main') {
@@ -106,6 +126,9 @@ for (const [path,{lang,alternates}] of pages) {
     if (target.origin!==site.origin || !other || (hreflang!=='x-default' && other.lang!==hreflang) ||
         !other?.alternates.some(a=>a.hreflang===lang&&a.href===new URL(path,site).href)) issue(path,'Nonreciprocal hreflang '+href);
   }
+}
+for (const [,href] of read('llms.txt').matchAll(/\]\(([^)\s]+)\)/g)) {
+  links.push([new URL('/llms.txt', site),href,'llms']);
 }
 for (const [from,ref,type] of links) {
   const u = new URL(ref,from);

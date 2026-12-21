@@ -17,6 +17,7 @@ export interface AlternativeComparison {
   solutionTitle: string;
   solutionSummary: string;
   solutionSteps: [title: string, body: string][];
+  related: [label: string, href: string][];
   recommendedTemplates: [label: string, href: string][];
   sources: [label: string, href: string][];
   fit: [existing: string, added: string];
@@ -83,6 +84,7 @@ export const zhAlternatives: AlternativeComparison[] = [
       ['比较输出', '核对两次请求的模型、耗时和用量。检查能否从发布记录找到最终采用的标题和原始对话。'],
       ['只改必要的部分', '如果只想集中保存历史，可以先装采集器，继续使用原来的模型入口。'],
     ],
+    related: [['对照 Dify 的工作流发布方式', '/alternatives/dify/'], ['用同一客户端验证 LiteLLM 迁移', '/blog/rust-litellm-alternative-ai-mcp-gateway/']],
     recommendedTemplates: [['配置网关', '/zh/templates/ai-gateway-form-router/'], ['导入会话', '/zh/docs/agent-logs-local/']],
     fit: ["需要统一管理模型渠道、令牌、额度或回退策略。","还要把用量和原始会话关联到某次发布，交给负责人复查。"],
     faqs: [
@@ -120,6 +122,7 @@ export const zhAlternatives: AlternativeComparison[] = [
       ['变更需求', '增加自然搜索点击量和复核日期，让编辑能更新数据，访客只能查看已发布的标题。'],
       ['换环境', '在独立实例上还原页面定义，确认权限、插件和数据依赖。对比相同硬件上的空闲与运行资源。'],
     ],
+    related: [['比较会话记忆与结构化记录', '/alternatives/claude-mem-mem0/'], ['把运行日志做成复盘应用', '/blog/from-ai-run-logs-to-review-app/']],
     recommendedTemplates: [['原生包与 Docker', '/zh/docs/docker-aliyun-deploy/'], ['项目台账示例', '/zh/blog/from-agent-conversations-to-project-tracker/']],
     faqs: [
       ['Windows 体验 1flowbase 需要预装 Docker 吗？', '使用 Windows x64 原生包时不需要。完整解压后设置管理员密码，再打开 1flowbase.exe。'],
@@ -150,6 +153,7 @@ export const zhAlternatives: AlternativeComparison[] = [
       ['建议变更', '让助手提出一个新标题，记录原标题、候选标题和搜索数据来源。'],
       ['审批与冲突', '用无权用户和已过期的记录分别测试拒绝路径，确认没有覆盖新内容。'],
     ],
+    related: [['比较 New API 等网关的接入方式', '/alternatives/new-api-sub2api-magpie/'], ['把工作流发布成虚拟模型', '/blog/workflow-backed-virtual-models/']],
     recommendedTemplates: [['Wiki 案例', '/zh/templates/cross-agent-memory-wiki/'], ['工具权限检查', '/zh/docs/mcp-tool-checks/']],
     faqs: [
       ['结构化记录能替代全部向量检索吗？','不能一概而论。按编号、权限和状态查记录适合结构化查询。跨大量长文档找相近内容时可以继续使用检索系统。'],
@@ -180,6 +184,7 @@ export const zhAlternatives: AlternativeComparison[] = [
       ['修正判断', '假设新增访客主要来自广告。请负责人把结论改为“等待自然搜索数据”，并保留原记录。'],
       ['重新开始会话', '换一个客户端询问是否沿用新标题。核对它能否找到最新判断、原始报表和修改原因。'],
     ],
+    related: [['用 NocoBase 或 1flowbase 管理台账', '/alternatives/nocobase/'], ['把会话整理成项目台账', '/blog/from-agent-conversations-to-project-tracker/']],
     recommendedTemplates: [['备份本地历史', '/zh/docs/agent-logs-local/'], ['会话到 Wiki', '/zh/templates/cross-agent-memory-wiki/']],
     faqs: [
       ['Claude-Mem 只能在 Claude Code 里用吗？','它也支持 Codex、OpenCode 等工具。具体安装与会话共享范围请查看当前版本说明。'],
@@ -220,6 +225,7 @@ export const enAlternatives: AlternativeComparison[] = [
       ['Check persistence', 'Inspect the request at a controlled upstream and test which fields survive in logs. Verify access as a second user.'],
       ['Compare operations', 'Measure cost, latency, resource use and backup recovery on the same workload. Keep your current proxy if it already fits.'],
     ],
+    related: [['Compare routing with Bifrost and Portkey', '/alternatives/bifrost-portkey/'], ['Plan a small team rollout', '/blog/self-hosted-ai-gateway-for-small-teams/']],
     recommendedTemplates: [['Client settings', '/templates/ai-gateway-form-router/'], ['Run the comparison', '/blog/rust-litellm-alternative-ai-mcp-gateway/'], ['Test masking', '/docs/privacy-masking/']],
     faqs: [
       ['Does Rust make the deployment safer by itself?', 'No. Evaluate update procedures, distribution integrity, permissions, secrets, dependencies and the retention of sensitive data in both environments.'],
@@ -253,6 +259,7 @@ export const enAlternatives: AlternativeComparison[] = [
       ['Test a planned failure', 'Use a controlled test upstream. Compare retries, stream completion and repeated side effects.'],
       ['Check the handoff', 'Ask a reviewer to locate the run, verify the evidence and record a decision. Measure the steps that require manual transfer.'],
     ],
+    related: [['Review a LiteLLM migration', '/alternatives/litellm-security-alternative/'], ['Publish a workflow as a virtual model', '/blog/workflow-backed-virtual-models/']],
     recommendedTemplates: [['Routing guide','/docs/smart-routing/'], ['Gateway rollout','/docs/gateway-evaluation/'], ['Project tracker','/blog/from-agent-conversations-to-project-tracker/']],
     faqs: [
       ['Which gateway is fastest?', 'That depends on your hardware, protocols, workload and enabled features. Compare latency distributions and error rates on identical traffic.'],
@@ -286,6 +293,7 @@ export const enAlternatives: AlternativeComparison[] = [
       ['Revise the decision', 'Suppose paid ads drove most new visits. Have the editor mark the decision pending organic search data and keep the report.'],
       ['Start another session', 'Ask whether to keep the title and verify the answer against the revised record. Repeat the check with an account that lacks access.'],
     ],
+    related: [['Compare internal tools with NocoBase and Retool', '/alternatives/nocobase-retool/'], ['Turn conversations into a project tracker', '/blog/from-agent-conversations-to-project-tracker/']],
     recommendedTemplates: [['Import history','/docs/agent-logs-local/'], ['Create a wiki entry','/templates/cross-agent-memory-wiki/']],
     faqs: [
       ['Does Claude-Mem work with Codex?', 'Yes. Claude-Mem lists support for Codex, OpenCode and other clients. Check the current setup and cross-client settings for your version.'],
@@ -318,6 +326,7 @@ export const enAlternatives: AlternativeComparison[] = [
       ['Make a change', 'Add organic search clicks and a review date. Verify which fields a regular team member can edit.'],
       ['Move environments', 'Restore the definition on a fresh instance. Check dependencies, secrets and data separately.'],
     ],
+    related: [['Compare Claude-Mem and Mem0 for session recall', '/alternatives/claude-mem-mem0/'], ['Build a review app from run logs', '/blog/from-ai-run-logs-to-review-app/']],
     recommendedTemplates: [['Native installation','/docs/docker-aliyun-deploy/'], ['Project tracker example','/blog/from-agent-conversations-to-project-tracker/']],
     faqs: [
       ['Does 1flowbase on Windows require Docker?', 'The Windows x64 native archive includes PostgreSQL. Extract the complete package and set the initial account password before opening 1flowbase.exe.'],

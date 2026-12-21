@@ -67,3 +67,5 @@ startup_timeout_sec = 30
 如果服务由插件提供，先看插件自己的配置说明。[Codex #49199](https://github.com/openai/codex/issues/49199) 记录了用户跟随超时提示添加同名配置后无法启动的问题。[#63222](https://github.com/openai/codex/issues/63222) 则涉及 profile 覆盖和保存时校验。这两种环境都超出了上面七组独立配置的测试范围。
 
 字段含义可以查阅 [Codex MCP 官方文档](https://developers.openai.com/codex/mcp/)。如果只是在调用时报超时，优先核对服务是否运行、网络可达性和授权，再决定是否调整超时时间。
+
+连接恢复后，先[检查客户端能看到哪些工具](/zh/docs/mcp-tool-checks/)，再授予项目记录的访问权限。

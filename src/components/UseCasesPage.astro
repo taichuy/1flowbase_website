@@ -49,6 +49,11 @@ const extra = useCasesExtraCopy[lang];
                   <p>{item.solution}</p>
                 </div>
               </div>
+              {item.guideHref === '/docs/quickstart-mcp/' && (
+                <p><a class="sol-card-link" href={zh ? '/zh/alternatives/nocobase/' : '/alternatives/nocobase-retool/'}>
+                  {zh ? '搭建项目台账前，比较 NocoBase 的权限配置' : 'Compare record access in NocoBase and Retool'} →
+                </a></p>
+              )}
               <a class="sol-card-link" href={localePath(lang, item.guideHref)}>
                 <span>{item.guideLabel}</span>
                 <span aria-hidden="true">→</span>

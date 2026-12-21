@@ -10,6 +10,12 @@ const { lang } = Astro.props;
 const zh = lang === 'zh';
 const hub = templatesHubCopy[lang];
 const items = templateSolutions[lang];
+const checks = {
+  gateway: zh ? '用发布的模型 ID 发一次请求，核对实际路由。' : 'Send the published model ID and check which route handled the request.',
+  privacy: zh ? '用虚构项目编号，对照上游请求和返回文本。' : 'Use a fictional project code and compare the upstream request with the returned text.',
+  memory: zh ? '从 Wiki 决策回查两条原始会话。' : 'Trace a wiki decision back to both source sessions.',
+  'im-automation': zh ? '发送一条测试消息，核对事件输出。' : 'Send a test message and inspect the event output.',
+};
 const categories = ['all', ...items.map(item=>item.category)];
 const site = Astro.site ?? new URL('https://1flowbase.taichuy.com');
 const pageUrl = new URL(localePath(lang, '/templates/'), site);
@@ -62,6 +68,25 @@ const structuredData = [
           </article>
         ))}
       </div>
+      <section class="recipe-checks">
+        <h2>{zh ? '按场景选择' : 'Choose by scenario'}</h2>
+        <table>
+          <thead><tr>
+            <th scope="col">{zh ? '场景与模板' : 'Scenario and template'}</th>
+            <th scope="col">{zh ? '首次验证' : 'First check'}</th>
+          </tr></thead>
+          <tbody>{items.map(item => (
+            <tr>
+              <th scope="row"><a href={localePath(lang, '/templates/' + item.slug + '/')}>{item.categoryLabel}</a></th>
+              <td>{checks[item.category]}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+        <p>
+          <a href={localePath(lang, '/blog/workflow-backed-virtual-models/')}>{zh ? '需要多模型评审？试试虚拟模型' : 'Need several reviewers? Try a virtual model'}</a>
+          <a href={localePath(lang, '/alternatives/claude-mem-mem0/')}>{zh ? '需要跨会话记忆？比较 Claude-Mem 和 Mem0' : 'Need session recall? Compare Claude-Mem and Mem0'}</a>
+        </p>
+      </section>
       <div class="recipe-save">
         <div><h2>{hub.cta}</h2><p>{hub.ctaBody}</p></div>
         <a class="recipe-primary" href={SITE.repository} target="_blank" rel="noopener" referrerpolicy="origin" data-link-location="templates_hub" data-intent="star">
@@ -71,6 +96,16 @@ const structuredData = [
     </div>
   </div>
 </BaseLayout>
+<style>
+  .recipe-checks { margin-top: 3rem; line-height: 1.6; }
+  .recipe-checks h2 { font-size: 1.5rem; font-weight: 650; }
+  .recipe-checks table { width: 100%; text-align: left; margin-block: 1rem; }
+  .recipe-checks :is(th,td) { padding: .8rem; border-bottom: 1px solid #d8e6e4; }
+  .recipe-checks th { width: 32%; font-weight: 600; }
+  .recipe-checks thead { background: #eff9f5; }
+  .recipe-checks p { display: flex; flex-wrap: wrap; gap: .5rem 2rem; }
+  .recipe-checks a { color: #006952; text-decoration: underline; text-underline-offset: .2em; }
+</style>
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-tpl-filter]');
   const cards = document.querySelectorAll<HTMLElement>('[data-tpl-card]');

@@ -1,0 +1,93 @@
+---
+import { readFileSync } from 'node:fs';
+import type { Locale } from '../config';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const noteUrl = `/downloads/handoff-${lang}.md`;
+const testUrl = '/downloads/exp-042.test.mjs.txt';
+const note = readFileSync('public' + noteUrl, 'utf8').trim();
+const test = readFileSync('public' + testUrl, 'utf8').trim();
+---
+<section id="handoff" data-local-handoff>
+  <h2>{zh ? '同一文件夹里怎么交接？' : 'Hand off a local folder without GitHub'}</h2>
+  <p>{zh
+    ? '保存文件，等上一个助手停止写入，给当前目录留一份备份。若额度已经用完，就根据磁盘文件、终端输出和能找到的会话自己补写。拿不准的地方写“未验证”。'
+    : 'Save your files, wait for the first assistant to stop writing, and back up the folder. Already out of messages? Reconstruct the note from files, terminal output and available history. Mark anything uncertain as unverified.'}</p>
+  <div class="note">
+    <div class="bar">
+      <strong>HANDOFF.md</strong>
+      <button type="button" hidden data-action="handoff_copy_click" data-link-location="handoff_note">{zh ? '复制示例' : 'Copy example'}</button>
+      <a href={noteUrl} download="HANDOFF.md" data-action="handoff_download_click" data-link-location="handoff_note">{zh ? '下载交接文件' : 'Download note'} ↓</a>
+    </div>
+    <pre><code data-note>{note}</code></pre>
+    <div role="status"></div>
+  </div>
+  <p>{zh
+    ? '用在自己的项目时，替换示例里的文件名、卡点和验收条件，删掉密钥和客户资料。长期规则单独维护。让 Codex 先读规则和这份笔记，对照当前文件复述剩余工作，确认后再改。'
+    : 'Replace the sample paths, blocker and checks with your own. Omit secrets and customer data. Keep permanent rules separate. Ask Codex to read those rules and the note, check the files, and explain what remains before you approve edits.'}</p>
+
+  <h3>{zh ? '动手验证 50,000 行的导出分界' : 'Test the 50,000-row cutoff'}</h3>
+  <p>{zh
+    ? '把上面的示例笔记和下方的测试文件放在同一个空目录。在 Node.js 22 或更高版本中运行下面的命令。无需安装依赖或连接业务系统。'
+    : 'Put the sample note and the test file in an empty folder. Run the command below with Node.js 22 or later. You need no packages or business data.'}</p>
+  <a class="test-link" href={testUrl} download="exp-042.test.mjs" data-action="handoff_test_click" data-link-location="handoff_lab">{zh ? '下载测试文件' : 'Download test file'} · exp-042.test.mjs ↓</a>
+  <pre class="command"><code>node --test exp-042.test.mjs</code></pre>
+  <details>
+    <summary>{zh ? '先读测试源码' : 'Inspect the test source'} <span aria-hidden="true"></span></summary>
+    <pre><code>{test}</code></pre>
+  </details>
+  <details>
+    <summary>{zh ? '预期先失败一次。怎样才算修好？' : 'One test should fail first. What counts as fixed?'} <span aria-hidden="true"></span></summary>
+    <p>{zh
+      ? '初始结果是 50,000 行失败，50,001 行通过。只把 exportMode 里的 >= 改为 >，再运行一次。两条都通过才把结果记入会话 B。这只验证分流条件，真实下载和后台任务仍需单独测试。'
+      : 'Initially 50,000 fails and 50,001 passes. Change only >= to > in exportMode and rerun the command. Record the result in session B when both checks pass. This verifies the routing rule. Test file delivery and the background job separately.'}</p>
+  </details>
+</section>
+
+<script>
+  const handoff = document.querySelector<HTMLElement>('[data-local-handoff]');
+  if (handoff) {
+    const copy = handoff.querySelector('button')!;
+    const code = handoff.querySelector('[data-note]')!;
+    const status = handoff.querySelector('[role=status]')!;
+    const zh = document.documentElement.lang.startsWith('zh');
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        status.textContent = zh ? '已复制交接示例' : 'Example copied';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = zh ? '请手动复制选中的内容，或下载文件' : 'Copy the selected text manually or download the note.';
+      }
+    });
+  }
+</script>
+
+<style>
+  #handoff { scroll-margin-top: 105px; }
+  .note { margin-block: 20px; border: 1px solid #d5e3dd; border-radius: 14px; overflow: hidden; }
+  .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; background: #edf7f3; padding: 12px 18px; }
+  .bar strong { font: 600 .9rem var(--font-mono); margin-right: auto; }
+  .bar button, .bar a, .test-link { color: #006448; font-size: .91rem; font-weight: 600; padding-block: 6px; }
+  .bar :is(button,a):hover, .test-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  [role=status]:not(:empty) { padding: 0 18px 14px; color: #006448; font-size: .88rem; }
+  pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding: 17px 18px; color: #1b3935; font: .87rem/1.75 var(--font-mono); }
+  h3 { margin: 30px 0 10px; font-size: 1.24rem; font-weight: 630; }
+  .test-link { display: inline-block; margin-top: 12px; }
+  .command { margin: 8px 0 16px; border-radius: 10px; background: #102e2b; color: #effff8; }
+  details pre { background: #f5f9f8; border-radius: 10px; margin-bottom: 18px; }
+  summary span { display: grid; place-items: center; width: 24px; line-height: 1; flex: none; }
+  summary span::before { content: '+'; }
+  details[open] summary span::before { content: '−'; }
+  @media (max-width: 480px) {
+    .bar { gap: 2px 22px; }
+    .bar strong { width: 100%; padding-bottom: 3px; }
+  }
+</style>

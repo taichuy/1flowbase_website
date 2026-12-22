@@ -1,0 +1,50 @@
+---
+import { localePath, type Locale } from '../config';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const checks = zh ? [
+  ['客服查 1048', '能读到 shipped 和 Friday，答“已发货，预计周五送达”。'],
+  ['客服查 1050', '状态是 packing，送达日期为空。只能说还在打包，日期未定。'],
+  ['客服查 1099', '查询成功且总数为 0。只说明当前可见的订单里没有匹配项。'],
+  ['访客查 1048 和 1099', '两次都应拿不到订单数据。即使 HTTP 返回 200，也要检查工具错误，不能透露哪笔订单存在。'],
+  ['撤销练习密钥', '再次请求工具目录应返回 HTTP 401。移除测试配置。'],
+] : [
+  ['Support asks for 1048', 'Look for shipped and Friday. The answer should say the order shipped and is due Friday.'],
+  ['Support asks for 1050', 'The status is packing and the date is empty. Leave the delivery date unknown.'],
+  ['Support asks for 1099', 'A successful lookup with a verified total of zero means no match in the records this account can see.'],
+  ['Guest asks for 1048 and 1099', 'Neither call should return order data. Check for a tool error even on HTTP 200. Do not reveal which order exists.'],
+  ['Revoke the test key', 'The next catalog request should return HTTP 401. Remove the test configuration.'],
+];
+---
+<section id="order-acceptance" aria-labelledby="acceptance-title">
+  <h3 id="acceptance-title">{zh ? '换两个账号查订单 1048' : 'Has order 1048 shipped? Ask again as a guest.'}</h3>
+  <p>{zh
+    ? '在隔离环境里用两名普通用户查虚构订单。下面的预期来自 1flowbase v0.6.15 的本机测试。客服和访客都能看到工具名，只有客服读到了订单。'
+    : 'Try two ordinary accounts and fictional orders in a test environment. These expectations come from a local run on 1flowbase v0.6.15. Both roles could list the tool. Only support could read the order.'}</p>
+  <dl>
+    {checks.map(([role, expected]) => <div><dt>{role}</dt><dd>{expected}</dd></div>)}
+  </dl>
+  <p>{zh
+    ? '按六次检查分别填写实际结果、运行编号和复核人。访客一旦读到订单就停用测试实例，核查角色和凭据。不要把密钥或客户原文写入验收表。'
+    : 'Log the outcome, run reference and reviewer for each of the six checks. If a guest sees order data, disable the test instance and review roles and credentials. Keep secrets and customer text out of the sheet.'}</p>
+  <div class="links">
+    <a href={localePath(lang,'/docs/order-lookup-mcp/')} data-action="order_verify_open" data-link-location="fde_acceptance">{zh ? '查看权限设置和调用结果' : 'Check roles and tool responses'} →</a>
+    <a href={`/downloads/order-acceptance-${lang}.csv`} download data-action="fde_sheet_click" data-link-location="fde_acceptance">{zh ? '下载六项验收表' : 'Download all six checks'} · CSV ↓</a>
+  </div>
+</section>
+
+<style>
+  #order-acceptance { max-width: 800px; margin: 36px auto 0; scroll-margin-top: 105px; text-align: left; background: #fff; border: 1px solid #dce6e2; border-radius: 16px; padding: clamp(20px, 3vw, 36px); }
+  h3 { color: #112c2d; margin: 0 0 12px; letter-spacing: -.02em; font-size: clamp(1.22rem, 2.1vw, 1.54rem); font-weight: 670; line-height: 1.4; }
+  p, dd { color: #465b60; font-size: .95rem; line-height: 1.72; }
+  dl { margin: 22px 0; border-block: 1px solid #dce6e2; }
+  dl div { display: grid; grid-template-columns: minmax(155px, 28%) 1fr; gap: 22px; padding-block: 14px; }
+  dl div + div { border-top: 1px solid #e3ece8; }
+  dt { color: #143e3a; font-size: .95rem; line-height: 1.65; font-weight: 650; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 18px; }
+  .links a { color: #00664e; padding-block: 6px; font-size: .95rem; font-weight: 620; }
+  .links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 600px) { dl div { grid-template-columns: 1fr; gap: 3px; } }
+</style>

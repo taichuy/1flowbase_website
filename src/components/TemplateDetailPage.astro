@@ -4,6 +4,7 @@ import { SITE, localePath, type Locale } from '../config';
 import { templateSolutions, type TemplateSolution } from '../data/templates';
 import Icon from './RuntimeIcon.astro';
 import DecisionExample from './DecisionExample.astro';
+import LocalHandoff from './LocalHandoff.astro';
 import GatewayExample from './GatewayExample.astro';
 import MaskExample from './MaskExample.astro';
 import '../styles/recipes.css';
@@ -63,8 +64,17 @@ const structuredData = [
           <h1>{item.title}</h1>
           <p>{item.subtitle}</p>
           <div class="recipe-actions">
-            <a class="recipe-primary" href="#setup">{zh ? '查看配置步骤' : 'See setup steps'} <Icon name="arrow" /></a>
-            <a class="recipe-link" href={localePath(lang,item.guide[1])}>{item.guide[0]} <Icon name="arrow" /></a>
+            {item.category === 'memory' ? (
+              <>
+                <a class="recipe-primary" href="#handoff" data-action="handoff_example_open" data-link-location="handoff_intro">{zh ? '使用交接模板' : 'Use the handoff template'} <Icon name="arrow" /></a>
+                <a class="recipe-link" href="#setup" data-action="handoff_wiki_open" data-link-location="handoff_intro">{zh ? '查看团队 Wiki 步骤' : 'Set up a team wiki'} <Icon name="arrow" /></a>
+              </>
+            ) : (
+              <>
+                <a class="recipe-primary" href="#setup">{zh ? '查看配置步骤' : 'See setup steps'} <Icon name="arrow" /></a>
+                <a class="recipe-link" href={localePath(lang,item.guide[1])}>{item.guide[0]} <Icon name="arrow" /></a>
+              </>
+            )}
           </div>
         </header>
         {item.category === 'memory' && <DecisionExample lang={lang}/>}
@@ -84,6 +94,7 @@ const structuredData = [
 
     <div class="site-container recipe-body">
       <article>
+        {item.category === 'memory' && <LocalHandoff lang={lang} />}
         <section id="setup">
           <h2>{item.setup}</h2>
           <ol class="instruction-list">
@@ -122,7 +133,9 @@ const structuredData = [
             <span><small>{zh ? '官方' : 'Official '}{item.type}</small>{item.source[0]}</span><Icon name="arrowUpRight" />
           </a>
           {[item.guide,...item.further].map(([label,href]) => (
-            <a href={href.startsWith('/') ? localePath(lang, href) : href}>{label}<Icon name={href.startsWith('/') ? 'arrow' : 'arrowUpRight'} /></a>
+            <a href={href.startsWith('/') ? localePath(lang, href) : href}
+              data-action={item.category === 'memory' && href === item.guide[1] ? 'handoff_archive_open' : undefined}
+              data-link-location={item.category === 'memory' ? 'handoff_resources' : undefined}>{label}<Icon name={href.startsWith('/') ? 'arrow' : 'arrowUpRight'} /></a>
           ))}
         </div>
         <div>

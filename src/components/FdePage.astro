@@ -2,6 +2,7 @@
 import { SITE, localePath, type Locale } from '../config';
 import { fdeCopy } from '../data/fde';
 import FdeStoryVisuals from './FdeStoryVisuals.astro';
+import OrderAcceptance from './OrderAcceptance.astro';
 import '../styles/fde-story.css';
 
 interface Props {
@@ -38,6 +39,10 @@ const homeAnchor = SITE.homeAnchor[lang];
       <div class="fde-outline-actions">
         <a class="fde-btn-outline" href="#story-start">
           <span>{c.primaryCta}</span>
+          <span aria-hidden="true">&gt;</span>
+        </a>
+        <a class="fde-btn-outline" href="#order-acceptance" data-action="fde_checklist_open" data-link-location="fde_intro">
+          <span>{zh ? '用一笔订单验权限' : 'Test order access'}</span>
           <span aria-hidden="true">&gt;</span>
         </a>
         <a class="fde-btn-outline" href={`${localePath(lang)}#get-started`}>
@@ -95,6 +100,7 @@ const homeAnchor = SITE.homeAnchor[lang];
           {c.pivotBefore}<b>{c.pivotHighlight}</b>{c.pivotAfter}
         </p>
       </div>
+      <OrderAcceptance lang={lang} />
     </div>
   </section>
 

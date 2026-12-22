@@ -96,13 +96,13 @@ export const templateSolutions: Record<Locale, TemplateSolution[]> = {
     {
       ...memory,
       categoryLabel: '会话归档', type: '应用模板',
-      title: '把 Claude Code 和 Codex 的会话整理成团队 Wiki',
-      description: '用本地采集器把会话存入 PostgreSQL，核对一条带来源的项目决定，再写进 Wiki。附模拟工单、模板源码与 MCP 权限验证步骤。',
-      subtitle: '上周讨论的导出阈值到底是多少？切换两条模拟会话，看看团队如何核对 50,000 行这条边界，再将结论存入 Wiki。',
+      title: '从 Claude Code 切到 Codex，怎样交接手头的项目？',
+      description: 'Claude Code 额度用完了？下载 HANDOFF.md，在同一个本地文件夹把任务交给 Codex。用两条测试核对进度，再按需把有来源的决定存进团队 Wiki。',
+      subtitle: '先让 Claude Code 停止写文件，在同一目录留下 HANDOFF.md，再让 Codex 对照当前代码复述下一步。没有 GitHub 也能做。用下面的模拟工单试试，看看它会怎样处理恰好 50,000 行的导出。',
       guide: ['先查找并导入本地会话', '/docs/agent-logs-local/'],
-      setup: '把两段对话变成一条有依据的决定',
+      setup: '团队下次还要查依据时，再把决定存进 Wiki',
       steps: [
-        ['保留两条原始会话', '在 Agent Logs 应用中配置两个采集器。用项目编号 EXP-042 创建两轮模拟对话，记下应用、客户端和记录编号。采集历史与接入模型网关可以分开做。'],
+        ['保留两条原始会话', '在 1flowbase 的 Agent Logs 应用中为两款客户端配置采集器，只导入允许归档的本地记录到 PostgreSQL。用 EXP-042 找到提议和复测这两段对话，记下应用、客户端和记录编号。采集历史可独立于模型网关运行。'],
         ['核对临界值', 'Claude Code 提出“超过 50,000 行改为异步”。Codex 的示例回复给出两条边界结果。正式采用前，负责人需要核实真实测试或复现记录，保留证据链接。'],
         ['按需安装 Wiki', '在扩展中心的应用模板中选择 Wiki。模板提供目录、Markdown 编辑、标签和搜索，使用 wiki_nodes 与 wiki_tags 数据模型。首次安装时不带你的会话和文章。'],
         ['发布经过确认的结论', '在项目目录创建 EXP-042 文章，写入结论、负责人、复核状态和两条来源。将阅读权限授予需要的成员。若要按状态筛选，另建项目决策表并关联文章。'],
@@ -111,7 +111,7 @@ export const templateSolutions: Record<Locale, TemplateSolution[]> = {
       observations: [
         ['结论', '50,000 行及以下直接下载，超过阈值后返回后台任务编号。'],
         ['依据', '会话 A 给出建议，会话 B 记录边界验证。换成你自己的记录链接或 ID。'],
-        ['权限', '用普通成员的身份检查文章能否查到。原始对话可以有更窄的读取范围，正文避免复制敏感细节。'],
+        ['权限', '给测试成员开放这条结论的读取权限。用该账号查 EXP-042，再换未授权账号复查，后者不应读到正文。若通过 MCP 查询，只开放所需的只读工具，另测原始会话是否仍受限。'],
       ],
       further: [
         ['下载模拟工单 JSON', 'https://raw.githubusercontent.com/taichuy/1flowbase_docs/main/assets/examples/export-decision.json'],
@@ -120,6 +120,7 @@ export const templateSolutions: Record<Locale, TemplateSolution[]> = {
         ['查看会话与轨迹表结构', '/docs/log-structure/'],
       ],
       faqs: [
+        ['能让 Codex 直接接着 Claude Code 的对话吗？', '打开同一目录只能共享磁盘上的文件。这套做法需要主动指定交接笔记。把长期规则放在项目文档里，让 CLAUDE.md 和 AGENTS.md 都指向它。一次性进度只保留当前任务，交接后更新或移走。'],
         ['安装 Wiki 后会自动提炼会话吗？', '模板提供知识库界面和数据结构。上述步骤由人审核后发布。自动提炼、定时更新和审批需要另行配置工作流及权限。'],
         ['可以恢复已经被清理的原始会话吗？', '无法通过采集器找回已删除的文件。请先检查源目录和备份，再导入仍然存在的会话。'],
         ['模拟工单能直接当作模板导入吗？', 'JSON 用来对照字段和边界条件。安装应用请使用扩展中心里的 Wiki 模板，或按官方说明制作模板包。'],
@@ -228,13 +229,13 @@ export const templateSolutions: Record<Locale, TemplateSolution[]> = {
     {
       ...memory,
       categoryLabel: 'Session history', type: 'Application template',
-      title: 'From Claude Code and Codex Sessions to a Team Wiki',
-      description: 'Archive sessions in PostgreSQL, verify a decision and keep both sources in a wiki. Includes a sample ticket, the Wiki template and an MCP access check.',
-      subtitle: 'What export limit did we agree on last week? Open both sample sessions to check the 50,000-row boundary, then save the reviewed decision in your wiki.',
+      title: 'Claude Code to Codex Handoff in the Same Folder',
+      description: 'Hit a Claude Code usage limit? Download HANDOFF.md, switch to Codex without GitHub, run two checks, and save the verified decision in a team wiki if needed.',
+      subtitle: 'Stop Claude Code from editing, save HANDOFF.md in the project folder, then ask Codex to check the files and explain the next step. You can do this without GitHub. Try the sample ticket and see what should happen at exactly 50,000 rows.',
       guide: ['Find and import local sessions', '/docs/agent-logs-local/'],
-      setup: 'Turn two sessions into one decision',
+      setup: 'Keep the decision in a wiki when your team needs the evidence',
       steps: [
-        ['Keep the two sources', 'Configure both collectors in an Agent Logs application. Start two test conversations with the ticket ID EXP-042. Record each application, client and record ID. Collection works independently of gateway routing.'],
+        ['Keep the two sources', 'Configure both collectors in the 1flowbase Agent Logs application. Import only approved local sessions into PostgreSQL. Find the proposal and the retest by searching for EXP-042. Record the application, client and record ID for each. Collection works independently of gateway routing.'],
         ['Verify the boundary', 'Claude Code proposes queuing exports above 50,000 rows. The Codex sample reports two test outcomes. Before accepting a real decision, have the owner verify the test evidence and retain the relevant links.'],
         ['Install the Wiki template', 'Select Wiki under application templates in Extension Center. It includes a directory, Markdown editor, tags and search backed by wiki_nodes and wiki_tags. It ships without your articles or conversations. The original template UI is in Chinese.'],
         ['Publish the reviewed decision', 'Create an EXP-042 page under the project, including the decision, reviewer, status and both sources. Grant read access to the appropriate members. For filtering by status, create a separate decision table and link the page.'],
@@ -243,7 +244,7 @@ export const templateSolutions: Record<Locale, TemplateSolution[]> = {
       observations: [
         ['Rule', 'Download immediately through 50,000 rows. For larger exports return a background job ID.'],
         ['Evidence', 'Session A proposes the change. Session B reports the boundary checks. Replace both labels with your own record links or IDs.'],
-        ['Access', 'Check the page as a regular member. Restrict the raw conversations separately and keep private details out of shared text.'],
+        ['Access', 'Grant a test member read access to the decision and look up EXP-042. Repeat with an unauthorized account and verify it cannot read the article. For MCP access, expose only the required read tool and check that the raw sessions remain restricted.'],
       ],
       further: [
         ['Get the sample ticket JSON', 'https://raw.githubusercontent.com/taichuy/1flowbase_docs/main/assets/examples/export-decision.json'],
@@ -252,6 +253,7 @@ export const templateSolutions: Record<Locale, TemplateSolution[]> = {
         ['See how session traces are stored', '/docs/log-structure/'],
       ],
       faqs: [
+        ['Will Codex inherit the Claude Code chat?', 'Opening the same folder shares files on disk. Explicitly ask Codex to read the note. Keep lasting rules in one project document and point both CLAUDE.md and AGENTS.md to it. Update or retire the short task note after each handoff.'],
         ['Does Wiki automatically extract knowledge?', 'The template supplies the knowledge base interface and data models. A person reviews and publishes the decision in this example. Automatic extraction, scheduling and approvals require additional workflows and permissions.'],
         ['Can I recover transcripts that were already deleted?', 'A collector cannot restore deleted files. Check your source directories and backups before importing the sessions that still exist.'],
         ['Can I install the sample JSON as a template?', 'The JSON illustrates fields and boundary checks. Install Wiki through Extension Center or build a template archive using the official instructions.'],

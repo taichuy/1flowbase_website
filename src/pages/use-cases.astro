@@ -21,6 +21,7 @@ const structuredData = [
         '@type': 'ListItem',
         position: idx + 1,
         name: item.title,
+        url: new URL(`#case-${item.index}`, pageUrl),
         description: item.solution,
       })),
     },

@@ -12,22 +12,23 @@ const zh = lang === 'zh';
 const intro = pageCopy[lang].useCases;
 const cases = useCasesCopy[lang];
 const extra = useCasesExtraCopy[lang];
+const tasks = zh
+  ? ['会话交接', '网关配置', '验证脱敏', '核算 Token', 'MCP 查单']
+  : ['Chat history', 'Gateway', 'Masking', 'Token usage', 'MCP lookup'];
 ---
 
 <div class="sol-page">
   <section class="site-container pt-14 text-center">
-    <h1 class="text-4xl font-bold tracking-tight">{zh?'案例库':'Examples'}</h1>
+    <h1 class="text-4xl font-bold tracking-tight">{intro.title}</h1>
     <p class="mx-auto mt-4 max-w-2xl text-muted">{intro.description}</p>
     <nav class="mt-7 flex flex-wrap justify-center gap-2" aria-label={zh?'案例分类':'Explore'}>
       {[[zh?'实战案例':'Use cases','/use-cases/'],[zh?'应用模板':'Templates','/templates/'],[zh?'选型对比':'Comparisons','/alternatives/'],[zh?'实践文章':'Blog','/blog/']].map(([label,url],i)=>
         <a class:list={['rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-emerald',i===0?'bg-ink text-white':'bg-white']} href={localePath(lang,url)}>{label}</a>)}
     </nav>
-    <div class="mx-auto mt-7 flex max-w-4xl flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-semibold text-forest">
-      <a href={localePath(lang,'/docs/agent-logs-local/')}>{zh?'搜索本地对话':'Search local chats'} →</a>
-      <a href={localePath(lang,'/docs/token-bom/')}>{zh?'分析 Token 用量':'Analyze token usage'} →</a>
-      <a href={localePath(lang,'/docs/quickstart-mcp/')}>{zh?'体验订单查询':'Try an order lookup'} →</a>
-      <a href={localePath(lang,'/forward-deployed-engineering/')}>{zh?'把 AI 接入现有企业系统':'Integrate AI with existing systems'} →</a>
-    </div>
+    <nav class="exercise-index" aria-label={zh ? '跳转到案例' : 'Jump to an example'}>
+      {cases.map(({index}, i) => <a href={`#case-${index}`}><span>{index}</span> {tasks[i]}</a>)}
+      <a href={localePath(lang,'/blog/measure-seo-changes-with-search-console-and-umami/')} data-action="growth_guide_open" data-link-location="cases_intro">{zh?'SEO 复盘教程':'SEO review'} →</a>
+    </nav>
   </section>
   <section class="sol-section" id="scenarios">
     <div class="site-container grid gap-6">
@@ -41,38 +42,33 @@ const extra = useCasesExtraCopy[lang];
               </h2>
               <div class="mt-5 grid gap-4 text-[14px] leading-[1.76] text-muted">
                 <div>
-                  <h3 class="mb-1 text-[13.5px] font-bold text-ink">{zh ? '遇到的问题' : 'The problem'}</h3>
-                  <p>{item.problem}</p>
-                </div>
-                <div>
-                  <h3 class="mb-1 text-[13.5px] font-bold text-emerald">{zh ? '配置方法' : '1flowbase Approach'}</h3>
-                  <p>{item.solution}</p>
+                  <h3 class="mb-1 text-[13.5px] font-bold text-ink">{zh ? '准备样例' : 'Start with this sample'}</h3>
+                  <p>{item.input}</p>
                 </div>
               </div>
-              {item.guideHref === '/docs/quickstart-mcp/' && (
+              <a class="sol-card-link" href={localePath(lang, item.guideHref)} data-action="case_guide_open"
+                data-example={`case-${item.index}`} data-link-location="case_steps">
+                <span>{item.guideLabel}</span>
+                <span class="text-emerald/60" aria-hidden="true">→</span>
+              </a>
+              {item.guideHref === '/docs/order-lookup-mcp/' && (
                 <p><a class="sol-card-link" href={zh ? '/zh/alternatives/nocobase/' : '/alternatives/nocobase-retool/'}>
-                  {zh ? '搭建项目台账前，比较 NocoBase 的权限配置' : 'Compare record access in NocoBase and Retool'} →
+                  {zh ? '比较 NocoBase 的记录权限配置' : 'Compare record access in NocoBase and Retool'} →
                 </a></p>
               )}
-              <a class="sol-card-link" href={localePath(lang, item.guideHref)}>
-                <span>{item.guideLabel}</span>
-                <span aria-hidden="true">→</span>
-              </a>
             </div>
-            <div class="bg-gradient-to-br from-[#f4fcf8] via-white to-[#f3f9fe] p-6 sm:p-8">
-              <div class="flex h-full flex-col justify-center gap-2.5">
+            <div class="h-full bg-gradient-to-br from-[#f4fcf8] via-white to-[#f3f9fe] p-6 sm:p-8">
+              <h3 class="mb-1 text-[13.5px] font-bold text-ink">{zh ? '操作步骤' : 'Steps'}</h3>
+              <ol class="case-steps">
                 {item.flow.map((step, index) => (
-                  <>
-                    <div class="rounded-xl border border-line bg-white px-4 py-3 text-[13.5px] font-semibold text-ink shadow-[0_2px_6px_rgba(4,61,49,0.03)]">
-                      <span class="mr-2.5 font-mono text-xs font-bold text-emerald">0{index + 1}</span>
-                      {step}
-                    </div>
-                    {index < item.flow.length - 1 && (
-                      <div class="pl-6 text-xs text-emerald/60" aria-hidden="true">↓</div>
-                    )}
-                  </>
+                  <li class="rounded-xl border border-line bg-white px-4 py-3 text-[13.5px] font-semibold text-ink shadow-[0_2px_6px_rgba(4,61,49,0.03)]">
+                    <span class="mr-2.5 font-mono text-xs font-bold text-emerald" aria-hidden="true">0{index + 1}</span>
+                    <span>{step}</span>
+                  </li>
                 ))}
-              </div>
+              </ol>
+              <h3 class="mb-1 text-[13.5px] font-bold text-emerald">{zh ? '核对结果' : 'Check your result'}</h3>
+              <p class="case-result">{item.solution}</p>
             </div>
           </div>
         </article>
@@ -108,6 +104,13 @@ const extra = useCasesExtraCopy[lang];
         </table>
       </div>
       <p class="sol-table-note">{extra.matrixSource}</p>
+      <div class="mx-auto mt-7 flex max-w-4xl flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-semibold text-forest">
+        <a href={localePath(lang,'/docs/agent-logs-local/')}>{zh?'搜索本地对话':'Search local chats'} →</a>
+        <a href={localePath(lang,'/docs/token-bom/')}>{zh?'分析 Token 用量':'Analyze token usage'} →</a>
+        <a href={localePath(lang,'/docs/first-order-table/')}>{zh?'从建订单表开始':'Create a test order table'} →</a>
+        <a href={localePath(lang,'/docs/quickstart-mcp/')}>{zh?'连接 MCP 客户端':'Connect an MCP client'} →</a>
+        <a href={localePath(lang,'/forward-deployed-engineering/')}>{zh?'把 AI 接入现有企业系统':'Integrate AI with existing systems'} →</a>
+      </div>
     </div>
   </section>
 
@@ -148,3 +151,24 @@ const extra = useCasesExtraCopy[lang];
     </div>
   </section>
 </div>
+
+<style>
+  h1, h2 { text-wrap-style: balance; }
+  article { overflow-wrap: anywhere; }
+  .exercise-index { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; justify-content: center; margin-top: 1.6rem; }
+  .exercise-index a { padding: .35rem 0; color: #075646; font-size: .925rem; font-weight: 650; }
+  .exercise-index a:hover, .exercise-index a:focus-visible { text-decoration: underline; }
+  .exercise-index span { color: #19715d; font: 600 .78rem var(--font-mono); }
+  @media (max-width: 600px) {
+    .sol-page > section:first-child { padding-top: 2rem; }
+    h1 { font-size: clamp(1.55rem, 7vw, 1.95rem); line-height: 1.22; }
+    .sol-page nav:first-of-type { display: grid; grid-template-columns: 1fr 1fr; }
+    .exercise-index { display: grid; grid-template-columns: 1fr 1fr; text-align: left; gap: .3rem .7rem; }
+    .exercise-index a { padding: .55rem .35rem; border-bottom: 1px solid #dce9e4; }
+    #scenarios { padding-top: 2rem; }
+  }
+  .case-steps { display: grid; gap: 0.6rem; margin: .6rem 0 1rem; }
+  .case-steps li { display: flex; line-height: 1.65; }
+  .case-steps li > span:first-child { flex: none; white-space: nowrap; line-height: 1.85; }
+  .case-result { font-size: .925rem; line-height: 1.7; color: #143d35; }
+</style>

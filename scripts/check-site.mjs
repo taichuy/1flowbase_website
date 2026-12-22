@@ -79,6 +79,28 @@ for (const url of urls) {
     } catch { issue(path,'Invalid JSON-LD'); }
   }
   const anchors = tags('a');
+  const prefix = lang === 'zh-CN' ? '/zh' : '';
+  if (path === prefix + '/use-cases/') {
+    const exercises = [...markup.matchAll(/<article\b[^>]*\bid="(case-\d+)"[^>]*>([\s\S]*?)<\/article>/gi)];
+    const targets = [
+      '/blog/from-agent-conversations-to-project-tracker/',
+      '/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/',
+      '/docs/privacy-masking/', '/docs/token-bom/#session-demo', '/docs/order-lookup-mcp/',
+    ];
+    if (exercises.length !== targets.length) issue(path, 'Missing or extra exercise');
+    targets.forEach((href, i) => {
+      const [_, id, body = ''] = exercises[i] ?? [];
+      const action = [...body.matchAll(/<a\b[^>]*>/gi)].map(m => attrs(m[0])).filter(a => a['data-action'] === 'case_guide_open');
+      if (id !== 'case-0' + (i + 1) || !/<ol\b/.test(body) || !/<li\b/.test(body) ||
+          action.length !== 1 || action[0].href !== prefix + href || action[0]['data-example'] !== id) {
+        issue(path, 'Check exercise steps, anchor and guide ' + (i + 1));
+      }
+    });
+  }
+  const setup = anchors.filter(a => a['data-action'] === 'archive_setup_open');
+  if (guide?.[2] === 'agent-logs-local') {
+    if (setup.length !== 1 || setup[0].href !== prefix + '/docs/docker-aliyun-deploy/') issue(path, 'Missing local archive setup link');
+  } else if (setup.length) issue(path, 'Archive setup action outside the session guide');
   const stepLinks = anchors.filter(a => a['data-link-location'] === 'order_steps');
   const isOrderLesson = guide && orderLessons.includes(guide[2]);
   const scripts = [...html.split('</head>')[0].matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];

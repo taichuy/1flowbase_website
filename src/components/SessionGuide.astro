@@ -27,6 +27,11 @@ const pair = history ? '/docs/token-bom/' : '/docs/agent-logs-local/';
     <p>{zh?'先看这次示例对话的 5,400 个 Token。切换到「搜索对话」，就能看到两次问答。订阅余额和实际费用请到服务商后台查看。':'Start with the 5,400 tokens in this example. Choose Search chat to see the two exchanges. Check your provider for subscription limits and charges.'}</p>
   </>}
   <SessionTool lang={lang} history={history}/>
+  {history && <aside class="archive">
+    <strong>{zh?'团队要一起查 Claude Code 和 Codex 的记录？':'Need a shared Claude Code and Codex archive?'}</strong>
+    <p>{zh?'可以保留原模型供应商。部署 1flowbase 后，让两边的采集器各同步一条测试会话，按 EXP-042 核对两条来源。采集器会上传日志，需单独确认权限和保留期限。':'Keep your model provider. After installing 1flowbase, sync one test session per client and check both sources for EXP-042. Collectors upload logs, so review access and retention first.'}</p>
+    <a href={localePath(lang,'/docs/docker-aliyun-deploy/')} data-action="archive_setup_open" data-link-location="session_archive">{zh?'查看原生包和 Docker 部署步骤':'Set up a native or Docker installation'} →</a>
+  </aside>}
   {history && <p class="follow">
     {zh?'示例回答写着「已发货」。要核实它，可以用同一笔订单建一张测试表。':'The sample says “shipped.” Build a table with the same fictional order to verify the answer.'}
     <a href={localePath(lang,'/docs/first-order-table/')} data-link-location="session_example" data-action="order_guide_start">{zh?'建表核对 1048':'Check order 1048'} →</a>
@@ -43,6 +48,8 @@ const pair = history ? '/docs/token-bom/' : '/docs/agent-logs-local/';
 </div>
 <style>
 .session-guide{line-height:1.8;color:#314b60;overflow-wrap:anywhere;margin:18px 0 28px}
+.archive{background:#f1faf5;border-left:3px solid #178065;padding:14px 16px;margin:20px 0;font-size:.96rem}
+.archive strong{color:#143d35}.archive p{margin:4px 0 6px}
 .follow{font-size:.93rem;line-height:1.7}.follow a{margin-left:.35rem}
 p,details,table{margin:14px 0}table{width:100%;font-size:14px;text-align:left;table-layout:fixed}
 th,td{border-bottom:1px solid #dfe8ef;padding:10px 6px}thead{background:#eef5fa}th:first-child{width:24%}

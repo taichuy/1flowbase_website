@@ -1,5 +1,5 @@
 // Check the actual static output, including links Astro cannot check at compile time.
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join, sep } from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -141,6 +141,24 @@ for (const url of urls) {
 }
 assert(guideCount > 0 && !markdownLinks.size, 'Check unexpected Markdown entries in llms.txt: ' + [...markdownLinks].join(', '));
 console.log('Checked ' + guideCount + ' Markdown guides, HTML alternates and copy buttons.');
+// A retired guide should make one server-side hop, even without the final slash.
+const redirectRules = existsSync(join(dist, '_redirects')) ? read('_redirects').split(/\r?\n/) : [];
+for (const prefix of ['/docs/', '/zh/docs/']) {
+  for (const entry of readdirSync(join(dist, prefix), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const from = prefix + entry.name + '/';
+    const file = from + 'index.html';
+    if (!existsSync(join(dist, file))) continue;
+    const refresh = read(file).match(/<meta\b[^>]*http-equiv="refresh"[^>]*>/i);
+    if (!refresh) continue;
+    const to = attrs(refresh[0]).content?.replace(/^0;url=/, '');
+    if (pages.has(from) || !to?.startsWith(prefix) || !pages.has(to)) issue(from, 'Invalid documentation redirect target or sitemap entry');
+    for (const source of [from, from.slice(0, -1)]) {
+      const matches = redirectRules.filter(rule => rule.split(/\s+/)[0] === source);
+      if (matches.length !== 1 || matches[0] !== source + ' ' + to + ' 301') issue(source, 'Cloudflare redirect differs from the HTML fallback');
+    }
+  }
+}
 for (const [path,{lang,alternates}] of pages) {
   for (const {href,hreflang} of alternates) {
     const target = new URL(href);

@@ -89,6 +89,9 @@ const copy =
     ? {
         home: '首页',
         docs: '文档',
+        docsTitle: '1flowbase 使用文档｜搭建订单表、验证 MCP 权限与查找会话',
+        licenseTitle: '1flowbase 社区版的 Apache 2.0 许可与品牌使用说明',
+        licenseSummary: '查阅 1flowbase 社区版的 Apache 2.0 许可原文，了解自托管、商业使用、修改和再分发时的注意事项，以及社区版的品牌标识约定。',
         licenseShort: '开源协议',
         licenseBadge: '开源与社区许可协议',
         editSource: '在 GitHub 编辑',
@@ -106,6 +109,9 @@ const copy =
     : {
         home: 'Home',
         docs: 'Docs',
+        docsTitle: '1flowbase Docs – Order Forms, MCP Access and Session History',
+        licenseTitle: '1flowbase Community License – Apache 2.0 and Brand Guidelines',
+        licenseSummary: 'Read the Apache 2.0 license for 1flowbase Community Edition. Review self-hosting, commercial use, modification, redistribution and brand attribution guidelines.',
         licenseShort: 'License',
         licenseBadge: 'Open-Source & Community License',
         editSource: 'Edit on GitHub',
@@ -123,11 +129,12 @@ const copy =
 
 const guideKey = isGuide ? entry.data.slug : '';
 const title = entry.data.title || (isGuide ? copy.docs : copy.licenseBadge);
+const pageTitle = !isGuide ? copy.licenseTitle : guideKey === 'intro' ? copy.docsTitle : title;
 const badgeLabel = isGuide ? entry.data.category : copy.licenseBadge;
-const summary = entry.data.description ?? extractSummary(
+const summary = entry.data.description ?? (!isGuide ? copy.licenseSummary : extractSummary(
   entry.body,
   lang === 'zh' ? `${title} — 1flowbase 开发文档。` : `${title} — 1flowbase Documentation.`
-);
+));
 const pageUrl = new URL(Astro.url.pathname, site);
 const homeUrl = new URL(localePath(lang), site);
 const docsUrl = new URL(localePath(lang, '/docs/'), site);
@@ -184,7 +191,7 @@ const structuredData = [
 
 <BaseLayout
   lang={lang}
-  title={title}
+  title={pageTitle}
   description={summary}
   type={isGuide ? 'article' : 'website'}
   alternatePath={alternatePath}

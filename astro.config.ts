@@ -102,30 +102,43 @@ function sitemapAlias(): AstroIntegration {
   };
 }
 
-function loadRedirectSitemapExclusions(): Set<string> {
-  const excluded = new Set<string>([
-    '/docs/console-route-registry/',
-    '/zh/docs/console-route-registry/',
-    '/docs/multi-agent-workspaces/',
-    '/zh/docs/multi-agent-workspaces/',
-    '/docs/schema-ui-layering/',
-    '/zh/docs/schema-ui-layering/',
-  ]);
-  try {
-    const redirectsPath = path.join(process.cwd(), '.cache', '1flowbase-docs', '.website-generated', 'redirects.json');
-    if (fs.existsSync(redirectsPath)) {
-      const parsed = JSON.parse(fs.readFileSync(redirectsPath, 'utf8')) as Record<string, string>;
-      for (const slug of Object.keys(parsed)) {
-        const clean = slug.replace(/^\/+|\/+$/g, '');
-        if (!clean) continue;
-        excluded.add(`/docs/${clean}/`);
-        excluded.add(`/zh/docs/${clean}/`);
-      }
+// Use the same source as the static fallback pages. A restored guide takes precedence.
+function loadGuideRedirects(): Map<string, string> {
+  const root = path.resolve('.cache/1flowbase-docs/.website-generated');
+  const file = path.join(root, 'redirects.json');
+  const routes = new Map<string, string>();
+  if (!fs.existsSync(file)) return routes;
+  const aliases = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, string>;
+  const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  for (const [oldSlug, target] of Object.entries(aliases)) {
+    if (!validSlug.test(oldSlug) || typeof target !== 'string' || !validSlug.test(target)) {
+      throw new Error(`Invalid documentation redirect: ${oldSlug} -> ${target}`);
     }
-  } catch {
-    // Keep static fallback exclusions if redirects.json has not been generated yet.
+    for (const lang of ['en', 'zh']) {
+      const guideExists = (slug: string) => fs.existsSync(path.join(root, 'wiki-pages', lang, `${slug}.md`));
+      if (oldSlug === 'intro' || guideExists(oldSlug)) continue;
+      if (!guideExists(target)) throw new Error(`Missing ${lang} guide for redirect: ${oldSlug} -> ${target}`);
+      const prefix = lang === 'zh' ? '/zh/docs/' : '/docs/';
+      routes.set(`${prefix}${oldSlug}/`, target === 'intro' ? prefix : `${prefix}${target}/`);
+    }
   }
-  return excluded;
+  return routes;
+}
+
+function cloudflareGuideRedirects(routes: Map<string, string>): AstroIntegration {
+  return {
+    name: 'cloudflare-guide-redirects',
+    hooks: {
+      'astro:build:done': ({ dir }) => {
+        if (!routes.size) return;
+        const rules = [...routes].flatMap(([from, to]) => [
+          `${from} ${to} 301`,
+          `${from.slice(0, -1)} ${to} 301`,
+        ]);
+        fs.appendFileSync(new URL('_redirects', dir), `\n${rules.join('\n')}\n`);
+      },
+    },
+  };
 }
 
 // Use editorial dates only. Scheduled deployments should not refresh every URL.
@@ -147,7 +160,7 @@ function loadContentDates(): Record<string, string> {
 }
 
 const contentDates = loadContentDates();
-const sitemapExcludedPaths = loadRedirectSitemapExclusions();
+const guideRedirects = loadGuideRedirects();
 
 export default defineConfig({
   site,
@@ -167,13 +180,14 @@ export default defineConfig({
         if (page.endsWith('/404/')) return false;
         try {
           const pathname = new URL(page).pathname;
-          return !sitemapExcludedPaths.has(pathname);
+          return !guideRedirects.has(pathname);
         } catch {
           return true;
         }
       },
     }),
     sitemapAlias(),
+    cloudflareGuideRedirects(guideRedirects),
   ],
   vite: {
     plugins: [tailwindcss()],

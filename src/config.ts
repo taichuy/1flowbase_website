@@ -18,7 +18,7 @@ export const SITE = {
   wiki: 'https://github.com/taichuy/1flowbase_docs',
   issues: 'https://github.com/taichuy/1flowbase/issues',
   license: 'Apache-2.0',
-  fdeUpdatedAt: '2026-12-22',
+  fdeUpdatedAt: '2026-12-23',
   defaultDescription:
     'Self-host an AI gateway, archive coding sessions in PostgreSQL, and build business apps with 1flowbase. Native packages for Windows, Linux and macOS, plus Docker.',
 } as const;

@@ -1,5 +1,5 @@
 ---
-import { localePath, type Locale } from '../config';
+import { SITE, localePath, type Locale } from '../config';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -33,6 +33,20 @@ const checks = zh ? [
     <a href={localePath(lang,'/docs/order-lookup-mcp/')} data-action="order_verify_open" data-link-location="fde_acceptance">{zh ? '查看权限设置和调用结果' : 'Check roles and tool responses'} →</a>
     <a href={`/downloads/order-acceptance-${lang}.csv`} download data-action="fde_sheet_click" data-link-location="fde_acceptance">{zh ? '下载六项验收表' : 'Download all six checks'} · CSV ↓</a>
   </div>
+  <aside id="ask-about-access" aria-labelledby="access-question">
+    <h4 id="access-question">{zh ? '和 1flowbase 社区讨论你的验收方案' : 'Ask the 1flowbase community about your access checks'}</h4>
+    <p>{zh
+      ? '“两个客服组共用一张工单表，怎么验证 A 组查不到 B 组的工单？”讨论这类问题时请用虚构示例，别发送客户资料、密钥、原始日志或漏洞细节。'
+      : 'For example, “Two support teams share a ticket table. How can I check that team A can’t read team B’s tickets?” Use fictional examples. Leave out customer data, credentials, raw logs and vulnerability details.'}</p>
+    <div class="links">
+      <a href={`${SITE.repository}/discussions/new?category=q-a`} target="_blank" rel="noopener noreferrer" data-action="fde_contact_click" data-channel="github_discussions" data-link-location="fde_acceptance">
+        {zh ? '在 GitHub 公开提问（需登录）' : 'GitHub Q&A (public, sign in)'}<span aria-hidden="true">↗</span>
+      </a>
+      <a href={`${SITE.repository}/blob/main/docs/assets/community/wechat.jpg`} target="_blank" rel="noopener noreferrer" data-action="fde_contact_click" data-channel="wechat" data-link-location="fde_acceptance">
+        {zh ? '查看微信二维码' : 'View the WeChat QR code'}<span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </aside>
 </section>
 
 <style>
@@ -46,5 +60,9 @@ const checks = zh ? [
   .links { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 18px; }
   .links a { color: #00664e; padding-block: 6px; font-size: .95rem; font-weight: 620; }
   .links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  aside { border-top: 1px solid #dce6e2; margin-top: 20px; padding-top: 20px; }
+  h4 { color: #143e3a; font-size: 1rem; font-weight: 650; line-height: 1.5; margin-bottom: 6px; }
+  aside .links { margin-top: 8px; }
+  aside .links a { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; }
   @media (max-width: 600px) { dl div { grid-template-columns: 1fr; gap: 3px; } }
 </style>

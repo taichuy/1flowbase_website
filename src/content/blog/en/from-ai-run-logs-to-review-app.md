@@ -2,6 +2,7 @@
 title: "From AI run logs to an internal review app"
 description: "A practical 1flowbase pattern for teams that need to investigate AI runs, keep review decisions and build a small internal tool around execution evidence."
 publishedAt: 2026-09-30
+updatedAt: 2026-12-24
 lang: en
 slug: from-ai-run-logs-to-review-app
 topic: observability
@@ -76,6 +77,8 @@ Test permissions as well as layout. An interface hiding a button is not a substi
 The documented MCP gateway uses progressive discovery through `mcp_list`, `mcp_get` and `mcp_call`. This can help an agent discover and invoke exposed capabilities while you build or operate the application.
 
 Expose only the capabilities needed for the task. Verify the authenticated principal and permission boundaries, and distinguish read-only inspection from actions that change business data. Do not give an agent broad write access just because the first prototype is internal.
+
+Give the agent permission to read a sample ticket and propose a new owner. Check that the ticket stays unchanged and that the server rejects an attempt by the same agent to approve its own proposal. Have a teammate reassign the ticket before review. Follow [the T-104 example](/blog/approve-agent-changes-without-overwriting-newer-edits/) to check that the server blocks the stale proposal. If the app can message customers, test permission to send separately.
 
 MCP tooling and application templates are being refined. Complex applications currently benefit from giving the coding agent the 1flowbase project context. This guide does not promise arbitrary application creation without source context.
 

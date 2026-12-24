@@ -2,7 +2,7 @@
 title: "Build a Project Tracker from Claude Code and Codex Sessions"
 description: "A practical pattern for turning confirmed decisions from agent conversations into project records, CRUD APIs and a React interface, with MCP for ongoing updates."
 publishedAt: 2026-10-01
-updatedAt: 2026-12-13
+updatedAt: 2026-12-24
 lang: en
 slug: from-agent-conversations-to-project-tracker
 topic: field-notes
@@ -78,7 +78,7 @@ Use Native React/TSX blocks to create a focused interface:
 
 Bind it to the APIs exposed by your application. Make the difference between a proposed value and a confirmed value visible. After saving, read the record back; if the write fails, retain the draft and show the error instead of displaying a success state.
 
-A useful acceptance test is simple: close the page, open it again, and see the same confirmed task. Then update it in a second session and verify that the first session does not silently overwrite the newer state. This is what makes the tracker useful beyond the chat that created it.
+Close the page and reopen it to verify that the confirmed task is still there. Then [test a stale approval in two sessions](/blog/approve-agent-changes-without-overwriting-newer-edits/). In the first session, open the agent’s proposal to assign a sample task to Leo. In the second, assign it to Nora and save. Try to approve the old proposal in the first session. After a refresh, Nora should still own the task and the old proposal should remain unapproved. Keep automated writes disabled if either check fails.
 
 ## Let MCP maintain the application
 

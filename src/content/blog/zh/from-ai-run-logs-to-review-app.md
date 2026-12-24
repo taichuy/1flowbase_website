@@ -2,6 +2,7 @@
 title: "从 AI 运行日志到内部评审应用"
 description: "面向需要排查 AI 回答的小团队，介绍如何用 1flowbase 的运行记录、业务数据模型、API 与 React 界面构建一条可验证的评审流程。"
 publishedAt: 2026-09-30
+updatedAt: 2026-12-24
 lang: zh
 slug: from-ai-run-logs-to-review-app
 topic: observability
@@ -76,6 +77,8 @@ tags:
 文档中的 MCP Gateway 采用 `mcp_list`、`mcp_get`、`mcp_call` 渐进发现能力，可以帮助 Agent 发现并调用已暴露的功能。
 
 只暴露当前任务需要的能力。核对调用身份与权限边界，区分只读检查和业务数据修改。即使第一版只在内部使用，也不应因此给 Agent 过大的写权限。
+
+用一张模拟工单试一遍。给 Agent 读取记录和提交建议的权限，让它建议更换负责人。检查正式工单是否保持原样，再用同一身份尝试批准自己的建议，服务端应拒绝。接着让同事先改一次负责人，按[工单 T-104 的例子](/zh/blog/approve-agent-changes-without-overwriting-newer-edits/)核对旧建议能否被拦下。若还要给客户发消息，把发送权限单独验收。
 
 MCP 工具与应用模板仍在完善。构建复杂应用，目前应给 coding agent 提供 1flowbase 项目上下文。本文不承诺无需源码上下文即可自动创建任意应用。
 

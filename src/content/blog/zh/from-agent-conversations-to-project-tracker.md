@@ -2,7 +2,7 @@
 title: "把 Claude Code 和 Codex 会话整理成项目台账"
 description: "从对话里已确认的决定出发，用数据模型、CRUD API 和 React 界面管理项目事项，再通过 MCP 持续更新，并保留来源与人工确认边界。"
 publishedAt: 2026-10-01
-updatedAt: 2026-12-13
+updatedAt: 2026-12-24
 lang: zh
 slug: from-agent-conversations-to-project-tracker
 topic: field-notes
@@ -78,7 +78,7 @@ tags:
 
 界面对接应用开放的 API，并明确区分“建议值”和“确认值”。保存后重新读取记录；如果写入失败，保留草稿并展示错误，不要提前显示保存成功。
 
-最直接的验收是关闭页面再打开，确认刚才的事项仍在。接着在另一个会话里修改它，检查第一个会话会不会静默覆盖较新的状态。通过这一步，跟进工具才真正能延续到创建它的那次聊天之后。
+先关闭页面再打开，确认刚才的事项仍在。接着用一条模拟事项做[过期审批测试](/zh/blog/approve-agent-changes-without-overwriting-newer-edits/)。在第一个会话里打开 Agent 提交的「把事项交给 Leo」提案。在第二个会话里把负责人改成 Nora 并保存。回到第一个会话尝试批准旧提案。刷新后，负责人应仍是 Nora，旧提案也应保持未批准。只要有一项不符，就先别开放自动写入。
 
 ## 通过 MCP 持续维护应用
 

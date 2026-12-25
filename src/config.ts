@@ -12,7 +12,7 @@ export const SITE = {
   docsRepository: 'https://github.com/taichuy/1flowbase_docs',
   websiteRepository: 'https://github.com/taichuy/1flowbase_website',
   websiteDirectory: 'https://github.com/taichuy/1flowbase_website',
-  blogDirectory: 'https://github.com/taichuy/1flowbase_website',
+  blogDirectory: 'https://github.com/taichuy/1flowbase_docs/blob/main/blog',
   docsDirectory: '/docs/',
   docsSourceDirectory: 'https://github.com/taichuy/1flowbase_docs/blob/main/docs.config.json',
   wiki: 'https://github.com/taichuy/1flowbase_docs',

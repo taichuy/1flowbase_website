@@ -1,4 +1,7 @@
 /* Static editorial navigation. No client-side filters or tracking are needed. */
+.blog-post-body pre[data-language="text"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+.blog-post-body img { margin-inline: auto; }
+.blog-post-body a[download][aria-busy="true"] { cursor: progress; }
 .blog-hero { padding-block: clamp(2.5rem, 4.5vw, 3.75rem); }
 .blog-hero h1 { max-width: 820px; margin: 0.85rem 0; font-size: clamp(1.95rem, 3.4vw, 2.75rem); font-weight: 750; line-height: 1.22; letter-spacing: -.02em; text-wrap: balance; }
 .blog-hero p { max-width: 680px; color: var(--color-muted); font-size: 1rem; line-height: 1.78; }

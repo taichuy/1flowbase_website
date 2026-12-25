@@ -4,8 +4,8 @@ import { z } from 'astro/zod';
 
 const blog = defineCollection({
   loader: glob({
-    base: './src/content/blog',
-    pattern: '**/*.{md,mdx}',
+    base: './.cache/1flowbase-docs/.website-generated/blog',
+    pattern: '**/*.md',
     generateId: ({ data, entry }) => `${String(data.lang ?? 'und')}/${String(data.slug ?? entry)}`,
   }),
   schema: z.object({
@@ -14,7 +14,7 @@ const blog = defineCollection({
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
     lang: z.enum(['en', 'zh']),
-    slug: z.string(),
+    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     tags: z.array(z.string()).default([]),
     topic: z.enum(['gateway', 'workflows', 'observability', 'field-notes']).default('field-notes'),
     draft: z.boolean().default(false),

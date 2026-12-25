@@ -7,8 +7,8 @@ const { lang } = Astro.props;
 const zh = lang === 'zh';
 const noteUrl = `/downloads/handoff-${lang}.md`;
 const testUrl = '/downloads/exp-042.test.mjs.txt';
-const note = readFileSync('public' + noteUrl, 'utf8').trim();
-const test = readFileSync('public' + testUrl, 'utf8').trim();
+const note = readFileSync('.cache/1flowbase-docs' + noteUrl, 'utf8').trim();
+const test = readFileSync('.cache/1flowbase-docs' + testUrl, 'utf8').trim();
 ---
 <section id="handoff" data-local-handoff>
   <h2>{zh ? '同一文件夹里怎么交接？' : 'Hand off a local folder without GitHub'}</h2>

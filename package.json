@@ -9,13 +9,13 @@
   },
   "scripts": {
     "content:sync": "node scripts/sync-wiki-home-content.mjs",
-    "dev": "pnpm content:sync && astro dev",
-    "start": "pnpm content:sync && astro dev",
+    "dev": "pnpm content:sync --dev && astro dev",
+    "start": "pnpm content:sync --dev && astro dev",
     "check": "pnpm content:sync && astro check",
     "build": "pnpm content:sync && astro check && astro build",
     "preview": "astro preview",
     "audit:site": "node scripts/check-site.mjs && node scripts/audit-onpage-seo.mjs && node scripts/check-hero-flow.mjs",
-    "test": "node --experimental-strip-types --test scripts/analytics.test.mjs scripts/session-reader.test.mjs scripts/mcp-config.test.mjs && node scripts/check-local-install.mjs",
+    "test": "node --experimental-strip-types --test scripts/analytics.test.mjs scripts/session-reader.test.mjs scripts/mcp-config.test.mjs scripts/blog-content.test.mjs && node scripts/check-local-install.mjs",
     "deploy": "pnpm build && wrangler deploy",
     "release": "bash scripts/release-cloudflare.sh",
     "release:check": "bash scripts/release-cloudflare.sh --check"

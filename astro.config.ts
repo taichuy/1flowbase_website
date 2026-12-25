@@ -125,17 +125,17 @@ function loadGuideRedirects(): Map<string, string> {
   return routes;
 }
 
-function cloudflareGuideRedirects(routes: Map<string, string>): AstroIntegration {
+function cloudflareRedirects(routes: Map<string, string>): AstroIntegration {
   return {
-    name: 'cloudflare-guide-redirects',
+    name: 'cloudflare-content-redirects',
     hooks: {
       'astro:build:done': ({ dir }) => {
-        if (!routes.size) return;
         const rules = [...routes].flatMap(([from, to]) => [
           `${from} ${to} 301`,
           `${from.slice(0, -1)} ${to} 301`,
         ]);
-        fs.appendFileSync(new URL('_redirects', dir), `\n${rules.join('\n')}\n`);
+        const downloads = fs.readFileSync('.cache/1flowbase-docs/.website-generated/blog-redirects.txt', 'utf8');
+        fs.appendFileSync(new URL('_redirects', dir), `\n${rules.join('\n')}\n${downloads}`);
       },
     },
   };
@@ -144,19 +144,7 @@ function cloudflareGuideRedirects(routes: Map<string, string>): AstroIntegration
 // Use editorial dates only. Scheduled deployments should not refresh every URL.
 function loadContentDates(): Record<string, string> {
   const docs = path.resolve('.cache/1flowbase-docs/.website-generated/modified.json');
-  const dates: Record<string, string> = fs.existsSync(docs) ? JSON.parse(fs.readFileSync(docs, 'utf8')) : {};
-  for (const locale of ['en', 'zh']) {
-    const prefix = locale === 'zh' ? '/zh' : '';
-    const articles = path.resolve('src/content/blog', locale);
-    for (const name of fs.readdirSync(articles).filter((entry) => /\.mdx?$/.test(entry))) {
-      const frontmatter = fs.readFileSync(path.join(articles, name), 'utf8').split(/^---\s*$/m)[1] ?? '';
-      const slug = frontmatter.match(/^slug:\s*['"]?([a-z0-9-]+)/m)?.[1];
-      const date = frontmatter.match(/^updatedAt:\s*['"]?(\d{4}-\d{2}-\d{2})/m)?.[1]
-        ?? frontmatter.match(/^publishedAt:\s*['"]?(\d{4}-\d{2}-\d{2})/m)?.[1];
-      if (date && slug) dates[`${prefix}/blog/${slug}/`] = date;
-    }
-  }
-  return dates;
+  return fs.existsSync(docs) ? JSON.parse(fs.readFileSync(docs, 'utf8')) : {};
 }
 
 const contentDates = loadContentDates();
@@ -187,7 +175,7 @@ export default defineConfig({
       },
     }),
     sitemapAlias(),
-    cloudflareGuideRedirects(guideRedirects),
+    cloudflareRedirects(guideRedirects),
   ],
   vite: {
     plugins: [tailwindcss()],

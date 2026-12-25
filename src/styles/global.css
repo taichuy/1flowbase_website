@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@source '../../.cache/1flowbase-docs/.website-generated/blog';
 
 @font-face {
   font-family: 'Inter';

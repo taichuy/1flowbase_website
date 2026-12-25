@@ -80,21 +80,29 @@ No Astro server adapter, Worker runtime code, or runtime database is required fo
 
 ## Content
 
-Blog posts live in `src/content/blog/`. Each post declares its language in frontmatter.
+[1flowbase_docs](https://github.com/taichuy/1flowbase_docs) is the source of truth for website articles, guides and their assets. This repository owns layouts, navigation, tools and the build. Read the [article skill](https://github.com/taichuy/1flowbase_docs/blob/main/.agents/skills/1flowbase-article/SKILL.md) and [publishing checklist](https://github.com/taichuy/1flowbase_docs/blob/main/maintainers/publishing.md) before writing.
 
-The `1flowbase_website` Wiki is the editable website directory and homepage showcase source. Its `Home` page manages blog and documentation links, including links to content hosted in the main `1flowbase` Wiki.
+| In `1flowbase_docs` | Published result |
+| --- | --- |
+| `blog/en/<slug>.md`, `blog/zh/<slug>.md` | Static HTML at `/blog/<slug>/` and `/zh/blog/<slug>/`, blog indexes, RSS and sitemap dates |
+| `blog/assets/<slug>/` | Article images and downloads served on demand from the same Git revision as the post |
+| `en/`, `zh/` and `docs.config.json` | Product guides, references, license pages and guide redirects |
+| `downloads/` | Small fixtures required by website tools, explicitly listed in `src/pages/downloads/[file].ts` |
+| `showcase/`, `assets/docs/`, `assets/examples/` and `assets/showcase/` | Guide and showcase material synchronized by the content build |
 
-Legacy showcase content remains synchronized from one readable Wiki page per language:
+Local commands prefer a sibling `../1flowbase_docs` checkout. Run `pnpm dev` to preview local text and unpublished article assets. Restart it after editing sources. Sync replaces the ignored `.cache/1flowbase-docs/` and `public/.wiki-content/` directories. Make edits in the source repository.
 
-```text
-Website-Home-Showcase.md       # English slides
-Website-Home-Showcase-CN.md    # Chinese slides
-assets/home/**/*               # repository-hosted screenshots
+CI fetches the public `main` branch with a shallow, sparse Git checkout. Builds verify article paths against the Git tree and omit article assets and videos from the deployment. To check the same remote build locally in PowerShell, run the following.
+
+```powershell
+$env:ONEFLOWBASE_DOCS_SOURCE = 'https://github.com/taichuy/1flowbase_docs.git'
+pnpm build
+pnpm test
+pnpm audit:site
+Remove-Item Env:ONEFLOWBASE_DOCS_SOURCE
 ```
 
-Each `## Slide title` must be followed by exactly one Markdown image. The redesigned homepage uses an explicit three-tab product viewer with the repository screenshots in `src/assets/product/`; it does not auto-advance. The legacy Wiki showcase remains available to the content collection for future use. `pnpm content:sync`, `pnpm dev`, `pnpm check`, and `pnpm build` clone the Wiki content into the ignored `.cache/1flowbase-website-wiki/` directory. A sibling clone at `../1flowbase_website.wiki` is preferred for local development; otherwise the public Wiki Git repository is used. The sync step parses both language pages into static carousel data and copies repository-hosted images into the deployment.
-
-Wiki content updates are picked up by the scheduled deployment workflow within 30 minutes. The **Deploy Website** workflow can also be run manually for an immediate refresh.
+For coordinated releases push the documentation first, check the commit in the remote build log, then deploy the website changes. Content-only changes are picked up by the twice-hourly scheduled deployment. The **Deploy Website** workflow can also be run manually.
 
 ## Useful commands
 

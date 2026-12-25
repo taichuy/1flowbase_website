@@ -1,5 +1,5 @@
 // Check the actual static output, including links Astro cannot check at compile time.
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, globSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join, sep } from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -12,7 +12,8 @@ const decode = value => value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').rep
 const attrs = markup => Object.fromEntries([...markup.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(m => [m[1],decode(m[2] ?? m[3])]));
 const locs = xml => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(decode(m[1])));
 const sitemap = read('sitemap.xml');
-const urls = sitemap.includes('<sitemapindex') ? locs(sitemap).flatMap(u => locs(read(u.pathname))) : locs(sitemap);
+const sitemapContent = sitemap.includes('<sitemapindex') ? locs(sitemap).map(u => read(u.pathname)).join('\n') : sitemap;
+const urls = locs(sitemapContent);
 assert(urls.length && new Set(urls.map(u=>u.href)).size === urls.length, 'Empty sitemap or duplicate URLs');
 assert(read('robots.txt').includes(`Sitemap: ${new URL('/sitemap.xml', site)}`), 'robots.txt must reference sitemap.xml');
 const pages = new Map();
@@ -141,8 +142,44 @@ for (const url of urls) {
 }
 assert(guideCount > 0 && !markdownLinks.size, 'Check unexpected Markdown entries in llms.txt: ' + [...markdownLinks].join(', '));
 console.log('Checked ' + guideCount + ' Markdown guides, HTML alternates and copy buttons.');
-// A retired guide should make one server-side hop, even without the final slash.
 const redirectRules = existsSync(join(dist, '_redirects')) ? read('_redirects').split(/\r?\n/) : [];
+// The docs snapshot, published HTML, feed and discoverable URLs must agree.
+const generated = resolve('.cache/1flowbase-docs/.website-generated');
+const contentDates = JSON.parse(readFileSync(join(generated, 'modified.json'), 'utf8'));
+const isPost = path => /^\/(?:zh\/)?blog\/[a-z0-9-]+\/$/.test(path);
+const posts = Object.keys(contentDates).filter(isPost);
+const feed = read('rss.xml');
+const catalog = read('llms.txt');
+assert(posts.length && posts.length === [...pages.keys()].filter(isPost).length, 'Unexpected blog sitemap entries');
+assert.equal((feed.match(/<item>/g) ?? []).length, posts.length, 'Unexpected blog feed entries');
+const rawAsset = /^https:\/\/raw\.githubusercontent\.com\/taichuy\/1flowbase_docs\/([a-f0-9]{40})\/blog\/assets\//;
+const versions = new Set();
+for (const path of posts) {
+  const url = new URL(path, site).href;
+  if (!pages.has(path) || !sitemapContent.includes(`<loc>${url}</loc><lastmod>${contentDates[path]}`)) issue(path, 'Missing post or editorial date');
+  if (!feed.includes(`<link>${url}</link>`) || !catalog.includes(`](${url})`)) issue(path, 'Missing post in feed or llms.txt');
+  const source = `${path.startsWith('/zh/') ? 'zh' : 'en'}/${path.split('/').at(-2)}.md`;
+  if (!read(path + 'index.html').includes(`href="https://github.com/taichuy/1flowbase_docs/blob/main/blog/${source}"`)) issue(path, 'Missing Markdown source link');
+}
+for (const [from, ref] of links) {
+  if (!isPost(from.pathname) || !ref.includes('/blog/assets/')) continue;
+  const match = rawAsset.exec(ref);
+  if (match) versions.add(match[1]);
+  else if (!ref.startsWith('https://github.com/taichuy/1flowbase_docs/blob/')) issue(from.pathname, 'Unpinned blog media ' + ref);
+}
+for (const rule of readFileSync(join(generated, 'blog-redirects.txt'), 'utf8').trim().split(/\r?\n/)) {
+  const [from, to] = rule.split(' ');
+  const match = rawAsset.exec(to);
+  if (!match || !redirectRules.includes(rule) || existsSync(join(dist, from))) issue(from, 'Invalid historical download redirect');
+  if (match) versions.add(match[1]);
+}
+assert.equal(versions.size, 1, 'Blog media should reference one Git revision');
+for (const pattern of ['src/content/blog/**/*.{md,mdx}', 'public/images/blog/**/*', 'dist/**/blog/assets/**/*',
+  'dist/images/blog/**/*', 'dist/.wiki-content/blog/**/*', 'dist/.cache/**/*']) {
+  if (globSync(pattern).length) issue(pattern, 'Article sources and attachments belong in 1flowbase_docs');
+}
+console.log(`Checked ${posts.length} published articles, dates, media, redirects and RSS.`);
+// A retired guide should make one server-side hop, even without the final slash.
 for (const prefix of ['/docs/', '/zh/docs/']) {
   for (const entry of readdirSync(join(dist, prefix), { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
@@ -183,6 +220,10 @@ for (const [from,ref,type] of links) {
     if (!file.startsWith(dist+sep) || !statSync(file,{throwIfNoEntry:false})?.isFile()) issue(from.pathname,'Missing internal target '+decodeURIComponent(u.pathname));
     else resources.add(u.pathname);
   }
+}
+for (const path of posts) {
+  const index = path.startsWith('/zh/') ? '/zh/blog/' : '/blog/';
+  if (!pages.get(index)?.children.has(path)) issue(path, 'Not linked from the localized blog index');
 }
 const seen = new Set(['/']);
 for (const path of seen) for (const child of pages.get(path).children) seen.add(child);

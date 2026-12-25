@@ -1,8 +1,9 @@
 import { execFile } from 'node:child_process';
-import { access, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { prepareBlog } from './blog-content.mjs';
 
 const execFileAsync = promisify(execFile);
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -89,7 +90,7 @@ const rewriteDocBody = (source) =>
     return match;
   });
 
-const prepareDocsPages = async (docsRoot) => {
+const prepareDocsPages = async (docsRoot, blogDates) => {
   const configFile = path.join(docsRoot, 'docs.config.json');
   if (!await exists(configFile)) throw new Error('1flowbase_docs is missing docs.config.json');
   const config = JSON.parse(await readFile(configFile, 'utf8'));
@@ -188,29 +189,44 @@ const prepareDocsPages = async (docsRoot) => {
   const dates = Object.fromEntries(entries
     .filter((page) => page.updatedAt)
     .map((page) => [docRoute(page.lang, page.kind, page.slug), page.updatedAt]));
-  await writeFile(path.join(docsRoot, '.website-generated', 'modified.json'), JSON.stringify(dates), 'utf8');
+  await writeFile(path.join(docsRoot, '.website-generated', 'modified.json'), JSON.stringify({ ...dates, ...blogDates }), 'utf8');
 
   return { entries, config };
 };
 
+const git = async (...args) => (await execFileAsync('git', args, {
+  cwd: repositoryRoot,
+  maxBuffer: 10 * 1024 * 1024,
+})).stdout;
+
+// Use the same allow-list for local and remote builds. Keep drafts outside the
+// public inputs, and never clone the video or blog image blobs for deployment.
+const inputs = ['docs.config.json', 'en', 'zh', 'showcase', 'assets/docs', 'assets/examples',
+  'assets/showcase', 'blog/en', 'blog/zh', 'downloads'];
 const materializeDocsRepo = async (source, destination) => {
-  if (await exists(path.join(source, '.git'))) {
-    await cp(source, destination, {
-      recursive: true,
-      filter: (src) => path.basename(src) !== '.git' && path.resolve(src) !== path.resolve(source, 'assets/videos'),
-    });
-    return;
+  const local = await exists(path.join(source, '.git'));
+  const preview = local && process.argv.includes('--dev');
+  let assets;
+  if (local) {
+    for (const input of inputs) {
+      await cp(path.join(source, input), path.join(destination, input), { recursive: true });
+    }
+    const folder = path.join(source, 'blog/assets');
+    const entries = await readdir(folder, { recursive: true, withFileTypes: true });
+    assets = entries.filter(entry => entry.isFile()).map(entry =>
+      path.relative(folder, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+    if (preview) await cp(folder, path.join(destination, 'blog/assets'), { recursive: true });
+  } else {
+    await git('clone', '--depth', '1', '--branch', 'main', '--filter=blob:none', '--no-checkout', '--', source, destination);
+    await git('-C', destination, 'sparse-checkout', 'set', '--no-cone', ...inputs.map(input => '/' + input));
+    await git('-C', destination, 'checkout', '--quiet');
+    // Validate even files omitted by sparse checkout, without fetching their contents.
+    const names = await git('-C', destination, 'ls-tree', '-rz', '--name-only', 'HEAD:blog/assets');
+    assets = names.split('\0').filter(Boolean);
   }
-  // The demo is loaded on demand from GitHub. Do not fetch its video blobs
-  // in the website build. Include all other docs and future asset folders.
-  const git = (...args) => execFileAsync('git', args, {
-    cwd: repositoryRoot,
-    maxBuffer: 10 * 1024 * 1024,
-  });
-  await git('clone', '--depth', '1', '--filter=blob:none', '--no-checkout', '--', source, destination);
-  await git('-C', destination, 'sparse-checkout', 'set', '--no-cone', '/*', '!/assets/videos/');
-  await git('-C', destination, 'checkout', '--quiet');
-  await rm(path.join(destination, '.git'), { recursive: true, force: true });
+  const revision = (await git('-C', local ? source : destination, 'rev-parse', 'HEAD')).trim();
+  if (!local) await rm(path.join(destination, '.git'), { recursive: true, force: true });
+  return { revision, assets: new Set(assets), preview };
 };
 
 await mkdir(cacheRoot, { recursive: true });
@@ -218,11 +234,12 @@ const temporaryRoot = await mkdtemp(path.join(cacheRoot, 'docs-sync-'));
 const temporaryDocs = path.join(temporaryRoot, 'docs-repo');
 const temporaryAssets = path.join(temporaryRoot, 'public-assets');
 const configuredDocsSource = process.env.ONEFLOWBASE_DOCS_SOURCE;
-const docsSource = configuredDocsSource ?? (await exists(path.join(siblingDocsRepo, '.git')) ? siblingDocsRepo : remoteDocsRepo);
+const docsSource = configuredDocsSource ?? (!process.env.CI && await exists(path.join(siblingDocsRepo, '.git')) ? siblingDocsRepo : remoteDocsRepo);
 
 try {
-  await materializeDocsRepo(docsSource, temporaryDocs);
-  const { entries, config } = await prepareDocsPages(temporaryDocs);
+  const snapshot = await materializeDocsRepo(docsSource, temporaryDocs);
+  const blogDates = await prepareBlog(temporaryDocs, snapshot);
+  const { entries, config } = await prepareDocsPages(temporaryDocs, blogDates);
 
   const showcases = [];
   for (const lang of ['en', 'zh']) {
@@ -246,11 +263,7 @@ try {
   await mkdir(temporaryAssets, { recursive: true });
   const repoAssets = path.join(temporaryDocs, 'assets');
   if (await exists(repoAssets)) {
-    // Videos are streamed from the docs repository, never shipped as site assets.
-    await cp(repoAssets, temporaryAssets, {
-      recursive: true,
-      filter: (src) => src !== path.join(repoAssets, 'videos'),
-    });
+    await cp(repoAssets, temporaryAssets, { recursive: true });
   }
 
   const replaceDir = async (source, destination) => {
@@ -269,8 +282,8 @@ try {
   await replaceDir(temporaryDocs, cachedDocs);
   await replaceDir(temporaryAssets, generatedAssets);
 
-  const sourceLabel = docsSource === remoteDocsRepo ? remoteDocsRepo : path.relative(repositoryRoot, docsSource);
-  console.log(`[docs-sync] synced ${entries.length} docs & license pages + ${showcases.reduce((n, s) => n + s.slides.length, 0)} showcase slides from ${sourceLabel}`);
+  const sourceLabel = docsSource === remoteDocsRepo ? remoteDocsRepo : 'configured docs checkout';
+  console.log(`[docs-sync] ${Object.keys(blogDates).length} posts, ${entries.length} guides & licenses, ${showcases.reduce((n, s) => n + s.slides.length, 0)} slides from ${sourceLabel} @ ${snapshot.revision}`);
 } finally {
   await rm(temporaryRoot, { recursive: true, force: true });
 }
